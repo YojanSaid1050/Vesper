@@ -42,7 +42,7 @@ module.exports = {
       case 'twitch':
         payload = twitchLiveEmbed({
           streamer: 'streamer_demo',
-          title: 'Probando branding de Twitch',
+          title: 'Prueba de nombre y logo en avisos de Twitch',
           game: 'Just Chatting',
           viewers: 567,
           thumbnail: 'https://picsum.photos/1280/720',
@@ -54,7 +54,7 @@ module.exports = {
           username: 'streamer_demo',
           nickname: 'Streamer Demo',
           viewers: 1234,
-          title: 'Probando branding de TikTok',
+          title: 'Prueba de nombre y logo en avisos de TikTok',
           cover: 'https://picsum.photos/1280/720',
           liveUrl: 'https://www.tiktok.com'
         });
@@ -63,7 +63,7 @@ module.exports = {
         payload = tiktokVideoEmbed({
           username: 'streamer_demo',
           nickname: 'Streamer Demo',
-          description: 'Probando branding para alertas de videos TikTok.',
+          description: 'Prueba de nombre y logo en avisos de videos de TikTok.',
           url: 'https://www.tiktok.com',
           thumbnail: 'https://picsum.photos/1280/720',
           playCount: 123456,

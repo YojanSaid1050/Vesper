@@ -9,13 +9,15 @@ const crypto = require('crypto');
 // publicado sigue siendo idéntico carácter a carácter (lo comprueban las
 // pruebas de test/embedTemplates.test.js). panels.js cambió solo de texto: las
 // palabras técnicas (webhook, Ping Role, streamer…) pasaron a lenguaje de
-// usuario; la estructura del panel es la misma.
+// usuario; la estructura del panel es la misma. Los avisos de redes de Embers
+// Void (tiktok, twitch y youtube) solo cambiaron sus textos de reserva —«Sin
+// título», «Transmisión en vivo»…— al inglés, el idioma de ese servidor.
 const expected = {
   'src/dashboard/mainPanel.js': '00cd1da3ee2b1532910ea49725cf6a67bf2065c334209e5597a541b9cbe6308f',
   'src/dashboard/panels.js': '9bef1a4f2b59c8bde97d6ffc0aaafbaf86090528a5b61ef7ed2c9ac2f03249cd',
-  'src/platforms/tiktok/embeds.js': '0a06d0a9e526446c4ca33475c6416bbe2d26313a6bb393faef834407ccdbb63e',
-  'src/platforms/twitch/embeds.js': '988af1299227d0d4ae614a1ebf28a14b794b0017bccb934b0ad1c12958a1bb86',
-  'src/platforms/youtube/embeds.js': 'dfa42f78860420dce60bc628104052014bbc892f8bfcc15dd0985c3aa0df455f',
+  'src/platforms/tiktok/embeds.js': 'e214e5b2a077fef4b692a9d4520e4ce86ba2f28af074a9de521a1c2e816ad7b3',
+  'src/platforms/twitch/embeds.js': 'e6b800c59461737470776a7ce26cbff4643a77cbd4b1d2d3ab50ee33140f1431',
+  'src/platforms/youtube/embeds.js': 'd587b9c3801e5abe516ebdf488f14f67658ed1e97997085fa258be009a05fe61',
   'src/events/guild/memberAdd.js': 'd8572e856947956abbfe05c1b647896971df1eade3799456d69128644ddae9de',
   'src/events/guild/memberRemove.js': '9f0e512e43c95ec0ede9a3f006537f15f6429ad7ad02c4e769a7d82d9bf5a3dc'
 };

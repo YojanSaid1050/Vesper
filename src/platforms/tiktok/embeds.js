@@ -30,7 +30,7 @@ function liveEmbed(data) {
     username, 
     nickname, 
     viewers = 0, 
-    title = 'Transmisión en vivo', 
+    title = 'Live stream', 
     cover, 
     liveUrl,
     pingText = ''

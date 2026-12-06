@@ -22,6 +22,7 @@ const {
 const TemporaryVoiceChannel = require('../database/models/TemporaryVoiceChannel');
 const { getGuildConfig, updateGuildSection } = require('../database/mongoManager');
 const { isModuleEnabledConfig, guildTier } = require('../config/guildPolicy');
+const { themeLanguage } = require('./MessageThemes');
 const { buildMessage } = require('./EmbedCatalog');
 const { sendBrandedMessage, editBrandedMessage, deleteBrandedMessage } = require('../utils/webhookSender');
 
@@ -61,6 +62,18 @@ const BUTTONS = Object.freeze([
   [['block', 'Bloquear', '⛔'], ['unblock', 'Desbloquear', '♻️'], ['claim', 'Reclamar', '👑'], ['transfer', 'Transferir', '🔁'], ['delete', 'Eliminar', '🗑️']]
 ]);
 
+// En Embers Void la interfaz habla inglés, como el resto de su paquete. Solo
+// cambian los rótulos; las acciones son las mismas.
+const BUTTON_LABELS_EN = Object.freeze({
+  rename: 'Name', limit: 'Limit', privacy: 'Privacy', chat: 'Chat', region: 'Region',
+  trust: 'Allow', untrust: 'Remove', invite: 'Invite', kick: 'Kick', info: 'Info',
+  block: 'Block', unblock: 'Unblock', claim: 'Claim', transfer: 'Transfer', delete: 'Delete'
+});
+const ROOM_WORDS = Object.freeze({
+  es: { locked: '🔒 Cerrada', open: '🔓 Abierta', hidden: '🙈 Oculta', visible: '👁️ Visible', chatLocked: '💬 Chat cerrado', chatOpen: '💬 Chat abierto', owner: 'su dueño', generator: 'el canal para crear salas' },
+  en: { locked: '🔒 Locked', open: '🔓 Open', hidden: '🙈 Hidden', visible: '👁️ Visible', chatLocked: '💬 Chat closed', chatOpen: '💬 Chat open', owner: 'its owner', generator: 'the channel that creates chambers' }
+});
+
 // Acciones que se eligen sobre personas con un menú.
 const PICKS = Object.freeze({
   trust: { placeholder: 'Quién puede entrar aunque la sala esté cerrada', max: 10 },
@@ -77,7 +90,11 @@ const PICKS = Object.freeze({
 // así que guardado tal cual se toma como «sin personalizar».
 const LEGACY_ROOM_TEMPLATE = 'Sala de {username}';
 function defaultRoomTemplate(guildId) {
-  return guildTier(guildId) === 'themed_main' ? 'Equipo de {username}' : LEGACY_ROOM_TEMPLATE;
+  const tier = guildTier(guildId);
+  if (tier === 'themed_main') return 'Equipo de {username}';
+  // En Embers Void las salas son «cámaras», como dice su interfaz.
+  if (tier === 'primary_main') return "{username}'s chamber";
+  return LEGACY_ROOM_TEMPLATE;
 }
 
 function roomTemplate(settings, guildId) {
@@ -101,13 +118,13 @@ function roomName(template, member) {
     .replaceAll('{handle}', user.username || visible));
 }
 
-function buttonRows() {
+function buttonRows(language = 'es') {
   return BUTTONS.map(row => ({
     type: ROW,
     components: row.map(([action, label, emoji]) => ({
       type: BUTTON,
       custom_id: `tempvoice:${action}`,
-      label,
+      label: language === 'en' ? BUTTON_LABELS_EN[action] || label : label,
       emoji: { name: emoji },
       style: action === 'delete' ? DANGER : SECONDARY
     }))
@@ -119,16 +136,18 @@ function buttonRows() {
 function interfacePayload({ guild, config, room = null, ownerName = null }) {
   const kind = room ? 'tempvoice_room' : 'tempvoice_interface';
   const generator = config?.tempVoice?.generatorChannel;
+  const language = themeLanguage(config, guildTier(guild?.id || config?.guildId));
+  const words = ROOM_WORDS[language] || ROOM_WORDS.es;
   const vars = room
-    ? { owner: `<@${room.ownerId}>`, ownerName: ownerName || 'su dueño', channel: `<#${room.channelId}>`, server: guild?.name || '' }
-    : { server: guild?.name || '', generator: generator ? `<#${generator}>` : 'el canal para crear salas' };
+    ? { owner: `<@${room.ownerId}>`, ownerName: ownerName || words.owner, channel: `<#${room.channelId}>`, server: guild?.name || '' }
+    : { server: guild?.name || '', generator: generator ? `<#${generator}>` : words.generator };
   const payload = buildMessage(kind, { config, vars });
   const container = payload.components[0];
   if (room) {
-    const state = [room.locked ? '🔒 Cerrada' : '🔓 Abierta', room.hidden ? '🙈 Oculta' : '👁️ Visible', room.chatLocked ? '💬 Chat cerrado' : '💬 Chat abierto'];
+    const state = [room.locked ? words.locked : words.open, room.hidden ? words.hidden : words.visible, room.chatLocked ? words.chatLocked : words.chatOpen];
     container.components.push({ type: TEXT, content: `-# ${state.join(' · ')}` });
   }
-  container.components.push({ type: SEPARATOR, spacing: 1, divider: true }, ...buttonRows());
+  container.components.push({ type: SEPARATOR, spacing: 1, divider: true }, ...buttonRows(language));
   return { flags: payload.flags, components: payload.components, allowedMentions: { parse: [] } };
 }
 

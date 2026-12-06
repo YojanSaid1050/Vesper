@@ -13,7 +13,7 @@ async function controlCenterPayload(guild) {
     .map(name => `${isModuleEnabledConfig(config, name) ? '🟢' : '⚫'} ${MODULE_LABELS[name] || name}`)
     .join(' · ');
   const embed = new EmbedBuilder()
-    .setTitle('Centro de control de Vesper')
+    .setTitle('☾ Centro de control de Vesper')
     .setDescription('Solo para el servidor principal. Desde aquí revisas el servidor y el estado del bot.')
     .setColor(0x800080)
     .addFields(

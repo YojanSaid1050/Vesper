@@ -16,8 +16,8 @@ test('La portada usa español y evita ejemplos de servidores particulares', () =
 });
 test('La muestra de bienvenida no suplanta ni menciona cuentas', () => {
   const home = read('landing.html');
-  assert.match(home, /¡Bienvenido al servidor!/);
-  assert.match(home, /Nos alegra que formes parte de esta comunidad\./);
+  assert.match(home, /✦ Llegaste al servidor/);
+  assert.match(home, /Te damos la bienvenida\. Lee las normas y elige tus roles para empezar\./);
   assert.doesNotMatch(home, /class="chat-embed lemon"/);
   assert.doesNotMatch(home, /hoy a las 21:0[47]/);
 });

@@ -6,7 +6,7 @@ const TEXT = Object.freeze({
   neutral: {
     unexpectedError: 'Ocurrió un error al ejecutar esta acción. Inténtalo nuevamente.',
     notAuthorized: 'No tienes autorización para utilizar esta función.',
-    welcomeTitle: '¡Bienvenido!',
+    welcomeTitle: 'Te damos la bienvenida',
     welcomeBody: member => `Hola ${member}. Esperamos que disfrutes tu estancia en **${member.guild.name}**.`,
     goodbyeTitle: 'Hasta pronto',
     goodbyeBody: member => `**${member.user.username}** ha salido del servidor.`
