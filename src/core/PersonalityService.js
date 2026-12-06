@@ -43,25 +43,15 @@ function profileMessage(template, member) {
 }
 
 const THEMED_DEFAULTS = Object.freeze({
-  welcomeTitle: '☁️ ¡Una nueva estrella llegó! :3',
-  welcomeMessage: 'Olaaa {user}, ¡qué bueno que llegaste a **{server}**! Espero que te sientas como en casa entre nubes y limones.',
+  welcomeTitle: '☁️ ¡Una nueva estrella llegó!',
+  welcomeMessage: 'Hola {user}, bienvenido a **{server}**. Tu aventura entre nubes comienza aquí. ✨',
   goodbyeTitle: '🌙 Hasta pronto',
-  goodbyeMessage: 'Adiós **{username}**, gracias por haber sido parte de {server}. Que las nubes te acompañen :3',
+  goodbyeMessage: '**{username}** dejó {server}. Que las nubes acompañen su próximo viaje.',
   primaryColor: 0x8DDCF4,
   secondaryColor: 0xF8C8DC,
   displayName: 'AnkeBot',
   guildLabel: 'Ankerie Dimension'
 });
-
-// Los textos de fábrica anteriores quedaron guardados tal cual en la
-// configuración de Ankerie Dimension al crearla. Si siguen idénticos, nadie
-// los escribió a mano: se usan los de ahora.
-const OLD_THEMED_TEXTS = new Set([
-  '☁️ ¡Una nueva estrella llegó!',
-  'Hola {user}, bienvenido a **{server}**. Tu aventura entre nubes comienza aquí. ✨',
-  '**{username}** dejó {server}. Que las nubes acompañen su próximo viaje.'
-]);
-const ownText = value => (value && !OLD_THEMED_TEXTS.has(value) ? value : null);
 
 // Construye el embed temático. El orden de prioridad es:
 // 1) lo guardado en `embeds.<kind>` desde el editor del panel,
@@ -71,8 +61,8 @@ const ownText = value => (value && !OLD_THEMED_TEXTS.has(value) ? value : null);
 function themedPayload(member, kind, config = {}) {
   const profile = config?.profile || {};
   const welcome = kind === 'welcome';
-  const legacyTitle = ownText(welcome ? profile.welcomeTitle : profile.goodbyeTitle);
-  const legacyMessage = ownText(welcome ? profile.welcomeMessage : profile.goodbyeMessage);
+  const legacyTitle = welcome ? profile.welcomeTitle : profile.goodbyeTitle;
+  const legacyMessage = welcome ? profile.welcomeMessage : profile.goodbyeMessage;
   const legacyColor = welcome ? profile.primaryColor : profile.secondaryColor;
   const displayName = profile.displayName || THEMED_DEFAULTS.displayName;
 

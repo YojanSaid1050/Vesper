@@ -590,20 +590,24 @@ test('el paquete de limones conserva la voz de AnkeBot', () => {
   const limones = THEMES.limones.messages;
   assert.match(limones.welcome.footer, /Reclama tu limón/);
   assert.match(limones.goodbye.footer, /Devuelve los limones/);
-  // La voz de AnkeBot según el manual de identidad: cercana, con «:3», y sin
-  // «bienvenid@», que los lectores de pantalla leen mal.
-  assert.equal(limones.welcome.title, '☁️ ¡Una nueva estrella llegó! :3');
-  assert.match(limones.welcome.message, /¡qué bueno que llegaste a \*\*\{server\}\*\*!/);
+  // Los textos que escribió la administración de Ankerie Dimension se
+  // conservan tal cual; solo se adaptaron los que eran iguales al Estándar.
+  assert.match(limones.welcome.title, /Bienvenid@ a \{server\}/);
+  assert.equal(limones.boost_stopped.title, '¿Por qué te llevas el Limón :c ?');
+  assert.equal(limones.log_ban_added.author, 'Sin limones para ti · {server}');
   assert.ok(limones.welcome.message.length < 140, 'la bienvenida debe ser corta');
-  assert.match(limones.boost_started.title, /🍋/);
-  // Registros y moderación: español neutro, sin «:3».
-  for (const kind of Object.keys(limones).filter(kind => kind.startsWith('log_') || kind.startsWith('automod_'))) {
-    assert.doesNotMatch(`${limones[kind].author || ''} ${limones[kind].message || ''}`, /:3/, kind);
+  assert.match(limones.boost_started.footer, /limones/i);
+  const estandar = THEMES.estandar.messages;
+  for (const kind of Object.keys(estandar)) {
+    const mine = limones[kind];
+    const generic = ['title', 'author'].filter(field => mine[field] && mine[field] === estandar[kind][field]);
+    assert.deepEqual(generic, [], `${kind} sigue con el texto genérico`);
   }
 });
 
-test('ningún paquete dice «bienvenid@» ni «bienvenido» a secas', () => {
-  for (const theme of Object.values(THEMES)) {
+test('ni Void ni Estándar dicen «bienvenid@» ni «bienvenido» a secas', () => {
+  // Limones queda fuera: su bienvenida la escribió la administración del servidor.
+  for (const theme of [THEMES.void, THEMES.estandar]) {
     for (const [kind, entry] of Object.entries(theme.messages)) {
       const text = [entry.title, entry.message, entry.footer, entry.author].filter(Boolean).join(' ');
       assert.doesNotMatch(text, /bienvenid(@|o\b)/i, `${theme.id}/${kind}`);
