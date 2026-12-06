@@ -1,5 +1,35 @@
 # Changelog
 
+## 3.9.9 — Cada servidor con su voz, en todos los textos
+
+Textos revisados con el manual de identidad Aetheris v1.2.
+
+- **Embers Void habla inglés de principio a fin:** además de la bienvenida y la
+  despedida (que no cambian), ahora están en inglés los boosts, los registros,
+  los avisos de directos y videos, las ofertas, el controlador de música
+  (*Resonance of the Void*) y las salas de voz (*Chambers of the Void*),
+  incluidos sus botones. Las salas nuevas se llaman «{usuario}'s chamber».
+  El botón de verificación también responde en inglés.
+- **La moderación se entiende a la primera:** el aviso de mensaje borrado y la
+  advertencia por privado van en letra normal y frase clara, sin cursiva ni
+  metáforas (en Embers Void: «I removed your message…», «You received a
+  warning…»).
+- **AnkeBot con una sola voz en Ankerie Dimension:** bienvenida «☁️ ¡Una nueva
+  estrella llegó! :3», despedida «🌙 Hasta pronto», boosts con limón dorado y
+  avisos de directo «Ven a acompañar :3». Registros y moderación en español
+  neutro, sin «:3» ni bromas en una sanción. La bienvenida guardada con el
+  texto antiguo de fábrica se actualiza sola; la escrita a mano se respeta.
+- **Adiós a «bienvenid@»:** ningún mensaje lo usa ya (los lectores de pantalla
+  lo leen mal). El paquete Estándar dice «te damos la bienvenida». Estándar
+  sigue siendo el de fábrica para servidores nuevos.
+- **Paneles y comandos más serenos:** «⚠️ Borrar todos los datos del bot»,
+  «⚠️ Restablecer toda la configuración», «✓ Configuración restablecida»,
+  «✦ Elige tus roles», «✦ Nueva sugerencia», «☾ Ticket cerrado», «☾ Centro de
+  control de Vesper». Sin mayúsculas sostenidas y con botones que dicen qué
+  hacen («Restablecer todo», «Borrar todos los datos»).
+- **Web:** la muestra de bienvenida de la portada ahora dice «✦ Llegaste al
+  servidor».
+
 ## 3.9.8 — El bot ya no se duerme ni pierde lo que estaba haciendo
 
 - **Render no lo apaga:** el plan gratis apaga el servicio tras 15 minutos sin

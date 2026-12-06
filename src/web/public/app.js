@@ -1846,7 +1846,7 @@ function openSymbolPicker(targetId) {
     </div>`).join('');
 
   const paintFancy = () => {
-    const text = sample.value.trim() || 'Bienvenido';
+    const text = sample.value.trim() || 'Hola';
     fancy.innerHTML = FANCY_FONTS.map(font => `
       <li>
         <span class="fancy-label">${escapeHtml(font.label)}</span>
@@ -1866,7 +1866,7 @@ function openSymbolPicker(targetId) {
     const fancyButton = event.target.closest('[data-fancy]');
     if (fancyButton) {
       const font = FANCY_FONTS.find(item => item.id === fancyButton.dataset.fancy);
-      if (font) applyFormat(field, { insert: fancyText(font, sample.value.trim() || 'Bienvenido') });
+      if (font) applyFormat(field, { insert: fancyText(font, sample.value.trim() || 'Hola') });
     }
   };
 

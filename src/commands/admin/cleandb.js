@@ -16,13 +16,13 @@ module.exports = {
         const count = guilds.length;
 
         const embed = new EmbedBuilder()
-            .setTitle('⚠️⚠️⚠️ BORRAR TODOS LOS DATOS ⚠️⚠️⚠️')
-            .setDescription(`Estás a punto de borrar **TODOS** los datos guardados del bot.\n\n📊 Servidores afectados: **${count}**\n\n**Esta acción es IRREVERSIBLE.**`)
+            .setTitle('⚠️ Borrar todos los datos del bot')
+            .setDescription(`Voy a borrar los datos guardados de todos los servidores.\n\nServidores afectados: **${count}**\n\nNo se puede deshacer.`)
             .setColor(0xFF0000)
             .setFooter({ text: 'Operación exclusiva del propietario global de Vesper' });
 
         const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId('resetalldb_confirm').setLabel('Eliminar toda la base').setStyle(ButtonStyle.Danger),
+            new ButtonBuilder().setCustomId('resetalldb_confirm').setLabel('Borrar todos los datos').setStyle(ButtonStyle.Danger),
             new ButtonBuilder().setCustomId('resetalldb_cancel').setLabel('Cancelar').setStyle(ButtonStyle.Secondary)
         );
 

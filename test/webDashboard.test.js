@@ -590,11 +590,36 @@ test('el paquete de limones conserva la voz de AnkeBot', () => {
   const limones = THEMES.limones.messages;
   assert.match(limones.welcome.footer, /Reclama tu limón/);
   assert.match(limones.goodbye.footer, /Devuelve los limones/);
-  // El concepto de Ankerie Dimension: títulos cortos y sin adornos, el limón
-  // vive en el pie.
-  assert.match(limones.welcome.title, /Bienvenid@ a \{server\}/);
+  // La voz de AnkeBot según el manual de identidad: cercana, con «:3», y sin
+  // «bienvenid@», que los lectores de pantalla leen mal.
+  assert.equal(limones.welcome.title, '☁️ ¡Una nueva estrella llegó! :3');
+  assert.match(limones.welcome.message, /¡qué bueno que llegaste a \*\*\{server\}\*\*!/);
   assert.ok(limones.welcome.message.length < 140, 'la bienvenida debe ser corta');
-  assert.match(limones.boost_started.footer, /limones/i);
+  assert.match(limones.boost_started.title, /🍋/);
+  // Registros y moderación: español neutro, sin «:3».
+  for (const kind of Object.keys(limones).filter(kind => kind.startsWith('log_') || kind.startsWith('automod_'))) {
+    assert.doesNotMatch(`${limones[kind].author || ''} ${limones[kind].message || ''}`, /:3/, kind);
+  }
+});
+
+test('ningún paquete dice «bienvenid@» ni «bienvenido» a secas', () => {
+  for (const theme of Object.values(THEMES)) {
+    for (const [kind, entry] of Object.entries(theme.messages)) {
+      const text = [entry.title, entry.message, entry.footer, entry.author].filter(Boolean).join(' ');
+      assert.doesNotMatch(text, /bienvenid(@|o\b)/i, `${theme.id}/${kind}`);
+    }
+  }
+});
+
+test('Embers Void habla inglés en todo su paquete', () => {
+  const { voidType } = require('../src/core/MessageThemes');
+  const plain = text => String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  for (const [kind, entry] of Object.entries(THEMES.void.messages)) {
+    const text = plain([entry.title, entry.message, entry.footer, entry.author].filter(Boolean).join(' '));
+    // Palabras que delatarían un texto que se quedó en español.
+    const spanish = ['Nivel', 'Motivo', 'Caso', 'vacio', 'Espectadores', 'Termina', 'Volumen', 'sala', 'camara'].map(word => plain(voidType(word)));
+    for (const word of spanish) assert.ok(!text.includes(word), `${kind} sigue en español: ${word}`);
+  }
 });
 
 test('el paquete Void mantiene el diseño original de Embers Void', () => {

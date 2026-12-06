@@ -1,6 +1,6 @@
 {
   "name": "vesper-bot",
-  "version": "3.9.8",
+  "version": "3.9.9",
   "description": "Vesper - Discord Bot for streaming monitoring",
   "main": "src/index.js",
   "scripts": {
