@@ -106,6 +106,17 @@ function pack(theme, messages) {
 /* Void — la voz de Vesper en Embers Void                              */
 /* ------------------------------------------------------------------ */
 
+// Embers Void es el servidor de origen de Vesper y ahí Vesper habla inglés:
+// la bienvenida, la despedida, los avisos de directo y el panel de Discord ya
+// lo hacían. Este paquete mantiene esa continuidad en los 38 mensajes.
+//
+// Reglas de voz (manual de identidad Aetheris):
+// - El lore acompaña, nunca tapa el dato: qué pasó y a quién, en la primera
+//   línea.
+// - Mucho vacío y brasas en las celebraciones (boosts, directos); casi nada en
+//   moderación. Vesper protege, no amenaza ni humilla.
+// - En los registros la cursiva va solo en el encabezado: el cuerpo es una
+//   línea por dato, en letra normal, para que se pueda buscar y copiar.
 const VOID_MESSAGES = {
   // La bienvenida y la despedida son el diseño original de Embers Void: la
   // tipografía, los ornamentos y el GIF no se tocan.
@@ -119,125 +130,185 @@ const VOID_MESSAGES = {
   },
 
   boost_started: {
-    title: '⛧ Una llama más en el vacío',
-    message: '{user} ha alimentado el vacío.\n\nBrasas encendidas: {boostCount}\nNivel: {boostLevel}',
-    footer: 'Que arda mucho tiempo',
+    title: '⛧ A new ember feeds the void',
+    message: '{user} just boosted **{server}**.\n\nEmbers burning: {boostCount}\nLevel: {boostLevel}',
+    footer: 'May it burn for a long time',
     tone: 'good'
   },
   boost_stopped: {
-    title: '☾ Una brasa se apagó',
-    message: '{username} retiró su llama.\n\nBrasas encendidas: {boostCount}\nNivel: {boostLevel}',
-    footer: 'El vacío se enfría un poco',
+    title: '☾ An ember has faded',
+    message: '{username} withdrew their boost from **{server}**.\n\nEmbers burning: {boostCount}\nLevel: {boostLevel}',
+    footer: 'The void grows a little colder',
     tone: 'dark'
   },
   boost_level: {
-    title: '⛧ El vacío se ensancha',
-    message: '**{server}** alcanzó el nivel {boostLevel}.\n\nNivel anterior: {previousLevel}\nBrasas encendidas: {boostCount}',
-    footer: 'Un umbral más adentro',
+    title: '⛧ The void grows deeper',
+    message: '**{server}** reached boost level {boostLevel}.\n\nPrevious level: {previousLevel}\nEmbers burning: {boostCount}',
+    footer: 'One more threshold crossed',
     tone: 'good'
   },
 
-  // Los registros conservan los ornamentos de Embers Void en el encabezado,
-  // pero el cuerpo es el de fábrica: una línea por dato, sin recuadros.
-  log_member_join: { author: '⟡ Un alma cruzó el umbral · {server}', tone: 'good' },
-  log_member_leave: { author: '⟡ Un alma se desvaneció · {server}', tone: 'dark' },
-  log_bot_join: { author: '⚙ Un autómata despertó · {server}', tone: 'neutral' },
-  log_bot_leave: { author: '⚙ Un autómata se apagó · {server}', tone: 'dark' },
-  log_nickname: { author: '⟡ Otro nombre en la penumbra · {server}', tone: 'warn' },
-  log_roles_added: { author: '✦ Marcas concedidas · {server}', tone: 'good' },
-  log_roles_removed: { author: '✦ Marcas retiradas · {server}', tone: 'bad' },
+  // Registros: encabezado con el ornamento de Embers Void y cuerpo claro.
+  log_member_join: {
+    author: '⟡ A soul crossed the threshold · {server}',
+    message: 'Member: {user}\nSouls in the void: {memberCount}',
+    footer: 'ID: {userId}',
+    tone: 'good',
+    plain: true
+  },
+  log_member_leave: {
+    author: '⟡ A soul faded away · {server}',
+    message: 'Known as: {displayName}\nSouls remaining: {memberCount}',
+    footer: 'ID: {userId}',
+    tone: 'dark',
+    plain: true
+  },
+  log_bot_join: {
+    author: '⚙ An automaton awakened · {server}',
+    message: 'Role given: {roleName}',
+    footer: 'ID: {userId}',
+    tone: 'neutral',
+    plain: true
+  },
+  log_bot_leave: { author: '⚙ An automaton went silent · {server}', footer: 'ID: {userId}', tone: 'dark', plain: true },
+  log_nickname: {
+    author: '⟡ A new name in the shadows · {server}',
+    message: 'Before: {before}\nNow: {after}',
+    footer: 'ID: {userId}',
+    tone: 'warn',
+    plain: true
+  },
+  log_roles_added: { author: '✦ Marks granted · {server}', message: 'Roles: {roles}', footer: 'ID: {userId}', tone: 'good', plain: true },
+  log_roles_removed: { author: '✦ Marks removed · {server}', message: 'Roles: {roles}', footer: 'ID: {userId}', tone: 'bad', plain: true },
 
-  log_timeout_on: { author: '⛧ Silenciado por el vacío · {server}', tone: 'bad' },
-  log_timeout_off: { author: '⛧ La voz regresa · {server}', tone: 'good' },
-  log_ban_added: { author: '⸸ Desterrado · {server}', tone: 'bad' },
-  log_ban_removed: { author: '⸸ Destierro levantado · {server}', tone: 'good' },
-  automod_notice: { message: '{user}, el vacío se quedó con tu mensaje: {reason}. Caso **#{case}**.' },
-  automod_dm: { message: '⛧ Una advertencia en **{server}**.\n\nMotivo: {reason}\nCaso: **#{case}**' },
+  // Moderación: casi sin lore. Una sanción tiene que entenderse a la primera.
+  log_timeout_on: {
+    author: '⛧ Member timed out · {server}',
+    message: 'By: {executor}\nUntil: {until}\nReason: {reason}',
+    footer: 'ID: {userId}',
+    tone: 'bad',
+    plain: true
+  },
+  log_timeout_off: {
+    author: '⛧ Timeout lifted · {server}',
+    message: 'Lifted by: {executor}',
+    footer: 'ID: {userId}',
+    tone: 'good',
+    plain: true
+  },
+  log_ban_added: {
+    author: '⸸ Member banned · {server}',
+    message: 'By: {executor}\nReason: {reason}',
+    footer: 'ID: {userId}',
+    tone: 'bad',
+    plain: true
+  },
+  log_ban_removed: {
+    author: '⸸ Ban lifted · {server}',
+    message: 'Lifted by: {executor}',
+    footer: 'ID: {userId}',
+    tone: 'good',
+    plain: true
+  },
+  automod_notice: { message: '{user}, I removed your message: {reason}. Case **#{case}**.', plain: true },
+  automod_dm: { message: '⛧ You received a warning in **{server}**.\n\nReason: {reason}\nCase: **#{case}**', plain: true },
 
-  log_message_deleted: { author: '☾ Un mensaje se disolvió · {server}', tone: 'bad' },
-  log_message_edited: { author: '☾ Un mensaje cambió de forma · {server}', tone: 'warn' },
-  log_messages_purged: { author: '☾ Purga en la penumbra · {server}', tone: 'warn' },
-  log_channel_created: { author: '⟡ Se abrió un pasaje · {server}', tone: 'good' },
-  log_channel_deleted: { author: '⟡ Un pasaje se cerró · {server}', tone: 'bad' },
-  log_role_created: { author: '✦ Nueva marca forjada · {server}', tone: 'good' },
-  log_role_deleted: { author: '✦ Una marca se deshizo · {server}', tone: 'bad' },
-  log_thread_created: { author: '⟡ Un hilo en la penumbra · {server}', tone: 'good' },
-  log_voice_join: { author: '♪ Una voz en el vacío · {server}', tone: 'good' },
-  log_voice_leave: { author: '♪ La voz se apagó · {server}', tone: 'dark' },
-  log_voice_move: { author: '♪ La voz cambió de eco · {server}', tone: 'neutral' },
+  log_message_deleted: {
+    author: '☾ A message dissolved · {server}',
+    message: 'Channel: {channel}\nDeleted by: {executor}\n\n{content}',
+    footer: 'ID: {userId}',
+    tone: 'bad',
+    plain: true
+  },
+  log_message_edited: {
+    author: '☾ A message changed its shape · {server}',
+    message: 'Channel: {channel}\n\nBefore: {before}\nNow: {after}',
+    footer: 'ID: {userId}',
+    tone: 'warn',
+    plain: true
+  },
+  log_messages_purged: { author: '☾ Messages purged · {server}', message: 'Messages deleted: {count}', tone: 'warn', plain: true },
+  log_channel_created: { author: '⟡ A passage opened · {server}', message: 'Type: {type}\nCreated by: {executor}', tone: 'good', plain: true },
+  log_channel_deleted: { author: '⟡ A passage closed · {server}', message: 'Type: {type}\nDeleted by: {executor}', tone: 'bad', plain: true },
+  log_role_created: { author: '✦ A new mark was forged · {server}', message: 'Created by: {executor}', footer: 'ID: {roleId}', tone: 'good', plain: true },
+  log_role_deleted: { author: '✦ A mark was undone · {server}', message: 'Deleted by: {executor}', footer: 'ID: {roleId}', tone: 'bad', plain: true },
+  log_thread_created: { author: '⟡ A thread in the shadows · {server}', message: 'In: {channel}\nOpened by: {owner}', tone: 'good', plain: true },
+  log_voice_join: { author: '♪ A voice in the void · {server}', message: 'Channel: {channel}', footer: 'ID: {userId}', tone: 'good', plain: true },
+  log_voice_leave: { author: '♪ A voice went quiet · {server}', message: 'Channel: {channel}', footer: 'ID: {userId}', tone: 'dark', plain: true },
+  log_voice_move: { author: '♪ A voice changed its echo · {server}', message: 'From: {from}\nTo: {to}', footer: 'ID: {userId}', tone: 'neutral', plain: true },
 
   notify_twitch_live: {
-    title: '⛧ {creator} está en directo',
-    message: '**{title}**\n\nJugando a: {game}\nEspectadores: {viewers}\n\n{url}',
-    footer: '༺ El vacío escucha ༻'
+    title: '⛧ {creator} is live',
+    message: '**{title}**\n\nRealm: {game}\nSouls watching: {viewers}\n\n{url}',
+    footer: '༺ The void is listening ༻'
   },
   notify_youtube_live: {
-    title: '⛧ {creator} está en directo',
-    message: '**{title}**\n\nEspectadores: {viewers}\n\n{url}',
-    footer: '༺ El vacío escucha ༻'
+    title: '⛧ {creator} is live',
+    message: '**{title}**\n\nSouls watching: {viewers}\n\n{url}',
+    footer: '༺ The void is listening ༻'
   },
   notify_youtube_video: {
-    title: '☾ {creator} dejó algo nuevo',
-    message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}',
-    footer: '༺ Un eco más ༻'
+    title: '☾ {creator} unveiled something new',
+    message: '**{title}**\n\nViews: {views}\n\n{url}',
+    footer: '༺ One more echo ༻'
   },
   notify_youtube_short: {
-    title: '☾ Un destello de {creator}',
-    message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}',
-    footer: '༺ Un eco más ༻'
+    title: '☾ A flash from {creator}',
+    message: '**{title}**\n\nViews: {views}\n\n{url}',
+    footer: '༺ One more echo ༻'
   },
   notify_tiktok_live: {
-    title: '⛧ {creator} está en directo',
-    message: '**{title}**\n\nEspectadores: {viewers}\n\n{url}',
-    footer: '༺ El vacío escucha ༻'
+    title: '⛧ {creator} is live',
+    message: '**{title}**\n\nSouls listening: {viewers}\n\n{url}',
+    footer: '༺ The void is listening ༻'
   },
   notify_tiktok_video: {
-    title: '☾ {creator} dejó algo nuevo',
-    message: '**{title}**\n\nReproducciones: {views}\n\n{url}',
-    footer: '༺ Un eco más ༻'
+    title: '☾ {creator} left a new trace',
+    message: '**{title}**\n\nPlays: {views}\n\n{url}',
+    footer: '༺ One more echo ༻'
   },
 
   deal_epic_free: {
-    title: '⟡ Ofrenda gratuita: {title}',
-    message: 'Precio habitual: {originalPrice}\nAhora: **gratis**\nTermina: {endsAt}\n\n{url}',
-    footer: 'Reclámalo antes de que el vacío lo reclame',
+    title: '⟡ Free offering: {title}',
+    message: 'Usual price: {originalPrice}\nNow: **free**\nEnds: {endsAt}\n\n{url}',
+    footer: 'Claim it before the void does',
     tone: 'good'
   },
   deal_steam_special: {
     title: '⟡ {title} · -{discount}%',
-    message: 'Antes: {originalPrice}\nAhora: **{price}**\nTermina: {endsAt}\n\n{url}',
-    footer: 'Oferta de Steam',
+    message: 'Before: {originalPrice}\nNow: **{price}**\nEnds: {endsAt}\n\n{url}',
+    footer: 'Steam deal',
     tone: 'warn'
   },
   deal_giveaway: {
-    title: '⟡ Un sorteo se abrió: {title}',
-    message: 'Valor habitual: {worth}\nPlataformas: {platforms}\nTermina: {endsAt}\n\n{url}',
-    footer: 'Sorteo o llave gratis',
+    title: '⟡ A giveaway has opened: {title}',
+    message: 'Usual value: {worth}\nPlatforms: {platforms}\nEnds: {endsAt}\n\n{url}',
+    footer: 'Giveaway or free key',
     tone: 'good'
   },
 
   // Música y salas de voz: el controlador fijo del canal de música y la
   // interfaz de las salas temporales. Llevan los botones dentro.
   music_controller: {
-    title: '## ☾ Resonancia del Vacío',
-    message: 'El vacío espera una melodía…\nEscribe aquí el nombre o el enlace de una canción y su eco llenará la sala.\n\n-# Entra antes a un canal de voz.',
-    footer: '⛧ {server} · Sistema de resonancia',
+    title: '## ☾ Resonance of the Void',
+    message: 'The void awaits a melody…\nType a song name or link here and its echo will fill the room.\n\n-# Join a voice channel first.',
+    footer: '⛧ {server} · Resonance system',
     image: '{assets}/img/musica-void.png'
   },
   music_playing: {
-    title: '## ⛧ Resuena en el vacío',
-    message: '### [{title}]({url})\n{author} · {duration}\n\nInvocada por {requester} · desde {source}\nVolumen {volume}% · {queue} en espera{loop}',
-    footer: '⛧ {server} · Sistema de resonancia'
+    title: '## ⛧ Resonating in the void',
+    message: '### [{title}]({url})\n{author} · {duration}\n\nSummoned by {requester} · from {source}\nVolume {volume}% · {queue} waiting{loop}',
+    footer: '⛧ {server} · Resonance system'
   },
   tempvoice_interface: {
-    title: '## ⛧ Cámaras del Vacío',
-    message: 'Cada alma puede abrir su propia cámara de voz.\nEntra en {generator} para crear la tuya y gobiérnala con los sellos de abajo mientras estés dentro.',
-    footer: 'Solo quien abrió la cámara puede cambiarla. «Reclamar» sirve cuando su dueño se fue.'
+    title: '## ⛧ Chambers of the Void',
+    message: 'Every soul can open its own voice chamber.\nJoin {generator} to create yours, then rule it with the seals below while you are inside.',
+    footer: 'Only the chamber\'s owner can change it. Use «Claim» if the owner has left.'
   },
   tempvoice_room: {
-    title: '## ☾ Tu cámara despertó',
-    message: 'Esta cámara pertenece a {owner}.\nCambia su nombre, su límite o quién puede cruzar con los sellos de abajo. Se disuelve sola cuando queda vacía.',
-    footer: '⛧ Cámaras del Vacío'
+    title: '## ☾ Your chamber has awakened',
+    message: 'This chamber belongs to {owner}.\nChange its name, its limit or who may enter with the seals below. It dissolves on its own once empty.',
+    footer: '⛧ Chambers of the Void'
   }
 };
 
