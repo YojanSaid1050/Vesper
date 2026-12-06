@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.9.9 — Cada servidor con su voz, en todos los textos
+
+Textos revisados con el manual de identidad Aetheris v1.2.
+
+- **Embers Void habla inglés de principio a fin:** además de la bienvenida y la
+  despedida (que no cambian), ahora están en inglés los boosts, los registros,
+  los avisos de directos y videos, las ofertas, el controlador de música
+  (*Resonance of the Void*) y las salas de voz (*Chambers of the Void*),
+  incluidos sus botones. Las salas nuevas se llaman «{usuario}'s chamber».
+  El botón de verificación también responde en inglés.
+- **La moderación se entiende a la primera:** el aviso de mensaje borrado y la
+  advertencia por privado van en letra normal y frase clara, sin cursiva ni
+  metáforas (en Embers Void: «I removed your message…», «You received a
+  warning…»).
+- **AnkeBot conserva sus textos en Ankerie Dimension:** se mantienen tal cual
+  los que escribió la administración del servidor (bienvenida, despedida,
+  boosts, «A pensar un rato», «Sin limones para ti», Rockolita, Equipos
+  Limón…). Solo se adaptaron a su voz los que seguían con el texto genérico
+  de fábrica: 11 registros («Se borró un mensaje», «Le dieron roles», «Se
+  unió a la voz»…), los títulos de directos y videos («¡{creator} está en
+  directo!», «¡{creator} subió un video nuevo!») y las ofertas (con 🍋).
+- **Estándar sin «bienvenid@»:** ahora dice «te damos la bienvenida». Sigue
+  siendo el paquete de fábrica para servidores nuevos.
+- **Paneles y comandos más serenos:** «⚠️ Borrar todos los datos del bot»,
+  «⚠️ Restablecer toda la configuración», «✓ Configuración restablecida»,
+  «✦ Elige tus roles», «✦ Nueva sugerencia», «☾ Ticket cerrado», «☾ Centro de
+  control de Vesper». Sin mayúsculas sostenidas y con botones que dicen qué
+  hacen («Restablecer todo», «Borrar todos los datos»).
+- **Web:** la muestra de bienvenida de la portada ahora dice «✦ Llegaste al
+  servidor».
+
 ## 3.9.8 — El bot ya no se duerme ni pierde lo que estaba haciendo
 
 - **Render no lo apaga:** el plan gratis apaga el servicio tras 15 minutos sin

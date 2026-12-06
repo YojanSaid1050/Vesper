@@ -10,7 +10,7 @@ function liveEmbed(data) {
   }
 
   const formattedViewers = formatNumber(viewers);
-  const truncatedTitle = title?.length > 100 ? title.substring(0, 97) + '...' : title || 'Sin título';
+  const truncatedTitle = title?.length > 100 ? title.substring(0, 97) + '...' : title || 'Untitled stream';
   const isValidThumbnail = thumbnail && (thumbnail.startsWith('http://') || thumbnail.startsWith('https://'));
 
   // Construir el título con el ping al final
