@@ -11,7 +11,7 @@ function liveEmbed(data) {
 
   const formattedViewers = formatNumber(viewers);
   const formattedLikes = formatNumber(likes);
-  const truncatedTitle = title?.length > 100 ? title.substring(0, 97) + '...' : title || 'Transmisión en vivo';
+  const truncatedTitle = title?.length > 100 ? title.substring(0, 97) + '...' : title || 'Live stream';
   const isValidThumbnail = thumbnail && (thumbnail.startsWith('http://') || thumbnail.startsWith('https://'));
 
   // Construir el título con el ping al final
@@ -54,7 +54,7 @@ function videoEmbed(user, video, pingText = '') {
 
   const formattedViews = formatNumber(views);
   const formattedLikes = formatNumber(likes);
-  const truncatedTitle = title?.length > 100 ? title.substring(0, 97) + '...' : title || 'Un nuevo video';
+  const truncatedTitle = title?.length > 100 ? title.substring(0, 97) + '...' : title || 'A new video';
   const isValidThumbnail = thumbnail && (thumbnail.startsWith('http://') || thumbnail.startsWith('https://'));
   const formattedDate = formatDate(publishedAt);
   const formattedDuration = formatDuration(duration);
@@ -99,7 +99,7 @@ function shortEmbed(user, short, pingText = '') {
 
   const formattedViews = formatNumber(views);
   const formattedLikes = formatNumber(likes);
-  const truncatedTitle = title?.length > 80 ? title.substring(0, 77) + '...' : title || 'Un nuevo short';
+  const truncatedTitle = title?.length > 80 ? title.substring(0, 77) + '...' : title || 'A new short';
   const isValidThumbnail = thumbnail && (thumbnail.startsWith('http://') || thumbnail.startsWith('https://'));
   const formattedDate = formatDate(publishedAt);
 

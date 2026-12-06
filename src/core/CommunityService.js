@@ -44,7 +44,7 @@ function ticketPanelPayload() {
   return {
     embeds: [new EmbedBuilder()
       .setTitle('🎫 Centro de ayuda')
-      .setDescription('Abre un ticket privado para hablar con el equipo. Explica el asunto con claridad y evita compartir contraseñas o datos sensibles.')
+      .setDescription('Abre un ticket y alguien del equipo te responderá aquí mismo.\nCuenta el asunto con claridad y no compartas contraseñas ni datos sensibles.')
       .setColor(0x7C3AED)
       .setFooter({ text: 'Un ticket abierto por persona, salvo que el servidor configure otro límite.' })],
     components: [new ActionRowBuilder().addComponents(
@@ -213,7 +213,7 @@ async function closeTicket(interaction, ticketId, reason = '') {
       $set: { status: 'closed', closedBy: interaction.user.id, closeReason: String(reason || '').slice(0, 500) || null, closedAt: new Date(), transcriptMessageId: transcriptMessage?.id || null }
     });
     await channel.setName(`cerrado-${safeChannelName(ticket.ticketId)}`).catch(() => null);
-    await sendBrandedMessage(channel, { embeds: [new EmbedBuilder().setTitle('🔒 Ticket cerrado').setDescription(String(reason || 'Sin motivo indicado').slice(0, 500)).setColor(0x6B7280).setTimestamp()], allowedMentions: { parse: [] } }).catch(() => null);
+    await sendBrandedMessage(channel, { embeds: [new EmbedBuilder().setTitle('☾ Ticket cerrado').setDescription(String(reason || 'Sin motivo indicado').slice(0, 500)).setColor(0x6B7280).setTimestamp()], allowedMentions: { parse: [] } }).catch(() => null);
     return interaction.editReply({ content: `✅ Ticket **${ticket.ticketId}** cerrado y transcripción generada.` });
   } finally {
     ticketCloseLocks.delete(lockKey);
@@ -237,7 +237,7 @@ async function publishSelfRolePanel(guild, channel, roles) {
     menu.addOptions(option);
   }
   return sendBrandedMessage(channel, {
-    embeds: [new EmbedBuilder().setTitle('🎭 Autorroles').setDescription('Elige uno o varios roles para alternarlos: si ya lo tienes se retira; si no, se añade.').setColor(0x7C3AED)],
+    embeds: [new EmbedBuilder().setTitle('✦ Elige tus roles').setDescription('Elige uno o varios roles. Si ya tienes uno, te lo quito; si no, te lo doy.').setColor(0x7C3AED)],
     components: [new ActionRowBuilder().addComponents(menu)],
     allowedMentions: { parse: [] }
   }, { interactive: true, throwOnFailure: true });
@@ -278,7 +278,7 @@ async function createSuggestion(interaction, text) {
   if (!channel?.isTextBased?.()) return interaction.reply({ content: 'El canal de sugerencias no está configurado.', flags: 64 });
   await interaction.deferReply({ flags: 64 });
   const message = await sendBrandedMessage(channel, {
-    embeds: [new EmbedBuilder().setTitle('💡 Nueva sugerencia').setDescription(String(text).trim().slice(0, 1500)).setColor(0x7C3AED)
+    embeds: [new EmbedBuilder().setTitle('✦ Nueva sugerencia').setDescription(String(text).trim().slice(0, 1500)).setColor(0x7C3AED)
       .setAuthor({ name: interaction.user.tag, iconURL: interaction.user.displayAvatarURL() })
       .addFields({ name: 'Estado', value: '🟡 Pendiente' }).setTimestamp()],
     allowedMentions: { parse: [] }
