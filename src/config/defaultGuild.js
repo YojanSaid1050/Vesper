@@ -11,10 +11,10 @@ function defaultProfileConfig(guildId = null) {
       avatar: null,
       primaryColor: '#8DDCF4',
       secondaryColor: '#F8C8DC',
-      welcomeTitle: '☁️ ¡Una nueva estrella llegó! :3',
-      welcomeMessage: 'Olaaa {user}, ¡qué bueno que llegaste a **{server}**! Espero que te sientas como en casa entre nubes y limones.',
+      welcomeTitle: '☁️ ¡Una nueva estrella llegó!',
+      welcomeMessage: 'Hola {user}, bienvenido a **{server}**. Tu aventura entre nubes comienza aquí. ✨',
       goodbyeTitle: '🌙 Hasta pronto',
-      goodbyeMessage: 'Adiós **{username}**, gracias por haber sido parte de {server}. Que las nubes te acompañen :3',
+      goodbyeMessage: '**{username}** dejó {server}. Que las nubes acompañen su próximo viaje.',
       memberRole: null
     };
   }

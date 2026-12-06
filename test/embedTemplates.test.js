@@ -92,7 +92,7 @@ test('el embed temático usa el editor y conserva los textos antiguos del perfil
   const member = fakeMember({ guild: { name: 'Ankerie Dimension', memberCount: 40 } });
 
   const porDefecto = themedWelcomePayload(member, {}).embeds[0];
-  assert.equal(porDefecto.title, '☁️ ¡Una nueva estrella llegó! :3');
+  assert.equal(porDefecto.title, '☁️ ¡Una nueva estrella llegó!');
   assert.equal(porDefecto.color, 0x8DDCF4);
   assert.equal(porDefecto.thumbnail.url, 'https://cdn.example/avatar.png');
   assert.equal(porDefecto.footer.text, 'AnkeBot • Ankerie Dimension');

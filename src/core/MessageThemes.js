@@ -255,31 +255,32 @@ const VOID_MESSAGES = {
 
 const LIMONES_MESSAGES = {
   welcome: {
-    title: '☁️ ¡Una nueva estrella llegó! :3',
-    message: 'Olaaa {user}, ¡qué bueno que llegaste a **{server}**!\nEspero que te sientas como en casa entre nubes y limones.',
+    title: 'Bienvenid@ a {server} :3',
+    message: 'Olaaa {user}, bienvenid@ a **{server}**\nespero te sientas como en casa y disfrutes!',
     footer: 'Reclama tu limón'
   },
   goodbye: {
-    title: '🌙 Hasta pronto, {displayName}',
-    message: 'Adiós {username}, gracias por haber sido parte de **{server}**.\nQue las nubes te acompañen :3',
+    title: 'Hasta pronto {displayName}',
+    message: 'Adiós {username}, gracias por haber formado parte de **{server}**.\n¡Hasta pronto! :3',
     footer: 'Devuelve los limones',
     tone: 'dark'
   },
+
   boost_started: {
-    title: '🍋 ¡Un limón dorado!',
-    message: '{user} mejoró **{server}**, ¡gracias! :3\n\nBoosts: {boostCount}\nNivel: {boostLevel}',
-    footer: 'El cielo está más bonito',
+    title: '¡Gracias por dejar tu Limón!',
+    message: '{user} acaba de mejorar **{server}**.\nYa vamos por {boostCount} boosts (nivel {boostLevel}).',
+    footer: 'Gracias por depositar tus limones',
     tone: 'boost'
   },
   boost_stopped: {
-    title: '🍋 Un limón se fue de la bolsa',
-    message: '{username} retiró su mejora de **{server}**.\n\nBoosts: {boostCount}\nNivel: {boostLevel}',
-    footer: 'Gracias por el tiempo que estuvo :3',
+    title: '¿Por qué te llevas el Limón :c ?',
+    message: '{username} retiró su mejora de **{server}**.\nQuedan {boostCount} boosts (nivel {boostLevel}).',
+    footer: 'Un limón se despidió de la bolsa…',
     tone: 'boost'
   },
   boost_level: {
-    title: '🍋 ¡La bolsa de limones creció!',
-    message: '**{server}** llegó al nivel {boostLevel}.\n\nNivel anterior: {previousLevel}\nBoosts: {boostCount}',
+    title: '¡La bolsa de Limones creció!',
+    message: '**{server}** acaba de alcanzar el nivel {boostLevel} de Discord.\nVeníamos del nivel {previousLevel}, con {boostCount} boosts.\n\nY todavía queda espacio para muchos más Limones…',
     footer: 'Nueva bolsa desbloqueada',
     tone: 'boost'
   },
@@ -288,78 +289,78 @@ const LIMONES_MESSAGES = {
   // línea por dato y sin adornos. Aquí solo cambia el color y el encabezado.
   log_member_join: { author: 'Entró alguien nuevo · {server}', tone: 'good' },
   log_member_leave: { author: 'Se fue alguien · {server}', tone: 'dark' },
-  log_bot_join: { author: 'Bot añadido · {server}', tone: 'neutral' },
-  log_bot_leave: { author: 'Bot retirado · {server}', tone: 'dark' },
+  log_bot_join: { author: 'Llegó un bot nuevo · {server}', tone: 'neutral' },
+  log_bot_leave: { author: 'Se fue un bot · {server}', tone: 'dark' },
   log_nickname: { author: 'Cambio de apodo · {server}', tone: 'neutral' },
-  log_roles_added: { author: 'Roles añadidos · {server}', tone: 'good' },
-  log_roles_removed: { author: 'Roles retirados · {server}', tone: 'bad' },
+  log_roles_added: { author: 'Le dieron roles · {server}', tone: 'good' },
+  log_roles_removed: { author: 'Le quitaron roles · {server}', tone: 'bad' },
 
-  log_timeout_on: { author: 'Aislamiento temporal · {server}', tone: 'bad' },
-  log_timeout_off: { author: 'Fin del aislamiento · {server}', tone: 'good' },
-  log_ban_added: { author: 'Miembro baneado · {server}', tone: 'bad' },
+  log_timeout_on: { author: 'A pensar un rato · {server}', tone: 'bad' },
+  log_timeout_off: { author: 'Ya puede hablar · {server}', tone: 'good' },
+  log_ban_added: { author: 'Sin limones para ti · {server}', tone: 'bad' },
   log_ban_removed: { author: 'Baneo levantado · {server}', tone: 'good' },
-  automod_notice: { message: '{user}, quité tu mensaje: {reason}. Caso **#{case}**.' },
-  automod_dm: { message: 'Recibiste una advertencia en **{server}**.\n\nMotivo: {reason}\nCaso: **#{case}**' },
+  automod_notice: { message: '{user}, quité tu mensaje: {reason}. Caso **#{case}**' },
+  automod_dm: { message: 'Te llevaste una advertencia en **{server}**.\n\nMotivo: {reason}\nCaso: **#{case}**' },
 
-  log_message_deleted: { author: 'Mensaje borrado · {server}', tone: 'bad' },
-  log_message_edited: { author: 'Mensaje editado · {server}', tone: 'warn' },
-  log_messages_purged: { author: 'Mensajes borrados en bloque · {server}', tone: 'warn' },
+  log_message_deleted: { author: 'Se borró un mensaje · {server}', tone: 'bad' },
+  log_message_edited: { author: 'Alguien editó un mensaje · {server}', tone: 'warn' },
+  log_messages_purged: { author: 'Limpieza general · {server}', tone: 'warn' },
   log_channel_created: { author: 'Canal nuevo · {server}', tone: 'good' },
-  log_channel_deleted: { author: 'Canal borrado · {server}', tone: 'bad' },
+  log_channel_deleted: { author: 'Se borró un canal · {server}', tone: 'bad' },
   log_role_created: { author: 'Rol nuevo · {server}', tone: 'good' },
-  log_role_deleted: { author: 'Rol borrado · {server}', tone: 'bad' },
+  log_role_deleted: { author: 'Se borró un rol · {server}', tone: 'bad' },
   log_thread_created: { author: 'Hilo nuevo · {server}', tone: 'good' },
-  log_voice_join: { author: 'Entró a un canal de voz · {server}', tone: 'good' },
-  log_voice_leave: { author: 'Salió de un canal de voz · {server}', tone: 'dark' },
-  log_voice_move: { author: 'Cambió de canal de voz · {server}', tone: 'neutral' },
+  log_voice_join: { author: 'Se unió a la voz · {server}', tone: 'good' },
+  log_voice_leave: { author: 'Salió de la voz · {server}', tone: 'dark' },
+  log_voice_move: { author: 'Se pasó a otro canal de voz · {server}', tone: 'neutral' },
 
   // En un aviso de redes lo que importa es qué han publicado y dónde verlo.
   notify_twitch_live: {
-    title: '☁️ {creator} está en directo',
-    message: '**{title}**\n\nJugando a: {game}\nEspectadores: {viewers}\n\n{url}',
-    footer: 'Ven a acompañar :3'
+    title: '¡{creator} está en directo!',
+    message: '**{title}**\n\nJugando a: {game}\nViéndolo ahora: {viewers}\n\n{url}',
+    footer: 'Pásate a saludar'
   },
   notify_youtube_live: {
-    title: '☁️ {creator} está en directo',
-    message: '**{title}**\n\nEspectadores: {viewers}\n\n{url}',
-    footer: 'Ven a acompañar :3'
+    title: '¡{creator} está en directo!',
+    message: '**{title}**\n\nViéndolo ahora: {viewers}\n\n{url}',
+    footer: 'Pásate a saludar'
   },
   notify_youtube_video: {
-    title: '☁️ Video nuevo de {creator}',
+    title: '¡{creator} subió un video nuevo!',
     message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}',
     footer: 'Dale un vistazo'
   },
   notify_youtube_short: {
-    title: '☁️ Short nuevo de {creator}',
+    title: '¡{creator} subió un short!',
     message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}',
     footer: 'Dale un vistazo'
   },
   notify_tiktok_live: {
-    title: '☁️ {creator} está en directo',
-    message: '**{title}**\n\nEspectadores: {viewers}\n\n{url}',
-    footer: 'Ven a acompañar :3'
+    title: '¡{creator} está en directo!',
+    message: '**{title}**\n\nViéndolo ahora: {viewers}\n\n{url}',
+    footer: 'Pásate a saludar'
   },
   notify_tiktok_video: {
-    title: '☁️ TikTok nuevo de {creator}',
+    title: '¡{creator} subió un TikTok!',
     message: '**{title}**\n\nReproducciones: {views}\n\n{url}',
     footer: 'Dale un vistazo'
   },
 
   // Y en una oferta, cuánto cuesta y hasta cuándo.
   deal_epic_free: {
-    title: 'Gratis en Epic: {title}',
+    title: '🍋 Gratis en Epic: {title}',
     message: 'Precio habitual: {originalPrice}\nAhora: **gratis**\nTermina: {endsAt}\n\n{url}',
     footer: 'Reclámalo antes de que se acabe',
     tone: 'good'
   },
   deal_steam_special: {
-    title: '{title} · -{discount}%',
+    title: '🍋 {title} · -{discount}%',
     message: 'Antes: {originalPrice}\nAhora: **{price}**\nTermina: {endsAt}\n\n{url}',
-    footer: 'Oferta de Steam',
+    footer: 'Oferta de Steam, ¡aprovecha! :3',
     tone: 'warn'
   },
   deal_giveaway: {
-    title: 'Gratis: {title}',
+    title: '🍋 Gratis: {title}',
     message: 'Valor habitual: {worth}\nPlataformas: {platforms}\nTermina: {endsAt}\n\n{url}',
     footer: 'Sorteo o llave gratis',
     tone: 'good'
@@ -477,11 +478,11 @@ const ESTANDAR_MESSAGES = {
     message: '**{title}**\n\nEspectadores: {viewers}\n\n{url}'
   },
   notify_youtube_video: {
-    title: '☁️ Video nuevo de {creator}',
+    title: 'Video nuevo de {creator}',
     message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}'
   },
   notify_youtube_short: {
-    title: '☁️ Short nuevo de {creator}',
+    title: 'Short nuevo de {creator}',
     message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}'
   },
   notify_tiktok_live: {
@@ -489,7 +490,7 @@ const ESTANDAR_MESSAGES = {
     message: '**{title}**\n\nEspectadores: {viewers}\n\n{url}'
   },
   notify_tiktok_video: {
-    title: '☁️ TikTok nuevo de {creator}',
+    title: 'TikTok nuevo de {creator}',
     message: '**{title}**\n\nReproducciones: {views}\n\n{url}'
   },
 

@@ -14,14 +14,15 @@ Textos revisados con el manual de identidad Aetheris v1.2.
   advertencia por privado van en letra normal y frase clara, sin cursiva ni
   metáforas (en Embers Void: «I removed your message…», «You received a
   warning…»).
-- **AnkeBot con una sola voz en Ankerie Dimension:** bienvenida «☁️ ¡Una nueva
-  estrella llegó! :3», despedida «🌙 Hasta pronto», boosts con limón dorado y
-  avisos de directo «Ven a acompañar :3». Registros y moderación en español
-  neutro, sin «:3» ni bromas en una sanción. La bienvenida guardada con el
-  texto antiguo de fábrica se actualiza sola; la escrita a mano se respeta.
-- **Adiós a «bienvenid@»:** ningún mensaje lo usa ya (los lectores de pantalla
-  lo leen mal). El paquete Estándar dice «te damos la bienvenida». Estándar
-  sigue siendo el de fábrica para servidores nuevos.
+- **AnkeBot conserva sus textos en Ankerie Dimension:** se mantienen tal cual
+  los que escribió la administración del servidor (bienvenida, despedida,
+  boosts, «A pensar un rato», «Sin limones para ti», Rockolita, Equipos
+  Limón…). Solo se adaptaron a su voz los que seguían con el texto genérico
+  de fábrica: 11 registros («Se borró un mensaje», «Le dieron roles», «Se
+  unió a la voz»…), los títulos de directos y videos («¡{creator} está en
+  directo!», «¡{creator} subió un video nuevo!») y las ofertas (con 🍋).
+- **Estándar sin «bienvenid@»:** ahora dice «te damos la bienvenida». Sigue
+  siendo el paquete de fábrica para servidores nuevos.
 - **Paneles y comandos más serenos:** «⚠️ Borrar todos los datos del bot»,
   «⚠️ Restablecer toda la configuración», «✓ Configuración restablecida»,
   «✦ Elige tus roles», «✦ Nueva sugerencia», «☾ Ticket cerrado», «☾ Centro de
