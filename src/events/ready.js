@@ -4,6 +4,7 @@ const { updateDashboard } = require('../dashboard/updater');
 const { connectMongo, getGuildConfig } = require('../database/mongoManager'); // Añadido para verificar conexión
 const { getMainGuildId, isAnyMainGuild } = require('../config/guildPolicy');
 const { auditGuild } = require('../core/DiagnosticsService');
+const { applyBotNickname } = require('../config/defaultGuild');
 
 module.exports = {
   name: Events.ClientReady,
@@ -90,15 +91,11 @@ module.exports = {
     for (const guild of client.guilds.cache.values()) {
       if (!isAnyMainGuild(guild.id)) continue;
       const config = await getGuildConfig(guild.id).catch(() => null);
-      const displayName = config?.profile?.displayName;
-      // guild.members.me puede ser null si el miembro del bot aún no está en
-      // caché. Sin esta comprobación el arranque lanzaba un TypeError.
-      const me = guild.members.me || await guild.members.fetchMe().catch(() => null);
-      if (displayName && me && me.displayName !== displayName) {
-        await me.setNickname(displayName, 'Perfil del servidor Main configurado en Vesper').catch(error => {
-          console.warn(`⚠️ No fue posible aplicar el apodo ${displayName} en ${guild.name}: ${error.message}`);
-        });
-      }
+      // Si el nombre guardado está vacío (base recién borrada, configuración
+      // restablecida) se usa el de fábrica: Vesper o AnkeBot.
+      await applyBotNickname(guild, config || { guildId: guild.id }, 'Perfil del servidor Main configurado en Vesper').catch(error => {
+        console.warn(`⚠️ No fue posible aplicar el apodo del bot en ${guild.name}: ${error.message}`);
+      });
     }
 
     const mainGuild = client.guilds.cache.get(getMainGuildId());

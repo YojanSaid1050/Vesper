@@ -5,7 +5,7 @@ const { clearGuildCache: clearTikTokGuildCache } = require('../../platforms/tikt
 const { clearGuildCache: clearTwitchGuildCache } = require('../../platforms/twitch/monitors');
 const { clearGuildCache: clearYouTubeGuildCache } = require('../../platforms/youtube/monitors');
 const { CAPABILITIES, requireCapability } = require('../../core/PermissionService');
-const { createDefaultGuildConfig } = require('../../config/defaultGuild');
+const { createDefaultGuildConfig, applyBotNickname } = require('../../config/defaultGuild');
 const { moduleDefaults } = require('../../config/guildPolicy');
 const { friendlyError } = require('../../utils/userMessage');
 
@@ -75,7 +75,7 @@ module.exports = {
         
         try {
           // Resetear toda la configuración
-          const resetConfig = createDefaultGuildConfig();
+          const resetConfig = createDefaultGuildConfig(interaction.guildId);
           
           await updateGuildConfig(interaction.guildId, resetConfig);
           
@@ -89,6 +89,10 @@ module.exports = {
           // Limpiar webhook cache
           const { clearWebhookCache } = require('../../utils/webhookSender');
           clearWebhookCache(interaction.guildId);
+
+          // El apodo vuelve al de fábrica (Vesper o AnkeBot en los servidores
+          // principales).
+          await applyBotNickname(interaction.guild, resetConfig, 'Configuración restablecida').catch(() => null);
           
           const successEmbed = new EmbedBuilder()
             .setTitle('✓ Configuración restablecida')

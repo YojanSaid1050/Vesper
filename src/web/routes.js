@@ -731,7 +731,7 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       }
       let nicknameWarning = null;
       if (isAnyMainGuild(req.params.guildId) && updates.profile?.displayName !== undefined) {
-        await context.access.guild.members.me?.setNickname(updates.profile.displayName || null, 'Perfil actualizado desde el panel web')
+        await require('../config/defaultGuild').applyBotNickname(context.access.guild, { guildId: req.params.guildId, profile: { displayName: updates.profile.displayName } }, 'Perfil actualizado desde el panel web')
           .catch(error => { nicknameWarning = `La configuración se guardó, pero no pude actualizar el apodo: ${error.message}`; });
       }
       if (updates.profile || updates.branding) {

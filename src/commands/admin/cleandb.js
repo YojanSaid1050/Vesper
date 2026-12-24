@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { deleteGuild, getAllGuilds } = require('../../database/mongoManager');
 const { requireBotOwner } = require('../../utils/interactionGuards');
+const { applyBotNickname } = require('../../config/defaultGuild');
 const { friendlyError } = require('../../utils/userMessage');
 
 module.exports = {
@@ -56,6 +57,10 @@ module.exports = {
                     failure = error;
                     break;
                 }
+            }
+            // Los servidores principales recuperan su nombre de fábrica.
+            for (const guild of interaction.client.guilds.cache.values()) {
+                await applyBotNickname(guild, { guildId: guild.id }, 'Datos del bot borrados').catch(() => null);
             }
 
             const resultEmbed = new EmbedBuilder()

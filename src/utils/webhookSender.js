@@ -87,7 +87,7 @@ async function sendBrandedMessageNow(channel, payload, options = {}) {
       // Usar branding solo si está configurado, si no usar los valores del bot
       const webhookOptions = {
         ...payload,
-        username: profile.displayName || branding.name || channel.client.user.username,
+        username: profile.displayName || branding.name || require('../config/defaultGuild').defaultDisplayName(channel.guild.id) || channel.client.user.username,
         avatarURL: profile.avatar || branding.avatar || defaultAvatar(channel.guild.id) || channel.client.user.displayAvatarURL(),
         allowedMentions
       };

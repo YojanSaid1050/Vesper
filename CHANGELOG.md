@@ -2,6 +2,12 @@
 
 ## Sin publicar — Embers Void: la comunidad en inglés, el equipo en español
 
+- **Nombres de fábrica:** Embers Void trae «Vesper» como nombre visible y
+  Ankerie Dimension «AnkeBot». Al arrancar, el bot se pone ese apodo aunque la
+  base de datos esté vacía, y los mensajes salen firmados con ese nombre. Si
+  el nombre visible se deja vacío en el panel, vuelve al de fábrica.
+  `/resetconfig` y `/resetalldb` devuelven el apodo de fábrica al momento, y
+  `/resetconfig` deja cada servidor con sus valores propios, no los genéricos.
 - **Una regla para el idioma en Embers Void:** lo que lee la comunidad va en
   inglés y lo que lee el equipo del servidor va en español, porque es
   información importante. Los registros vuelven al español con el ornamento
