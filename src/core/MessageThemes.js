@@ -294,18 +294,21 @@ const LIMONES_MESSAGES = {
     title: '🍋 ¡Gracias por dejar tu limón!',
     message: '{user} acaba de mejorar **{server}** :3\nYa vamos por {boostCount} boosts (nivel {boostLevel})',
     footer: 'La bolsa de limones crece',
+    image: '{assets}/img/ankebot-boost.webp',
     tone: 'boost'
   },
   boost_stopped: {
     title: '🍋 ¿Por qué te llevas el limón? :c',
     message: '{username} retiró su mejora de **{server}**\nQuedan {boostCount} boosts (nivel {boostLevel})',
     footer: 'Un limón se despidió de la bolsa',
+    image: '{assets}/img/ankebot-boost-retirado.webp',
     tone: 'boost'
   },
   boost_level: {
     title: '🍋 ¡La bolsa de limones creció!',
     message: '**{server}** llegó al nivel {boostLevel}\nVeníamos del nivel {previousLevel}, con {boostCount} boosts\n\nY todavía caben muchos limones más :3',
     footer: 'Nueva bolsa desbloqueada',
+    image: '{assets}/img/ankebot-nivel.webp',
     tone: 'boost'
   },
 

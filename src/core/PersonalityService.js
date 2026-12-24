@@ -1,6 +1,7 @@
 const { isMainGuild, isThemedMainGuild } = require('../config/guildPolicy');
 const { resolveEmbedTemplate } = require('./EmbedTemplateService');
 const { containerFromTemplate } = require('./EmbedLayouts');
+const { assetUrl } = require('../utils/assets');
 
 const TEXT = Object.freeze({
   neutral: {
@@ -50,6 +51,9 @@ const THEMED_DEFAULTS = Object.freeze({
   welcomeTitle: '🍋 ¡Qué bueno que llegaste! :3',
   welcomeMessage: 'Olaaa {user}, ya eres parte de **{server}**\nEspero que te sientas como en casa y que disfrutes mucho',
   welcomeFooter: 'Reclama tu limón',
+  welcomeImage: 'ankebot-entrada.gif',
+  goodbyeImage: 'ankebot-salida.gif',
+  avatar: 'ankebot-avatar.png',
   goodbyeTitle: '🍋 Hasta pronto, {displayName}',
   goodbyeMessage: 'Adiós {username}, gracias por haber sido parte de **{server}**\n¡Te guardamos tu limón! :3',
   goodbyeFooter: 'Devuelve los limones',
@@ -90,7 +94,9 @@ function themedPayload(member, kind, config = {}) {
     // El pie lleva el guiño de AnkeBot y su firma.
     footer: `${welcome ? THEMED_DEFAULTS.welcomeFooter : THEMED_DEFAULTS.goodbyeFooter} · ${displayName}`,
     color: colorNumber(legacyColor, welcome ? THEMED_DEFAULTS.primaryColor : THEMED_DEFAULTS.secondaryColor),
-    image: null,
+    // Los GIF de AnkeBot vienen dentro del bot (src/web/public/img), así no
+    // dependen de un enlace de Discord que caduca.
+    image: assetUrl(welcome ? THEMED_DEFAULTS.welcomeImage : THEMED_DEFAULTS.goodbyeImage),
     thumbnail: true,
     layout: 'classic'
   });
