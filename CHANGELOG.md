@@ -24,6 +24,7 @@
   personalizar».
 - **Prueba de música estable:** la prueba de SoundCloud ya no falla a veces
   por leer una línea que el yt-dlp falso aún estaba escribiendo.
+- AnkeBot trae sus imágenes dentro del bot: avatar, GIF de entrada y de salida, e imágenes de boost, boost retirado y nuevo nivel. Antes dependían de enlaces de Discord que caducan; ahora se sirven desde el panel y no se pierden cuando Render reinicia. Lo que se guarde en el panel sigue mandando.
 
 ## 3.9.9 — Cada servidor con su voz, en todos los textos
 
