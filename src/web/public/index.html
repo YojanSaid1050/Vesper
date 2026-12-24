@@ -60,7 +60,6 @@
 
       <nav id="section-nav" class="section-nav" aria-label="Secciones"></nav>
 
-      <div id="account-card" class="account-card"></div>
     </aside>
 
     <div id="nav-scrim" class="nav-scrim" hidden></div>
@@ -76,14 +75,30 @@
           <!-- El tema vive arriba porque la barra lateral desaparece al elegir
                servidor, y desde ahí no se podía cambiar. -->
           <div class="theme-switch" role="group" aria-label="Tema del panel">
-            <button type="button" data-theme-option="auto" title="El del sistema" aria-pressed="false">◐</button>
-            <button type="button" data-theme-option="claro" title="Claro" aria-pressed="false">☀</button>
-            <button type="button" data-theme-option="oscuro" title="Oscuro" aria-pressed="false">☾</button>
+            <button type="button" data-theme-option="auto" title="El del sistema" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg>
+              <span class="sr-only">El del sistema</span>
+            </button>
+            <button type="button" data-theme-option="claro" title="Claro" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+              <span class="sr-only">Claro</span>
+            </button>
+            <button type="button" data-theme-option="oscuro" title="Oscuro" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+              <span class="sr-only">Oscuro</span>
+            </button>
           </div>
           <span id="status-pill" class="pill" aria-live="polite">Comprobando…</span>
-          <button id="refresh-button" class="button quiet" type="button">
-            <span aria-hidden="true">⟳</span> <span class="button-text">Actualizar</span>
+          <button id="refresh-button" class="icon-button" type="button" title="Actualizar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg>
+            <span class="sr-only">Actualizar</span>
           </button>
+          <!-- La cuenta, arriba a la derecha como en cualquier tablero: al
+               fondo de la barra lateral quedaba fuera de la pantalla. -->
+          <details id="account-menu" class="account-menu">
+            <summary id="account-summary" class="account-summary" aria-label="Tu cuenta"></summary>
+            <div id="account-card" class="account-card"></div>
+          </details>
         </div>
       </header>
 

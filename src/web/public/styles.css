@@ -38,8 +38,10 @@
   --text-3: #9690B2;
 
   /* Estados del manual */
-  --ok: #6FD3A6;
-  --ok-soft: rgba(111, 211, 166, .13);
+  /* «Bien» va en morado, como todo lo demás: el verde rompía la paleta.
+     Advertencia y error conservan su color porque avisan de algo. */
+  --ok: #C9BDEF;
+  --ok-soft: rgba(164, 155, 214, .16);
   --warn: #F2A65A;
   --warn-soft: rgba(242, 166, 90, .13);
   --danger: #F2777E;
@@ -94,8 +96,8 @@ body[data-mode="light"] {
   --text: #1B1825;
   --text-2: #4E4864;
   --text-3: #6B6585;
-  --ok: #1E7F55;
-  --ok-soft: rgba(30, 127, 85, .1);
+  --ok: #5B49B8;
+  --ok-soft: rgba(110, 92, 199, .11);
   --warn: #9A5B00;
   --warn-soft: rgba(154, 91, 0, .1);
   --danger: #C2334A;
@@ -1712,23 +1714,47 @@ body[data-mode="light"] .v2-button.danger { background: #da373c; color: #fff; }
 }
 .guild-current .server-avatar { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--guild-accent); }
 
-/* La cuenta, abajo, como la tarjeta oscura de «descarga la app» de la
-   referencia: un poco de eclipse detrás. */
+/* La cuenta vive arriba a la derecha: avatar, nombre y un menú con las
+   acciones. El menú es la tarjeta oscura con el halo de eclipse. */
+.account-menu { position: relative; flex: none; }
+.account-summary {
+  display: flex; align-items: center; gap: .6rem;
+  height: 2.75rem; padding: .25rem .8rem .25rem .25rem;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--text); cursor: pointer; list-style: none;
+  transition: border-color .14s ease, background .14s ease;
+}
+.account-summary::-webkit-details-marker { display: none; }
+.account-summary:hover, .account-menu[open] .account-summary { border-color: var(--accent-line); background: var(--surface-2); }
+.account-summary .avatar {
+  width: 2.2rem; height: 2.2rem;
+  background: var(--action); color: #fff;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent-line);
+}
+.account-summary .account-copy { display: grid; line-height: 1.2; max-width: 10rem; }
+.account-summary .account-copy strong { font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-summary .account-copy small { color: var(--text-3); font-size: .7rem; }
+.account-chevron { color: var(--text-3); font-size: .7rem; transition: transform .15s ease; }
+.account-menu[open] .account-chevron { transform: rotate(180deg); }
+
 .account-card {
-  position: relative; overflow: hidden; isolation: isolate;
-  padding: .9rem; border: 1px solid var(--line-strong); border-radius: var(--r-xl);
-  background: linear-gradient(160deg, #1F1A30, #0E0C16);
-  color: #F8F6FF;
+  position: absolute; z-index: 40; top: calc(100% + .5rem); right: 0;
+  width: 16rem; margin: 0; overflow: hidden; isolation: isolate;
+  padding: 1rem; border: 1px solid var(--line-strong); border-radius: var(--r-xl);
+  background: linear-gradient(160deg, #221C38, #0E0C16);
+  color: #F8F6FF; box-shadow: var(--shadow);
 }
 .account-card::before {
-  content: ''; position: absolute; z-index: -1; right: -2.8rem; top: -2.8rem;
-  width: 7.5rem; height: 7.5rem; border-radius: 50%;
-  background: #08070D;
-  box-shadow: 0 0 0 1px rgba(213, 209, 240, .35), 0 0 30px 6px rgba(213, 209, 240, .14);
+  content: ''; position: absolute; z-index: -1; right: -2.6rem; top: -2.6rem;
+  width: 7rem; height: 7rem; border-radius: 50%; background: #08070D;
+  box-shadow: 0 0 0 1.5px rgba(248, 246, 255, .6), 0 0 22px 4px rgba(213, 209, 240, .3);
 }
+.account-card .avatar { background: var(--action); color: #fff; }
 .account-card .account-copy small { color: #C2BDDF; }
-.account-card .button.ghost { border-color: rgba(213, 209, 240, .22); color: #D5D1F0; }
-.account-card .button.ghost:hover:not(:disabled) { color: #fff; border-color: #A49BD6; }
+.account-card .account-actions { margin-top: .3rem; }
+.account-card .button { justify-content: center; }
+.account-card .button.ghost { border-color: rgba(213, 209, 240, .25); color: #F8F6FF; }
+.account-card .button.ghost:hover:not(:disabled) { background: rgba(164, 155, 214, .16); border-color: #A49BD6; }
 
 /* Barra superior: una pieza redondeada que se queda pegada arriba. */
 .topbar {
@@ -1742,9 +1768,47 @@ body[data-mode="light"] .v2-button.danger { background: #da373c; color: #fff; }
 .eyebrow { color: var(--accent); letter-spacing: .16em; }
 .view-hint { color: var(--text-3); }
 
-.theme-switch { background: var(--surface); border-color: var(--line); padding: .22rem; }
-.theme-switch button { width: 2rem; height: 1.85rem; }
-.theme-switch button.active { background: var(--action); color: #fff; }
+/* Los controles de arriba miden lo mismo (2,75 rem) y comparten forma:
+   pastillas sobre la superficie, con el morado para lo activo. */
+.theme-switch {
+  height: 2.75rem; padding: .25rem; gap: .15rem; align-items: center;
+  background: var(--surface); border-color: var(--line);
+}
+.theme-switch button {
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+  color: var(--text-3);
+}
+.theme-switch button:hover { background: var(--accent-soft); color: var(--text); }
+.theme-switch button.active { background: var(--action); color: #fff; box-shadow: 0 4px 14px rgba(110, 92, 199, .4); }
+.theme-switch svg, .icon-button svg {
+  width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.theme-switch svg .fill { fill: currentColor; stroke: none; }
+
+.icon-button {
+  display: grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem; padding: 0;
+  border: 1px solid var(--line); border-radius: 50%;
+  background: var(--surface); color: var(--text); cursor: pointer;
+  transition: background .14s ease, border-color .14s ease, transform .3s ease;
+}
+.icon-button:hover { background: var(--accent-soft); border-color: var(--accent-line); }
+.icon-button:active svg { transform: rotate(180deg); transition: transform .3s ease; }
+
+/* Estado del bot: pastilla morada; solo el punto cambia de color si algo
+   falla, para que el aviso se note sin romper la paleta. */
+.topbar .pill {
+  height: 2.75rem; padding: 0 1rem; gap: .55rem;
+  border-color: var(--accent-line); background: var(--accent-soft);
+  color: var(--text); font-size: .82rem; font-weight: 600;
+}
+.topbar .pill::before {
+  width: .55rem; height: .55rem;
+  background: var(--accent); box-shadow: 0 0 0 .22rem var(--accent-soft), 0 0 10px var(--accent);
+}
+.topbar .pill.warn::before { background: var(--warn); box-shadow: 0 0 0 .22rem var(--warn-soft); }
+.topbar .pill.bad::before { background: var(--danger); box-shadow: 0 0 0 .22rem var(--danger-soft); }
 
 /* El lienzo: la tercera pieza, donde viven las tarjetas. */
 .view {
@@ -1921,7 +1985,7 @@ body[data-mode="light"] .dash-bar.is-today .dash-bar-fill { background: #A49BD6;
 .dash-status-main::before {
   content: ''; display: inline-block; vertical-align: middle;
   width: .6rem; height: .6rem; margin: -.2rem .55rem 0 0; border-radius: 50%;
-  background: #6FD3A6; box-shadow: 0 0 0 .28rem rgba(111, 211, 166, .18);
+  background: #C9BDEF; box-shadow: 0 0 0 .28rem rgba(164, 155, 214, .25), 0 0 12px #A49BD6;
 }
 .dash-status.warn .dash-status-main::before { background: #F2A65A; box-shadow: 0 0 0 .28rem rgba(242, 166, 90, .18); }
 .dash-status.bad .dash-status-main::before { background: #F2777E; box-shadow: 0 0 0 .28rem rgba(242, 119, 126, .18); }
@@ -2013,6 +2077,17 @@ button.dash-task:hover { background: var(--surface-2); }
   .topbar { top: .6rem; padding-left: 4rem; }
   .nav-toggle { top: 1.35rem; left: 1.2rem; border-radius: 50%; }
   .nav-item[aria-current="page"]::before { display: none; }
+  .account-summary .account-copy, .account-chevron { display: none; }
+  .account-summary { padding: .25rem; }
+}
+@media (max-width: 620px) {
+  .topbar .pill { height: 2.4rem; padding: 0 .75rem; font-size: .74rem; }
+  .theme-switch { height: 2.4rem; }
+  .theme-switch button { width: 1.95rem; height: 1.9rem; }
+  .icon-button { width: 2.4rem; height: 2.4rem; }
+  .account-summary { height: 2.4rem; }
+  .account-card { position: fixed; top: 4.5rem; left: .9rem; right: .9rem; width: auto; }
+  .account-summary .avatar { width: 1.9rem; height: 1.9rem; }
 }
 @media (max-width: 620px) {
   .view { padding: .8rem; border-radius: var(--r-xl); }

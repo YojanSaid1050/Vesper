@@ -5480,6 +5480,11 @@ function renderAccount() {
   if (user.discord && user.google) actions.push('<button class="button ghost sm" type="button" id="unlink-google">Separar Google</button>');
   actions.push('<button class="button ghost sm" type="button" id="logout">Cerrar sesión</button>');
 
+  $('#account-summary').innerHTML = `
+    ${avatarMarkup(preferred?.avatar || preferred?.picture, name)}
+    <span class="account-copy"><strong>${escapeHtml(name)}</strong><small>${escapeHtml(detail)}</small></span>
+    <span class="account-chevron" aria-hidden="true">▾</span>`;
+
   $('#account-card').innerHTML = `
     <div class="account-row">
       ${avatarMarkup(preferred?.avatar || preferred?.picture, name)}
@@ -5770,6 +5775,15 @@ $('#nav-toggle').addEventListener('click', () => {
 $('#nav-scrim').addEventListener('click', closeNav);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && document.body.dataset.nav === 'open') closeNav();
+  if (event.key === 'Escape' && $('#account-menu')?.open) {
+    $('#account-menu').open = false;
+    $('#account-summary').focus();
+  }
+});
+// El menú de la cuenta se cierra al pulsar fuera, como cualquier desplegable.
+document.addEventListener('click', event => {
+  const menu = $('#account-menu');
+  if (menu?.open && !menu.contains(event.target)) menu.open = false;
 });
 
 // Este sí es del navegador y no se puede estilar, pero solo salta al cerrar la
