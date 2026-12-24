@@ -22,7 +22,9 @@ function defaultProfileConfig(guildId = null) {
   }
   return {
     theme: isMainGuild(guildId) ? 'void' : 'neutral',
-    displayName: null,
+    // Embers Void siempre se llama Vesper de fábrica: así el apodo y el autor
+    // de los mensajes no dependen del nombre de la cuenta del bot.
+    displayName: isMainGuild(guildId) ? (process.env.MAIN_DEFAULT_NAME || 'Vesper') : null,
     avatar: null,
     primaryColor: isMainGuild(guildId) ? '#9D63FF' : '#5865F2',
     secondaryColor: isMainGuild(guildId) ? '#100C18' : '#747F8D',

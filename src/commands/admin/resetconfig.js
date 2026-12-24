@@ -75,7 +75,7 @@ module.exports = {
         
         try {
           // Resetear toda la configuración
-          const resetConfig = createDefaultGuildConfig();
+          const resetConfig = createDefaultGuildConfig(interaction.guildId);
           
           await updateGuildConfig(interaction.guildId, resetConfig);
           
