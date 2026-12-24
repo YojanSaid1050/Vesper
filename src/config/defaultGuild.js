@@ -3,11 +3,37 @@ const { defaultEmbedsConfig } = require('../core/EmbedTemplateService');
 
 const CURRENT_SCHEMA_VERSION = 9;
 
+// Nombre del bot de fábrica en los servidores principales. Se usa también
+// cuando el nombre visible guardado está vacío, así que Embers Void siempre es
+// Vesper y Ankerie Dimension siempre es AnkeBot, aunque se borre la base de
+// datos o se restablezca la configuración.
+function defaultDisplayName(guildId = null) {
+  if (isThemedMainGuild(guildId)) return process.env.THEMED_MAIN_DEFAULT_NAME || 'AnkeBot';
+  if (isMainGuild(guildId)) return process.env.MAIN_DEFAULT_NAME || 'Vesper';
+  return null;
+}
+
+function effectiveDisplayName(config, guildId = null) {
+  const id = guildId || config?.guildId;
+  return String(config?.profile?.displayName || '').trim() || defaultDisplayName(id);
+}
+
+// Pone al bot el apodo que le toca en el servidor. Si no hay ninguno (servidor
+// secundario sin nombre guardado) no toca nada.
+async function applyBotNickname(guild, config, reason = 'Nombre del bot configurado en Vesper') {
+  const name = effectiveDisplayName(config, guild?.id);
+  if (!guild || !name) return null;
+  const me = guild.members?.me || await guild.members?.fetchMe?.().catch(() => null);
+  if (!me || me.displayName === name) return name;
+  await me.setNickname(name, reason);
+  return name;
+}
+
 function defaultProfileConfig(guildId = null) {
   if (isThemedMainGuild(guildId)) {
     return {
       theme: 'cinnamoroll',
-      displayName: process.env.THEMED_MAIN_DEFAULT_NAME || 'AnkeBot',
+      displayName: defaultDisplayName(guildId),
       avatar: null,
       primaryColor: '#8DDCF4',
       secondaryColor: '#F8C8DC',
@@ -24,7 +50,7 @@ function defaultProfileConfig(guildId = null) {
     theme: isMainGuild(guildId) ? 'void' : 'neutral',
     // Embers Void siempre se llama Vesper de fábrica: así el apodo y el autor
     // de los mensajes no dependen del nombre de la cuenta del bot.
-    displayName: isMainGuild(guildId) ? (process.env.MAIN_DEFAULT_NAME || 'Vesper') : null,
+    displayName: defaultDisplayName(guildId),
     avatar: null,
     primaryColor: isMainGuild(guildId) ? '#9D63FF' : '#5865F2',
     secondaryColor: isMainGuild(guildId) ? '#100C18' : '#747F8D',
@@ -100,4 +126,7 @@ function createDefaultGuildConfig(guildId = null) {
   };
 }
 
-module.exports = { CURRENT_SCHEMA_VERSION, createDefaultGuildConfig, defaultCommunityConfig, defaultProfileConfig, defaultEmbedsConfig };
+module.exports = {
+  CURRENT_SCHEMA_VERSION, createDefaultGuildConfig, defaultCommunityConfig, defaultProfileConfig, defaultEmbedsConfig,
+  defaultDisplayName, effectiveDisplayName, applyBotNickname
+};
