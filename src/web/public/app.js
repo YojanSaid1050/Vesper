@@ -1649,9 +1649,6 @@ function bindInicio(root) {
     const button = event.currentTarget;
     button.disabled = true;
     await refreshStatus();
-    const card = root.querySelector('.dash-status');
-    if (card) card.outerHTML = statusCard();
-    bindInicio(root);
   });
 
   root.querySelectorAll('[data-module-toggle]').forEach(input => {
@@ -5621,6 +5618,13 @@ async function refreshStatus() {
     const botName = state.data?.identity?.webhook?.name || 'Vesper';
     pill.textContent = ready ? `${botName} operativo` : healthSummary(health);
     pill.className = `pill ${ready ? 'ok' : health.botReady ? 'warn' : 'bad'}`;
+    // La tarjeta de estado del inicio se pinta con los mismos datos: se
+    // renueva junto con la píldora para que no se quede atrás.
+    const card = $('#view .dash-status');
+    if (card && state.data) {
+      card.outerHTML = statusCard();
+      bindInicio($('#view'));
+    }
   } catch {
     state.health = null;
     pill.textContent = 'Sin conexión con Vesper';
