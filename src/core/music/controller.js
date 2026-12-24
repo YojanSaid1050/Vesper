@@ -13,6 +13,7 @@
 const { MessageFlags, PermissionFlagsBits } = require('discord.js');
 const { getGuildConfig, updateGuildSection } = require('../../database/mongoManager');
 const { isModuleEnabledConfig } = require('../../config/guildPolicy');
+const { pick } = require('../../config/communityLanguage');
 const { buildMessage } = require('../EmbedCatalog');
 const { sendBrandedMessage, editBrandedMessage, deleteBrandedMessage, sendTemporaryBranded } = require('../../utils/webhookSender');
 const { CAPABILITIES, canWithGuildConfig } = require('../PermissionService');
@@ -40,22 +41,23 @@ function formatDuration(seconds) {
 }
 
 // Los corchetes rompen el enlace Markdown [título](url).
-function linkText(value) {
-  return String(value || 'Canción').replace(/[[\]]/g, '').slice(0, 200);
+function linkText(value, fallback = 'Canción') {
+  return String(value || fallback).replace(/[[\]]/g, '').slice(0, 200);
 }
 
 function trackVars(player, guild) {
   const track = player.current;
+  const t = (es, en) => pick(guild?.id, es, en);
   return {
-    title: linkText(track.title),
+    title: linkText(track.title, t('Canción', 'Song')),
     url: track.pageUrl || track.info?.uri || 'https://discord.com',
-    author: String(track.author || 'Desconocido').slice(0, 100),
+    author: String(track.author || t('Desconocido', 'Unknown')).slice(0, 100),
     duration: formatDuration(track.duration),
     requester: track.requesterId ? `<@${track.requesterId}>` : 'Vesper',
-    source: providers.PROVIDER_LABELS[track.provider] || track.source || 'la web',
+    source: providers.PROVIDER_LABELS[track.provider] || track.source || t('la web', 'the web'),
     volume: player.volume,
     queue: player.queue.length,
-    loop: player.loop ? ' · en bucle' : '',
+    loop: player.loop ? t(' · en bucle', ' · looping') : '',
     server: guild?.name || ''
   };
 }
@@ -69,27 +71,29 @@ function panelUrl() {
   return /^https:\/\//.test(base) ? `${base}/panel` : null;
 }
 
-function controls(player, paused) {
+function controls(player, paused, guildId = null) {
   const playing = Boolean(player?.current);
   const off = !playing;
+  // En Embers Void los botones hablan inglés, como el resto del controlador.
+  const t = (es, en) => pick(guildId, es, en);
   const first = [
-    button('voldown', 'Bajar', '🔉', { disabled: off }),
-    button('previous', 'Anterior', '⏮️', { disabled: off || !player?.history?.length }),
+    button('voldown', t('Bajar', 'Lower'), '🔉', { disabled: off }),
+    button('previous', t('Anterior', 'Previous'), '⏮️', { disabled: off || !player?.history?.length }),
     paused
-      ? button('resume', 'Reanudar', '▶️', { style: STYLE.success, disabled: off })
-      : button('pause', 'Pausar', '⏸️', { style: playing ? STYLE.success : STYLE.secondary, disabled: off }),
-    button('skip', 'Saltar', '⏭️', { disabled: off }),
-    button('volup', 'Subir', '🔊', { disabled: off })
+      ? button('resume', t('Reanudar', 'Resume'), '▶️', { style: STYLE.success, disabled: off })
+      : button('pause', t('Pausar', 'Pause'), '⏸️', { style: playing ? STYLE.success : STYLE.secondary, disabled: off }),
+    button('skip', t('Saltar', 'Skip'), '⏭️', { disabled: off }),
+    button('volup', t('Subir', 'Raise'), '🔊', { disabled: off })
   ];
   const url = panelUrl();
   const second = [
-    button('shuffle', 'Mezclar', '🔀', { disabled: off || (player?.queue?.length || 0) < 2 }),
-    button('loop', player?.loop ? 'Bucle activo' : 'Bucle', '🔁', { style: player?.loop ? STYLE.primary : STYLE.secondary, disabled: off }),
-    button('stop', 'Detener', '⏹️', { style: STYLE.danger, disabled: off }),
-    button('queue', 'Cola', '📜', { disabled: off }),
+    button('shuffle', t('Mezclar', 'Shuffle'), '🔀', { disabled: off || (player?.queue?.length || 0) < 2 }),
+    button('loop', player?.loop ? t('Bucle activo', 'Looping') : t('Bucle', 'Loop'), '🔁', { style: player?.loop ? STYLE.primary : STYLE.secondary, disabled: off }),
+    button('stop', t('Detener', 'Stop'), '⏹️', { style: STYLE.danger, disabled: off }),
+    button('queue', t('Cola', 'Queue'), '📜', { disabled: off }),
     url
       ? { type: BUTTON, style: STYLE.link, label: 'Panel', emoji: { name: '🧭' }, url }
-      : button('help', 'Ayuda', '❔')
+      : button('help', t('Ayuda', 'Help'), '❔')
   ];
   return [{ type: ROW, components: first }, { type: ROW, components: second }];
 }
@@ -100,12 +104,13 @@ function controls(player, paused) {
  */
 function controllerPayload({ guild, config, player = null, paused = false }) {
   const playing = Boolean(player?.current);
+  const guildId = guild?.id || config?.guildId || null;
   const channelId = config?.music?.controllerChannel;
   const payload = playing
-    ? buildMessage('music_playing', { config, vars: trackVars(player, guild) })
+    ? buildMessage('music_playing', { config, vars: trackVars(player, guild || { id: guildId }) })
     : buildMessage('music_controller', {
       config,
-      vars: { server: guild?.name || '', channel: channelId ? `<#${channelId}>` : 'este canal' }
+      vars: { server: guild?.name || '', channel: channelId ? `<#${channelId}>` : pick(guildId, 'este canal', 'this channel') }
     });
 
   const container = payload.components[0];
@@ -120,8 +125,8 @@ function controllerPayload({ guild, config, player = null, paused = false }) {
       parts[target] = { type: SECTION, components: [parts[target]], accessory: { type: THUMBNAIL, media: { url: thumbnail } } };
     }
   }
-  if (paused && playing) container.components.push({ type: TEXT, content: '-# ⏸️ En pausa' });
-  container.components.push({ type: SEPARATOR, spacing: 1, divider: true }, ...controls(player, paused));
+  if (paused && playing) container.components.push({ type: TEXT, content: pick(guildId, '-# ⏸️ En pausa', '-# ⏸️ Paused') });
+  container.components.push({ type: SEPARATOR, spacing: 1, divider: true }, ...controls(player, paused, guildId));
   return { flags: payload.flags, components: payload.components, allowedMentions: { parse: [] } };
 }
 

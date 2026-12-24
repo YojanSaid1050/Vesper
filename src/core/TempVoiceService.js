@@ -22,6 +22,7 @@ const {
 const TemporaryVoiceChannel = require('../database/models/TemporaryVoiceChannel');
 const { getGuildConfig, updateGuildSection } = require('../database/mongoManager');
 const { isModuleEnabledConfig, guildTier } = require('../config/guildPolicy');
+const { pick } = require('../config/communityLanguage');
 const { buildMessage } = require('./EmbedCatalog');
 const { sendBrandedMessage, editBrandedMessage, deleteBrandedMessage } = require('../utils/webhookSender');
 
@@ -60,6 +61,13 @@ const BUTTONS = Object.freeze([
   [['trust', 'Permitir', '✅'], ['untrust', 'Quitar', '➖'], ['invite', 'Invitar', '📨'], ['kick', 'Expulsar', '👢'], ['info', 'Info', 'ℹ️']],
   [['block', 'Bloquear', '⛔'], ['unblock', 'Desbloquear', '♻️'], ['claim', 'Reclamar', '👑'], ['transfer', 'Transferir', '🔁'], ['delete', 'Eliminar', '🗑️']]
 ]);
+
+// Los mismos botones en inglés, para Embers Void (ver communityLanguage).
+const BUTTON_LABELS_EN = Object.freeze({
+  rename: 'Name', limit: 'Limit', privacy: 'Privacy', chat: 'Chat', region: 'Region',
+  trust: 'Allow', untrust: 'Revoke', invite: 'Invite', kick: 'Kick', info: 'Info',
+  block: 'Block', unblock: 'Unblock', claim: 'Claim', transfer: 'Transfer', delete: 'Delete'
+});
 
 // Acciones que se eligen sobre personas con un menú.
 const PICKS = Object.freeze({
@@ -101,13 +109,13 @@ function roomName(template, member) {
     .replaceAll('{handle}', user.username || visible));
 }
 
-function buttonRows() {
+function buttonRows(guildId = null) {
   return BUTTONS.map(row => ({
     type: ROW,
     components: row.map(([action, label, emoji]) => ({
       type: BUTTON,
       custom_id: `tempvoice:${action}`,
-      label,
+      label: pick(guildId, label, BUTTON_LABELS_EN[action] || label),
       emoji: { name: emoji },
       style: action === 'delete' ? DANGER : SECONDARY
     }))
@@ -118,17 +126,23 @@ function buttonRows() {
 // dentro del bloque.
 function interfacePayload({ guild, config, room = null, ownerName = null }) {
   const kind = room ? 'tempvoice_room' : 'tempvoice_interface';
+  const guildId = guild?.id || config?.guildId || null;
+  const t = (es, en) => pick(guildId, es, en);
   const generator = config?.tempVoice?.generatorChannel;
   const vars = room
-    ? { owner: `<@${room.ownerId}>`, ownerName: ownerName || 'su dueño', channel: `<#${room.channelId}>`, server: guild?.name || '' }
-    : { server: guild?.name || '', generator: generator ? `<#${generator}>` : 'el canal para crear salas' };
+    ? { owner: `<@${room.ownerId}>`, ownerName: ownerName || t('su dueño', 'its owner'), channel: `<#${room.channelId}>`, server: guild?.name || '' }
+    : { server: guild?.name || '', generator: generator ? `<#${generator}>` : t('el canal para crear salas', 'the channel that creates rooms') };
   const payload = buildMessage(kind, { config, vars });
   const container = payload.components[0];
   if (room) {
-    const state = [room.locked ? '🔒 Cerrada' : '🔓 Abierta', room.hidden ? '🙈 Oculta' : '👁️ Visible', room.chatLocked ? '💬 Chat cerrado' : '💬 Chat abierto'];
+    const state = [
+      room.locked ? t('🔒 Cerrada', '🔒 Locked') : t('🔓 Abierta', '🔓 Open'),
+      room.hidden ? t('🙈 Oculta', '🙈 Hidden') : t('👁️ Visible', '👁️ Visible'),
+      room.chatLocked ? t('💬 Chat cerrado', '💬 Chat locked') : t('💬 Chat abierto', '💬 Chat open')
+    ];
     container.components.push({ type: TEXT, content: `-# ${state.join(' · ')}` });
   }
-  container.components.push({ type: SEPARATOR, spacing: 1, divider: true }, ...buttonRows());
+  container.components.push({ type: SEPARATOR, spacing: 1, divider: true }, ...buttonRows(guildId));
   return { flags: payload.flags, components: payload.components, allowedMentions: { parse: [] } };
 }
 
