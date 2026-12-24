@@ -89,8 +89,13 @@ test('sonando: la canción con su portada y los controles encendidos', () => {
   const pausado = controllerPayload({ guild: { id: MAIN, name: 'x' }, config: { guildId: MAIN }, player: sesion({ history: [{}] }), paused: true });
   const ids = botones(pausado).map(button => button.custom_id);
   assert.ok(ids.includes('music:resume'));
-  // En Embers Void el controlador habla inglés.
+  // En Embers Void todo el controlador habla inglés, también los botones.
   assert.match(textos(pausado), /Paused/);
+  assert.equal(botones(pausado).find(button => button.custom_id === 'music:resume').label, 'Resume');
+
+  const limones = controllerPayload({ guild: { id: THEMED, name: 'x' }, config: { guildId: THEMED }, player: sesion(), paused: true });
+  assert.match(textos(limones), /En pausa/);
+  assert.equal(botones(limones).find(button => button.custom_id === 'music:resume').label, 'Reanudar');
 });
 
 test('anterior, mezclar y bucle funcionan sobre la cola', async () => {

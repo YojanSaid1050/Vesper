@@ -221,7 +221,7 @@ function embedDefaultsFor(guildId, guildName) {
     supportsFooter: true,
     supportsThumbnail: true,
     welcome: {
-      title: themed ? THEMED_DEFAULTS.welcomeTitle : '¡Bienvenido!',
+      title: themed ? THEMED_DEFAULTS.welcomeTitle : 'Te damos la bienvenida',
       message: themed ? THEMED_DEFAULTS.welcomeMessage : 'Hola {user}. Esperamos que disfrutes tu estancia en **{server}**.',
       color: themed ? '#8DDCF4' : '#5865F2',
       image: null

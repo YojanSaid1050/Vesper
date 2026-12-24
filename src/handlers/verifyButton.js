@@ -1,15 +1,14 @@
 const { verificationRole } = require('../config/mainGuild');
 
-// Botón de verificación de Embers Void. Lo pulsa cada miembro nuevo, así que
-// habla inglés con la voz del vacío.
-
+// El botón de verificación solo existe en Embers Void, así que responde en la
+// voz de ese servidor: en inglés.
 module.exports = async function verifyButton(interaction) {
   const roleId = verificationRole;
   const role = interaction.guild.roles.cache.get(roleId);
 
   if (!role) {
     return interaction.reply({
-      content: '❌ I could not find the verification role. Please let the staff know.',
+      content: "I couldn't find the verification role. Ask a moderator to check it.",
       flags: 64
     });
   }

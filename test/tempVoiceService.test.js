@@ -42,10 +42,9 @@ test('cada Main ve la interfaz con su tema', t => {
   process.env.THEMED_MAIN_GUILD_IDS = '1124871897688055818';
   const titulo = guildId => interfacePayload({ guild: { name: 'x' }, config: { guildId } }).components[0].components[0].content;
   assert.match(titulo('1506580021232406540'), /𝐶ℎ𝑎𝑚𝑏𝑒𝑟𝑠 𝑜𝑓 𝑡ℎ𝑒 𝑉𝑜𝑖𝑑/);
-  // En Embers Void los botones de la sala hablan inglés; en el resto, español.
-  const etiquetas = guildId => interfacePayload({ guild: { name: 'x', id: guildId }, config: { guildId } }).components[0].components.filter(part => part.type === 1).flatMap(row => row.components.map(button => button.label));
-  assert.ok(etiquetas('1506580021232406540').includes('Claim'));
-  assert.ok(etiquetas('999999999999999999').includes('Reclamar'));
+  const etiquetas = guildId => botonesDe(interfacePayload({ guild: { id: guildId, name: 'x' }, config: { guildId } })).map(button => button.label);
+  assert.ok(etiquetas('1506580021232406540').includes('Claim'), 'en Embers Void los botones van en inglés');
+  assert.ok(etiquetas('1124871897688055818').includes('Reclamar'));
   assert.match(titulo('1124871897688055818'), /Equipos Limón/);
   assert.match(titulo('999999999999999999'), /Salas de voz/);
   // Lo escrito en el panel manda sobre el tema.
@@ -139,5 +138,9 @@ test('Embers Void escribe sus textos en su cursiva fina sin tocar las variables'
   assert.equal(voidType('[{title}]({url}) · Vacío'), '[{title}]({url}) · 𝑉𝑎𝑐𝑖́𝑜');
   // La bienvenida conserva su diseño escrito a mano.
   assert.match(THEMES.void.messages.welcome.title, /𝐴 𝑛𝑒𝑤 𝑤𝑎𝑛𝑑𝑒𝑟𝑒𝑟/);
+  // Los registros son para el equipo del servidor: en español.
   assert.equal(THEMES.void.messages.log_role_deleted.author, '✦ 𝑈𝑛𝑎 𝑚𝑎𝑟𝑐𝑎 𝑠𝑒 𝑑𝑒𝑠ℎ𝑖𝑧𝑜 · {server}');
+  // La moderación se lee a la primera: letra normal, sin cursiva.
+  assert.equal(THEMES.void.messages.automod_notice.message, '{user}, I removed your message: {reason}. Case **#{case}**.');
+  assert.match(THEMES.void.messages.automod_dm.message, /^You received a warning in \*\*\{server\}\*\*/);
 });

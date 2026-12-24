@@ -31,15 +31,15 @@ module.exports = {
     
     if (!hasGeneral && !hasTikTok && !hasTwitch && !hasYouTube && !hasBranding && !hasCommunity && !hasModuleChanges) {
       return interaction.reply({ 
-        content: '📋 No hay configuración para resetear. El servidor ya está limpio.', 
+        content: 'No hay nada que restablecer: este servidor ya está como recién instalado.', 
         flags: 64 
       });
     }
 
     // Crear embed de confirmación
     const embed = new EmbedBuilder()
-      .setTitle('⚠️ RESETEO COMPLETO DE CONFIGURACIÓN')
-      .setDescription('Estás a punto de eliminar **TODA** la configuración de este servidor.')
+      .setTitle('⚠️ Restablecer toda la configuración')
+      .setDescription('Voy a borrar toda la configuración de este servidor y dejarla como recién instalada.')
       .setColor(0xFF0000)
       .addFields(
         { name: '📋 General', value: hasGeneral ? '✅ Canales configurados' : '❌ Sin datos', inline: true },
@@ -53,8 +53,8 @@ module.exports = {
       .setFooter({ text: 'No se puede deshacer. Se borran: canales, cuentas seguidas, nombre y logo.' });
 
     const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('confirm_reset_config').setLabel('✅ SÍ, RESETEAR TODO').setStyle(ButtonStyle.Danger),
-      new ButtonBuilder().setCustomId('cancel_reset_config').setLabel('❌ CANCELAR').setStyle(ButtonStyle.Secondary)
+      new ButtonBuilder().setCustomId('confirm_reset_config').setLabel('Restablecer todo').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId('cancel_reset_config').setLabel('Cancelar').setStyle(ButtonStyle.Secondary)
     );
 
     await interaction.reply({
@@ -91,8 +91,8 @@ module.exports = {
           clearWebhookCache(interaction.guildId);
           
           const successEmbed = new EmbedBuilder()
-            .setTitle('✅ Configuración reseteada')
-            .setDescription('Toda la configuración del servidor ha sido eliminada correctamente.\n\nUsa `/config-dashboard` para crear un nuevo dashboard.')
+            .setTitle('✓ Configuración restablecida')
+            .setDescription('Este servidor quedó como recién instalado.\n\nUsa `/config-dashboard` para volver a publicar el panel.')
             .setColor(0x00FF00)
             .setTimestamp();
           
