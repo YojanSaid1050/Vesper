@@ -128,3 +128,37 @@ test('normaliza emojis normales y personalizados', () => {
   });
   assert.throws(() => buttonEmoji('<emoji roto>', 'emoji'), /emoji normal/);
 });
+
+test('una publicación enviada se puede abrir de nuevo en el compositor', () => {
+  const { buildCustomEmbedPayload, draftFromMessage } = require('../src/core/CustomEmbedService');
+  const input = {
+    channelId: '123456789012345678',
+    mentionRoleId: '223456789012345678',
+    content: 'Hola',
+    embed: { title: 'Evento', description: 'Texto', color: '#AB12CD', fields: [{ name: 'Día', value: 'Sábado', inline: true }], footer: { text: 'Pie' } },
+    buttons: [
+      { type: 'link', label: 'Web', url: 'https://example.com/' },
+      { type: 'channel', label: 'Reglas', channelId: '323456789012345678' },
+      { type: 'role', label: 'Avisos', roleId: '423456789012345678', roleAction: 'toggle', style: 'success', emoji: '🔔' }
+    ],
+    roleMenu: { enabled: true, mode: 'exclusive', placeholder: 'Elige', roles: [{ roleId: '523456789012345678', label: 'Rojo' }] }
+  };
+  const built = buildCustomEmbedPayload(input, { guildId: '999999999999999999' });
+  const message = {
+    channelId: input.channelId,
+    content: built.payload.content,
+    embeds: built.payload.embeds.map(embed => embed.toJSON()),
+    components: built.payload.components.map(row => row.toJSON())
+  };
+  const draft = draftFromMessage(message, { guildId: '999999999999999999' });
+  assert.equal(draft.mentionRoleId, input.mentionRoleId);
+  assert.equal(draft.content, 'Hola');
+  assert.equal(draft.embed.color, '#AB12CD');
+  assert.deepEqual(draft.buttons.map(button => button.type), ['link', 'channel', 'role']);
+  assert.equal(draft.buttons[2].emoji, '🔔');
+  assert.equal(draft.roleMenu.mode, 'exclusive');
+  // Volver a construirlo con el borrador recuperado da el mismo mensaje.
+  const rebuilt = buildCustomEmbedPayload(draft, { guildId: '999999999999999999' });
+  assert.deepEqual(rebuilt.payload.components.map(row => row.toJSON()), message.components);
+  assert.deepEqual(rebuilt.payload.embeds[0].toJSON(), message.embeds[0]);
+});
