@@ -626,11 +626,7 @@ function storedTemplate(config, kind) {
 }
 
 // Dirección pública de las imágenes del panel (los banners del controlador).
-// Sin WEB_BASE_URL no hay de dónde servirlas y el mensaje sale sin imagen.
-function assetsBase() {
-  const base = String(process.env.WEB_BASE_URL || '').trim().replace(/\/+$/, '');
-  return /^https:\/\//.test(base) ? `${base}/panel/assets` : '';
-}
+const { assetsBase } = require('../utils/assets');
 
 // Lo guardado en el panel encima del paquete de mensajes del servidor. Un
 // campo vacío en lo guardado no borra el del paquete.

@@ -138,7 +138,8 @@ test('Embers Void escribe sus textos en su cursiva fina sin tocar las variables'
   assert.equal(voidType('[{title}]({url}) · Vacío'), '[{title}]({url}) · 𝑉𝑎𝑐𝑖́𝑜');
   // La bienvenida conserva su diseño escrito a mano.
   assert.match(THEMES.void.messages.welcome.title, /𝐴 𝑛𝑒𝑤 𝑤𝑎𝑛𝑑𝑒𝑟𝑒𝑟/);
-  assert.equal(THEMES.void.messages.log_role_deleted.author, '✦ 𝐴 𝑚𝑎𝑟𝑘 𝑤𝑎𝑠 𝑢𝑛𝑑𝑜𝑛𝑒 · {server}');
+  // Los registros son para el equipo del servidor: en español.
+  assert.equal(THEMES.void.messages.log_role_deleted.author, '✦ 𝑈𝑛𝑎 𝑚𝑎𝑟𝑐𝑎 𝑠𝑒 𝑑𝑒𝑠ℎ𝑖𝑧𝑜 · {server}');
   // La moderación se lee a la primera: letra normal, sin cursiva.
   assert.equal(THEMES.void.messages.automod_notice.message, '{user}, I removed your message: {reason}. Case **#{case}**.');
   assert.match(THEMES.void.messages.automod_dm.message, /^You received a warning in \*\*\{server\}\*\*/);

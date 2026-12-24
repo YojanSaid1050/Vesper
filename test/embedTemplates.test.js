@@ -92,15 +92,21 @@ test('el embed temático usa el editor y conserva los textos antiguos del perfil
   const member = fakeMember({ guild: { name: 'Ankerie Dimension', memberCount: 40 } });
 
   const porDefecto = themedWelcomePayload(member, {}).embeds[0];
-  assert.equal(porDefecto.title, '☁️ ¡Una nueva estrella llegó!');
+  assert.equal(porDefecto.title, '🍋 ¡Qué bueno que llegaste! :3');
   assert.equal(porDefecto.color, 0x8DDCF4);
   assert.equal(porDefecto.thumbnail.url, 'https://cdn.example/avatar.png');
-  assert.equal(porDefecto.footer.text, 'AnkeBot • Ankerie Dimension');
+  assert.equal(porDefecto.footer.text, 'Reclama tu limón · AnkeBot');
 
   // Compatibilidad: una configuración anterior guardada en `profile` se respeta.
   const heredado = themedWelcomePayload(member, { profile: { welcomeTitle: 'Título viejo', displayName: 'Anke' } }).embeds[0];
   assert.equal(heredado.title, 'Título viejo');
-  assert.equal(heredado.footer.text, 'Anke • Ankerie Dimension');
+  assert.equal(heredado.footer.text, 'Reclama tu limón · Anke');
+
+  // Los textos de nubes que el bot guardaba de fábrica no cuentan como propios.
+  const nubes = themedWelcomePayload(member, { profile: { welcomeTitle: '☁️ ¡Una nueva estrella llegó!' } }).embeds[0];
+  assert.equal(nubes.title, '🍋 ¡Qué bueno que llegaste! :3');
+  const despedida = themedGoodbyePayload(member, {}).embeds[0];
+  assert.doesNotMatch(despedida.title, /\{displayName\}/, 'la despedida rellena el apodo');
 
   // El editor tiene prioridad sobre el perfil heredado.
   const editado = themedGoodbyePayload(member, {
