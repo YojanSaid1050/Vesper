@@ -2086,7 +2086,8 @@ button.dash-task:hover { background: var(--surface-2); }
   .theme-switch button { width: 1.95rem; height: 1.9rem; }
   .icon-button { width: 2.4rem; height: 2.4rem; }
   .account-summary { height: 2.4rem; }
-  .account-card { position: fixed; top: 4.5rem; left: .9rem; right: .9rem; width: auto; }
+  /* La barra superior tiene backdrop-filter, así que «fixed» se mide desde ella. */
+  .account-card { position: fixed; top: calc(100% + .4rem); left: 0; right: 0; width: auto; }
   .account-summary .avatar { width: 1.9rem; height: 1.9rem; }
 }
 @media (max-width: 620px) {
