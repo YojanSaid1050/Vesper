@@ -236,7 +236,7 @@ test('la interfaz web es autocontenida y compatible con su propia CSP', () => {
   // color dinámico tiene que aplicarse por CSSOM.
   assert.doesNotMatch(html, /\sstyle="/, 'no debe haber atributos style en el HTML');
   assert.doesNotMatch(script, /<[a-z][^>]*\sstyle="/i, 'el HTML generado no debe llevar atributos style');
-  assert.match(script, /setProperty\('--accent'/, 'el acento debe aplicarse por CSSOM');
+  assert.match(script, /setProperty\('--guild-accent'/, 'el color del servidor debe aplicarse por CSSOM');
 
   // Piezas que el panel necesita para funcionar.
   for (const needle of ['publish-tickets', 'publish-selfroles', 'data-suggestion', 'data-embed-reset', 'refreshEmbedPreview', 'refreshIdentityPreview', 'renderPublicar', 'refreshCustomPreview']) {

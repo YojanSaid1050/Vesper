@@ -21,12 +21,16 @@ test('La muestra de bienvenida no suplanta ni menciona cuentas', () => {
   assert.doesNotMatch(home, /class="chat-embed lemon"/);
   assert.doesNotMatch(home, /hoy a las 21:0[47]/);
 });
-test('Identidad Aetheris visible en cabecera, pie y avatar de muestra', () => {
+// Esta web es la de Vesper: Aetheris tendrá su propio sitio. Cabecera, pie,
+// avatar de muestra y favicon llevan el emblema de Vesper 2.0.
+test('El emblema de Vesper en cabecera, pie, avatar de muestra y favicon', () => {
   const home = read('landing.html');
-  assert.equal((home.match(/aetheris-logo\.webp/g) || []).length, 4);
-  assert.ok(fs.statSync(path.join(PUB,'img','aetheris-logo.webp')).size > 1000);
-  assert.ok(fs.statSync(path.join(PUB,'img','aetheris-favicon.png')).size > 1000);
-  assert.match(home, /aetheris-favicon\.png/);
+  assert.equal((home.match(/aetheris-logo\.webp/g) || []).length, 0);
+  assert.equal((home.match(/vesper-logo\.webp/g) || []).length, 4);
+  assert.ok(fs.statSync(path.join(PUB,'img','vesper-logo.webp')).size > 1000);
+  assert.ok(fs.statSync(path.join(PUB,'img','vesper-favicon.png')).size > 1000);
+  assert.match(home, /vesper-favicon\.png/);
+  assert.match(read('index.html'), /vesper-logo\.webp/);
 });
 test('Portada y acceso ofrecen enlaces a privacidad, condiciones y eliminación', () => {
   for (const page of ['landing.html','index.html']) {
@@ -45,7 +49,7 @@ test('Documentos públicos identifican responsable, contacto y derechos', () => 
     assert.match(s, /Yojan Said Salazar Poveda/);
     assert.match(s, /xvesper\.botx@gmail\.com/);
     assert.match(s, /<html lang="es">/);
-    assert.match(s, /aetheris-logo\.webp/);
+    assert.match(s, /vesper-logo\.webp/);
     assert.doesNotMatch(s,/\[PENDIENTE DE DEFINIR\]/i);
   }
   assert.match(read('privacy.html'),/supresi[oó]n|eliminaci[oó]n/i);
