@@ -14,6 +14,14 @@
 - **Vista previa del panel como en Discord:** la línea en blanco que sigue a un
   título desaparece y los bloques (títulos, notas pequeñas, citas, listas) ya
   no suman un salto extra.
+- **AnkeBot con una sola voz en Ankerie Dimension:** limones en todo (las
+  nubes quedan solo en los colores). La bienvenida y la despedida que se
+  publican ya no hablan de estrellas y nubes: «🍋 ¡Qué bueno que llegaste! :3»
+  y «🍋 Hasta pronto, {apodo}». Sin «bienvenid@». Los registros dicen primero
+  la acción y después el guiño («Baneado · sin limones para ti»), y la
+  advertencia por privado dice «Recibiste una advertencia». Los textos de
+  nubes que el bot guardaba de fábrica en el perfil se toman como «sin
+  personalizar».
 - **Prueba de música estable:** la prueba de SoundCloud ya no falla a veces
   por leer una línea que el yt-dlp falso aún estaba escribiendo.
 

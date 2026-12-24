@@ -11,10 +11,12 @@ function defaultProfileConfig(guildId = null) {
       avatar: null,
       primaryColor: '#8DDCF4',
       secondaryColor: '#F8C8DC',
-      welcomeTitle: '☁️ ¡Una nueva estrella llegó!',
-      welcomeMessage: 'Hola {user}, bienvenido a **{server}**. Tu aventura entre nubes comienza aquí. ✨',
-      goodbyeTitle: '🌙 Hasta pronto',
-      goodbyeMessage: '**{username}** dejó {server}. Que las nubes acompañen su próximo viaje.',
+      // Vacíos: la bienvenida y la despedida salen de la voz de AnkeBot
+      // (PersonalityService) hasta que la administración escriba las suyas.
+      welcomeTitle: null,
+      welcomeMessage: null,
+      goodbyeTitle: null,
+      goodbyeMessage: null,
       memberRole: null
     };
   }
