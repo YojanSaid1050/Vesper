@@ -21,13 +21,12 @@ test('La muestra de bienvenida no suplanta ni menciona cuentas', () => {
   assert.doesNotMatch(home, /class="chat-embed lemon"/);
   assert.doesNotMatch(home, /hoy a las 21:0[47]/);
 });
-// Manual v1.2: Aetheris solo en la cabecera; el bot, su pie y su favicon
-// llevan el emblema de Vesper (el guardián con halo de eclipse).
-test('Aetheris en la cabecera y el emblema de Vesper en el pie, el avatar de muestra y el favicon', () => {
+// Esta web es la de Vesper: Aetheris tendrá su propio sitio. Cabecera, pie,
+// avatar de muestra y favicon llevan el emblema de Vesper 2.0.
+test('El emblema de Vesper en cabecera, pie, avatar de muestra y favicon', () => {
   const home = read('landing.html');
-  assert.equal((home.match(/aetheris-logo\.webp/g) || []).length, 1);
-  assert.equal((home.match(/vesper-logo\.webp/g) || []).length, 3);
-  assert.ok(fs.statSync(path.join(PUB,'img','aetheris-logo.webp')).size > 1000);
+  assert.equal((home.match(/aetheris-logo\.webp/g) || []).length, 0);
+  assert.equal((home.match(/vesper-logo\.webp/g) || []).length, 4);
   assert.ok(fs.statSync(path.join(PUB,'img','vesper-logo.webp')).size > 1000);
   assert.ok(fs.statSync(path.join(PUB,'img','vesper-favicon.png')).size > 1000);
   assert.match(home, /vesper-favicon\.png/);
