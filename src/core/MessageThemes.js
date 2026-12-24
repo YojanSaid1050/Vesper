@@ -23,6 +23,9 @@ const VOID = {
   name: 'Void',
   tagline: 'Morado profundo, negro y blanco. Solemne, con ornamentos y en cursiva fina.',
   typeface: 'italic',
+  // Vesper habla inglés en Embers Void: los botones y rótulos que acompañan a
+  // estos mensajes (música, salas) también salen en inglés.
+  language: 'en',
   accent: '#9D63FF',
   swatches: ['#1B1425', '#9D63FF', '#C9A7FF', '#FFFFFF'],
   colors: {
@@ -90,20 +93,20 @@ function voidType(text) {
 
 // Un mensaje del paquete: título, cuerpo y color. Dejar el cuerpo vacío
 // conserva los campos originales del aviso (quién, cuándo, dónde), que en los
-// registros es justo lo que interesa. `plain: true` deja el mensaje en letra
-// normal (los avisos de moderación: una sanción se lee a la primera).
+// registros es justo lo que interesa.
 function pack(theme, messages) {
   const resolved = {};
-  // La bienvenida y la despedida ya vienen escritas a mano con su diseño.
-  const type = (kind, entry, text) => (
-    theme.typeface === 'italic' && !entry.plain && !['welcome', 'goodbye'].includes(kind) ? voidType(text) : text
-  );
+  // La bienvenida y la despedida ya vienen escritas a mano con su diseño, y
+  // los avisos de moderación (`plain`) van en letra normal: tienen que
+  // entenderse a la primera.
   for (const [kind, entry] of Object.entries(messages)) {
+    const italic = theme.typeface === 'italic' && !entry.plain && !['welcome', 'goodbye'].includes(kind);
+    const type = text => (italic ? voidType(text) : text);
     resolved[kind] = {
-      author: type(kind, entry, entry.author ?? null),
-      title: type(kind, entry, entry.title ?? null),
-      message: type(kind, entry, entry.message ?? null),
-      footer: type(kind, entry, entry.footer ?? null),
+      author: type(entry.author ?? null),
+      title: type(entry.title ?? null),
+      message: type(entry.message ?? null),
+      footer: type(entry.footer ?? null),
       ...(entry.image ? { image: entry.image } : {}),
       color: theme.colors[entry.tone || 'neutral']
     };
@@ -304,11 +307,11 @@ const LIMONES_MESSAGES = {
   // línea por dato y sin adornos. Aquí solo cambia el color y el encabezado.
   log_member_join: { author: 'Entró alguien nuevo · {server}', tone: 'good' },
   log_member_leave: { author: 'Se fue alguien · {server}', tone: 'dark' },
-  log_bot_join: { author: 'Bot añadido · {server}', tone: 'neutral' },
-  log_bot_leave: { author: 'Bot retirado · {server}', tone: 'dark' },
+  log_bot_join: { author: 'Llegó un bot nuevo · {server}', tone: 'neutral' },
+  log_bot_leave: { author: 'Se fue un bot · {server}', tone: 'dark' },
   log_nickname: { author: 'Cambio de apodo · {server}', tone: 'neutral' },
-  log_roles_added: { author: 'Roles añadidos · {server}', tone: 'good' },
-  log_roles_removed: { author: 'Roles retirados · {server}', tone: 'bad' },
+  log_roles_added: { author: 'Le dieron roles · {server}', tone: 'good' },
+  log_roles_removed: { author: 'Le quitaron roles · {server}', tone: 'bad' },
 
   log_timeout_on: { author: 'A pensar un rato · {server}', tone: 'bad' },
   log_timeout_off: { author: 'Ya puede hablar · {server}', tone: 'good' },
@@ -317,65 +320,65 @@ const LIMONES_MESSAGES = {
   automod_notice: { message: '{user}, quité tu mensaje: {reason}. Caso **#{case}**' },
   automod_dm: { message: 'Te llevaste una advertencia en **{server}**.\n\nMotivo: {reason}\nCaso: **#{case}**' },
 
-  log_message_deleted: { author: 'Mensaje borrado · {server}', tone: 'bad' },
-  log_message_edited: { author: 'Mensaje editado · {server}', tone: 'warn' },
+  log_message_deleted: { author: 'Se borró un mensaje · {server}', tone: 'bad' },
+  log_message_edited: { author: 'Alguien editó un mensaje · {server}', tone: 'warn' },
   log_messages_purged: { author: 'Limpieza general · {server}', tone: 'warn' },
   log_channel_created: { author: 'Canal nuevo · {server}', tone: 'good' },
-  log_channel_deleted: { author: 'Canal borrado · {server}', tone: 'bad' },
+  log_channel_deleted: { author: 'Se borró un canal · {server}', tone: 'bad' },
   log_role_created: { author: 'Rol nuevo · {server}', tone: 'good' },
-  log_role_deleted: { author: 'Rol borrado · {server}', tone: 'bad' },
+  log_role_deleted: { author: 'Se borró un rol · {server}', tone: 'bad' },
   log_thread_created: { author: 'Hilo nuevo · {server}', tone: 'good' },
-  log_voice_join: { author: 'Entró a un canal de voz · {server}', tone: 'good' },
-  log_voice_leave: { author: 'Salió de un canal de voz · {server}', tone: 'dark' },
-  log_voice_move: { author: 'Cambió de canal de voz · {server}', tone: 'neutral' },
+  log_voice_join: { author: 'Se unió a la voz · {server}', tone: 'good' },
+  log_voice_leave: { author: 'Salió de la voz · {server}', tone: 'dark' },
+  log_voice_move: { author: 'Se pasó a otro canal de voz · {server}', tone: 'neutral' },
 
   // En un aviso de redes lo que importa es qué han publicado y dónde verlo.
   notify_twitch_live: {
-    title: '{creator} está en directo',
+    title: '¡{creator} está en directo!',
     message: '**{title}**\n\nJugando a: {game}\nViéndolo ahora: {viewers}\n\n{url}',
     footer: 'Pásate a saludar'
   },
   notify_youtube_live: {
-    title: '{creator} está en directo',
+    title: '¡{creator} está en directo!',
     message: '**{title}**\n\nViéndolo ahora: {viewers}\n\n{url}',
     footer: 'Pásate a saludar'
   },
   notify_youtube_video: {
-    title: 'Video nuevo de {creator}',
+    title: '¡{creator} subió un video nuevo!',
     message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}',
     footer: 'Dale un vistazo'
   },
   notify_youtube_short: {
-    title: 'Short nuevo de {creator}',
+    title: '¡{creator} subió un short!',
     message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}',
     footer: 'Dale un vistazo'
   },
   notify_tiktok_live: {
-    title: '{creator} está en directo',
+    title: '¡{creator} está en directo!',
     message: '**{title}**\n\nViéndolo ahora: {viewers}\n\n{url}',
     footer: 'Pásate a saludar'
   },
   notify_tiktok_video: {
-    title: 'TikTok nuevo de {creator}',
+    title: '¡{creator} subió un TikTok!',
     message: '**{title}**\n\nReproducciones: {views}\n\n{url}',
     footer: 'Dale un vistazo'
   },
 
   // Y en una oferta, cuánto cuesta y hasta cuándo.
   deal_epic_free: {
-    title: 'Gratis en Epic: {title}',
+    title: '🍋 Gratis en Epic: {title}',
     message: 'Precio habitual: {originalPrice}\nAhora: **gratis**\nTermina: {endsAt}\n\n{url}',
     footer: 'Reclámalo antes de que se acabe',
     tone: 'good'
   },
   deal_steam_special: {
-    title: '{title} · -{discount}%',
+    title: '🍋 {title} · -{discount}%',
     message: 'Antes: {originalPrice}\nAhora: **{price}**\nTermina: {endsAt}\n\n{url}',
-    footer: 'Oferta de Steam',
+    footer: 'Oferta de Steam, ¡aprovecha! :3',
     tone: 'warn'
   },
   deal_giveaway: {
-    title: 'Gratis: {title}',
+    title: '🍋 Gratis: {title}',
     message: 'Valor habitual: {worth}\nPlataformas: {platforms}\nTermina: {endsAt}\n\n{url}',
     footer: 'Sorteo o llave gratis',
     tone: 'good'
@@ -432,7 +435,7 @@ const ESTANDAR = {
 const ESTANDAR_MESSAGES = {
   welcome: {
     title: 'Te damos la bienvenida',
-    message: 'Hola {user}, bienvenid@ a **{server}**.\nYa son {memberCount}. Ponte cómodo.',
+    message: 'Hola {user}, te damos la bienvenida a **{server}**.\nYa son {memberCount} miembros.',
     tone: 'good'
   },
   goodbye: {
@@ -636,6 +639,11 @@ function activeThemeId(config, tier) {
   return TIER_THEMES[tier] || null;
 }
 
+// El idioma de los botones y rótulos que acompañan a los mensajes del paquete.
+function themeLanguage(config, tier) {
+  return getTheme(activeThemeId(config, tier))?.language || 'es';
+}
+
 // Los campos del paquete activo para un mensaje, o un objeto vacío.
 function themeLayer(config, kind, tier) {
   if (OWN_DESIGN.has(kind)) return {};
@@ -645,4 +653,4 @@ function themeLayer(config, kind, tier) {
   return Object.fromEntries(Object.entries(entry).filter(([, value]) => value !== null && value !== undefined && value !== ''));
 }
 
-module.exports = { voidType, THEMES, THEME_IDS, TIER_THEMES, getTheme, themeAllowed, themesForPanel, applyTheme, clearTheme, activeThemeId, themeLayer };
+module.exports = { voidType, THEMES, THEME_IDS, TIER_THEMES, getTheme, themeAllowed, themesForPanel, applyTheme, clearTheme, activeThemeId, themeLanguage, themeLayer };
