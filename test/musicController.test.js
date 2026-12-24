@@ -64,7 +64,7 @@ test('en espera: un único bloque V2 con los botones dentro y el banner del tema
 
 test('cada Main tiene su propio controlador', () => {
   const titulo = guildId => textos(controllerPayload({ guild: { id: guildId, name: 'x' }, config: { guildId } }));
-  assert.match(titulo(MAIN), /𝑅𝑒𝑠𝑜𝑛𝑎𝑛𝑐𝑖𝑎 𝑑𝑒𝑙 𝑉𝑎𝑐𝑖́𝑜/);
+  assert.match(titulo(MAIN), /𝑅𝑒𝑠𝑜𝑛𝑎𝑛𝑐𝑒 𝑜𝑓 𝑡ℎ𝑒 𝑉𝑜𝑖𝑑/);
   assert.match(titulo(THEMED), /Rockolita/);
   assert.match(titulo('999999999999999999'), /Controlador de música/);
 });
@@ -89,7 +89,8 @@ test('sonando: la canción con su portada y los controles encendidos', () => {
   const pausado = controllerPayload({ guild: { id: MAIN, name: 'x' }, config: { guildId: MAIN }, player: sesion({ history: [{}] }), paused: true });
   const ids = botones(pausado).map(button => button.custom_id);
   assert.ok(ids.includes('music:resume'));
-  assert.match(textos(pausado), /En pausa/);
+  // En Embers Void el controlador habla inglés.
+  assert.match(textos(pausado), /Paused/);
 });
 
 test('anterior, mezclar y bucle funcionan sobre la cola', async () => {

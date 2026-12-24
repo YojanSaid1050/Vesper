@@ -55,46 +55,55 @@ const LIMONES = {
 };
 
 // La tipografía de Embers Void: la cursiva fina de Unicode (𝐸𝑚𝑏𝑒𝑟𝑠 𝑉𝑜𝑖𝑑𝑠,
-// 𝐴 𝑛𝑒𝑤 𝑤𝑎𝑛𝑑𝑒𝑟𝑒𝑟). No es una fuente: son letras de verdad, así que se ven
-// igual en el celular y en el computador.
-const ITALIC_UPPER = 0x1D434;
-const ITALIC_LOWER = 0x1D44E;
+// 𝐴 𝑛𝑒𝑤 𝑤𝑎𝑛𝑑𝑒𝑟𝑒𝑟) y, en la línea principal (###), la negrita cursiva
+// (𝑾𝒆𝒍𝒄𝒐𝒎𝒆 𝒕𝒐…), igual que la bienvenida original. No es una fuente: son
+// letras de verdad, así que se ven igual en el celular y en el computador.
+const ITALIC = { upper: 0x1D434, lower: 0x1D44E };
+const BOLD_ITALIC = { upper: 0x1D468, lower: 0x1D482 };
 
-function italicLetters(text) {
+function italicLetters(text, face = ITALIC) {
   // Esas letras no traen tildes ni eñe: se escriben como letra + tilde
   // combinada (𝑖́, 𝑛̃), que Discord pinta encima sin problema.
   return [...String(text).normalize('NFD')].map(char => {
     const code = char.codePointAt(0);
-    if (char === 'h') return 'ℎ';
-    if (code >= 65 && code <= 90) return String.fromCodePoint(ITALIC_UPPER + code - 65);
-    if (code >= 97 && code <= 122) return String.fromCodePoint(ITALIC_LOWER + code - 97);
+    // La «h» cursiva normal tiene su propio sitio en Unicode (ℎ).
+    if (char === 'h' && face === ITALIC) return 'ℎ';
+    if (code >= 65 && code <= 90) return String.fromCodePoint(face.upper + code - 65);
+    if (code >= 97 && code <= 122) return String.fromCodePoint(face.lower + code - 97);
     return char;
   }).join('');
 }
 
 // Pasa a cursiva el texto escrito, nunca lo que rellena el bot: {variables},
-// direcciones de enlaces ni URLs.
+// direcciones de enlaces ni URLs. La línea que empieza por «### » va en
+// negrita cursiva.
 function voidType(text) {
   if (typeof text !== 'string' || !text) return text;
-  return text
-    .split(/(\{\w+\}|\]\([^)]*\)|https?:\/\/\S+)/)
-    .map((part, index) => (index % 2 ? part : italicLetters(part)))
-    .join('');
+  return text.split('\n').map(line => {
+    const face = /^###\s/.test(line) ? BOLD_ITALIC : ITALIC;
+    return line
+      .split(/(\{\w+\}|\]\([^)]*\)|https?:\/\/\S+)/)
+      .map((part, index) => (index % 2 ? part : italicLetters(part, face)))
+      .join('');
+  }).join('\n');
 }
 
 // Un mensaje del paquete: título, cuerpo y color. Dejar el cuerpo vacío
 // conserva los campos originales del aviso (quién, cuándo, dónde), que en los
-// registros es justo lo que interesa.
+// registros es justo lo que interesa. `plain: true` deja el mensaje en letra
+// normal (los avisos de moderación: una sanción se lee a la primera).
 function pack(theme, messages) {
   const resolved = {};
   // La bienvenida y la despedida ya vienen escritas a mano con su diseño.
-  const type = (kind, text) => (theme.typeface === 'italic' && !['welcome', 'goodbye'].includes(kind) ? voidType(text) : text);
+  const type = (kind, entry, text) => (
+    theme.typeface === 'italic' && !entry.plain && !['welcome', 'goodbye'].includes(kind) ? voidType(text) : text
+  );
   for (const [kind, entry] of Object.entries(messages)) {
     resolved[kind] = {
-      author: type(kind, entry.author ?? null),
-      title: type(kind, entry.title ?? null),
-      message: type(kind, entry.message ?? null),
-      footer: type(kind, entry.footer ?? null),
+      author: type(kind, entry, entry.author ?? null),
+      title: type(kind, entry, entry.title ?? null),
+      message: type(kind, entry, entry.message ?? null),
+      footer: type(kind, entry, entry.footer ?? null),
       ...(entry.image ? { image: entry.image } : {}),
       color: theme.colors[entry.tone || 'neutral']
     };
@@ -106,17 +115,20 @@ function pack(theme, messages) {
 /* Void — la voz de Vesper en Embers Void                              */
 /* ------------------------------------------------------------------ */
 
-// Embers Void es el servidor de origen de Vesper y ahí Vesper habla inglés:
-// la bienvenida, la despedida, los avisos de directo y el panel de Discord ya
-// lo hacían. Este paquete mantiene esa continuidad en los 38 mensajes.
+// La voz de Vesper en Embers Void, su servidor de origen. Una regla decide el
+// idioma de cada mensaje:
 //
-// Reglas de voz (manual de identidad Aetheris):
-// - El lore acompaña, nunca tapa el dato: qué pasó y a quién, en la primera
-//   línea.
-// - Mucho vacío y brasas en las celebraciones (boosts, directos); casi nada en
-//   moderación. Vesper protege, no amenaza ni humilla.
-// - En los registros la cursiva va solo en el encabezado: el cuerpo es una
-//   línea por dato, en letra normal, para que se pueda buscar y copiar.
+//   - Lo que lee la comunidad va en inglés y con la identidad completa:
+//     título H1 enmarcado, línea principal ### en negrita cursiva, cuerpo en
+//     cursiva y una frase de cierre tachada entre ༺𓆩 y 𓆪༻. Es el estilo de la
+//     bienvenida y la despedida originales.
+//   - Lo que lee el equipo del servidor (registros y moderación) va en
+//     español, porque es información importante y tiene que entenderse sin
+//     esfuerzo. Lleva el ornamento solo en la fila de autor y el cuerpo de
+//     fábrica: un dato por línea.
+//
+// El lore acompaña, nunca tapa el dato: quién y qué van en la primera línea.
+// Vesper protege; en moderación no amenaza ni dramatiza.
 const VOID_MESSAGES = {
   // La bienvenida y la despedida son el diseño original de Embers Void: la
   // tipografía, los ornamentos y el GIF no se tocan.
@@ -126,150 +138,90 @@ const VOID_MESSAGES = {
   },
   goodbye: {
     title: '# ☾°.⋆༺ 𝑇ℎ𝑒 𝑣𝑜𝑖𝑑 𝑐𝑙𝑎𝑖𝑚𝑠 𝑎𝑛𝑜𝑡ℎ𝑒𝑟 𝑠𝑜𝑢𝑙 ༻⋆.°☽',
-    message: '### 𝑭𝒂𝒓𝒆𝒘𝒆𝒍𝒍, {displayName}...\n\n༺𓆩~~𝑀𝑎𝑦 𝑖𝑡𝑠 𝑒𝑚𝑏𝑒𝑟𝑠 𝑐𝑜𝑛𝑡𝑖𝑛𝑢𝑒 𝑡𝑜 𝑏𝑢𝑟𝑛 𝑏𝑒𝑦𝑜𝑛𝑑 𝑡ℎ𝑒 𝑣𝑜𝑖𝑑.~~𓆪༻'
+    message: '### 𝑭𝒂𝒓𝒆𝒘𝒆𝒍𝒍, {username}...\n\n𝑨𝒏𝒐𝒕𝒉𝒆𝒓 𝒆𝒄𝒉𝒐 𝒇𝒂𝒍𝒍𝒔 𝒔𝒊𝒍𝒆𝒏𝒕.\n\n༺𓆩~~𝑀𝑎𝑦 𝑖𝑡𝑠 𝑒𝑚𝑏𝑒𝑟𝑠 𝑐𝑜𝑛𝑡𝑖𝑛𝑢𝑒 𝑡𝑜 𝑏𝑢𝑟𝑛 𝑏𝑒𝑦𝑜𝑛𝑑 𝑡ℎ𝑒 𝑣𝑜𝑖𝑑.~~𓆪༻'
   },
 
+  // ------------------------------------------------ Para la comunidad (EN)
   boost_started: {
-    title: '⛧ A new ember feeds the void',
-    message: '{user} just boosted **{server}**.\n\nEmbers burning: {boostCount}\nLevel: {boostLevel}',
-    footer: 'May it burn for a long time',
+    title: '# ⛧°. ⋆༺ A new ember feeds the void ༻⋆. °⛧',
+    message: '### {user} has boosted {server}\n\nEmbers burning: {boostCount}\nLevel: {boostLevel}\n\n༺𓆩~~May its flame burn for a long time.~~𓆪༻',
     tone: 'good'
   },
   boost_stopped: {
-    title: '☾ An ember has faded',
-    message: '{username} withdrew their boost from **{server}**.\n\nEmbers burning: {boostCount}\nLevel: {boostLevel}',
-    footer: 'The void grows a little colder',
+    title: '# ☾°.⋆༺ An ember has faded ༻⋆.°☽',
+    message: '### {username} withdrew their boost\n\nEmbers burning: {boostCount}\nLevel: {boostLevel}\n\n༺𓆩~~The void grows a little colder.~~𓆪༻',
     tone: 'dark'
   },
   boost_level: {
-    title: '⛧ The void grows deeper',
-    message: '**{server}** reached boost level {boostLevel}.\n\nPrevious level: {previousLevel}\nEmbers burning: {boostCount}',
-    footer: 'One more threshold crossed',
+    title: '# ⛧°. ⋆༺ The void grows deeper ༻⋆. °⛧',
+    message: '### {server} reached level {boostLevel}\n\nPrevious level: {previousLevel}\nEmbers burning: {boostCount}\n\n༺𓆩~~One more threshold crossed.~~𓆪༻',
     tone: 'good'
   },
 
-  // Registros: encabezado con el ornamento de Embers Void y cuerpo claro.
-  log_member_join: {
-    author: '⟡ A soul crossed the threshold · {server}',
-    message: 'Member: {user}\nSouls in the void: {memberCount}',
-    footer: 'ID: {userId}',
-    tone: 'good',
-    plain: true
-  },
-  log_member_leave: {
-    author: '⟡ A soul faded away · {server}',
-    message: 'Known as: {displayName}\nSouls remaining: {memberCount}',
-    footer: 'ID: {userId}',
-    tone: 'dark',
-    plain: true
-  },
-  log_bot_join: {
-    author: '⚙ An automaton awakened · {server}',
-    message: 'Role given: {roleName}',
-    footer: 'ID: {userId}',
-    tone: 'neutral',
-    plain: true
-  },
-  log_bot_leave: { author: '⚙ An automaton went silent · {server}', footer: 'ID: {userId}', tone: 'dark', plain: true },
-  log_nickname: {
-    author: '⟡ A new name in the shadows · {server}',
-    message: 'Before: {before}\nNow: {after}',
-    footer: 'ID: {userId}',
-    tone: 'warn',
-    plain: true
-  },
-  log_roles_added: { author: '✦ Marks granted · {server}', message: 'Roles: {roles}', footer: 'ID: {userId}', tone: 'good', plain: true },
-  log_roles_removed: { author: '✦ Marks removed · {server}', message: 'Roles: {roles}', footer: 'ID: {userId}', tone: 'bad', plain: true },
+  // ------------------------------------------- Para el equipo (ES, claro)
+  // Los registros conservan el ornamento de Embers Void en la fila de autor;
+  // el cuerpo es el de fábrica: una línea por dato, sin recuadros.
+  log_member_join: { author: '⟡ Un alma cruzó el umbral · {server}', tone: 'good' },
+  log_member_leave: { author: '⟡ Un alma se desvaneció · {server}', tone: 'dark' },
+  log_bot_join: { author: '⚙ Un autómata despertó · {server}', tone: 'neutral' },
+  log_bot_leave: { author: '⚙ Un autómata se apagó · {server}', tone: 'dark' },
+  log_nickname: { author: '⟡ Otro nombre en la penumbra · {server}', tone: 'warn' },
+  log_roles_added: { author: '✦ Marcas concedidas · {server}', tone: 'good' },
+  log_roles_removed: { author: '✦ Marcas retiradas · {server}', tone: 'bad' },
 
-  // Moderación: casi sin lore. Una sanción tiene que entenderse a la primera.
-  log_timeout_on: {
-    author: '⛧ Member timed out · {server}',
-    message: 'By: {executor}\nUntil: {until}\nReason: {reason}',
-    footer: 'ID: {userId}',
-    tone: 'bad',
-    plain: true
-  },
-  log_timeout_off: {
-    author: '⛧ Timeout lifted · {server}',
-    message: 'Lifted by: {executor}',
-    footer: 'ID: {userId}',
-    tone: 'good',
-    plain: true
-  },
-  log_ban_added: {
-    author: '⸸ Member banned · {server}',
-    message: 'By: {executor}\nReason: {reason}',
-    footer: 'ID: {userId}',
-    tone: 'bad',
-    plain: true
-  },
-  log_ban_removed: {
-    author: '⸸ Ban lifted · {server}',
-    message: 'Lifted by: {executor}',
-    footer: 'ID: {userId}',
-    tone: 'good',
-    plain: true
-  },
+  // Moderación: la acción con su nombre de siempre, sin dramatizar.
+  log_timeout_on: { author: '⛧ Miembro aislado · {server}', tone: 'bad' },
+  log_timeout_off: { author: '⛧ Aislamiento retirado · {server}', tone: 'good' },
+  log_ban_added: { author: '⸸ Miembro baneado · {server}', tone: 'bad' },
+  log_ban_removed: { author: '⸸ Baneo retirado · {server}', tone: 'good' },
+
+  log_message_deleted: { author: '☾ Un mensaje se disolvió · {server}', tone: 'bad' },
+  log_message_edited: { author: '☾ Un mensaje cambió de forma · {server}', tone: 'warn' },
+  log_messages_purged: { author: '☾ Purga en la penumbra · {server}', tone: 'warn' },
+  log_channel_created: { author: '⟡ Se abrió un pasaje · {server}', tone: 'good' },
+  log_channel_deleted: { author: '⟡ Un pasaje se cerró · {server}', tone: 'bad' },
+  log_role_created: { author: '✦ Nueva marca forjada · {server}', tone: 'good' },
+  log_role_deleted: { author: '✦ Una marca se deshizo · {server}', tone: 'bad' },
+  log_thread_created: { author: '⟡ Un hilo en la penumbra · {server}', tone: 'good' },
+  log_voice_join: { author: '♪ Una voz en el vacío · {server}', tone: 'good' },
+  log_voice_leave: { author: '♪ La voz se apagó · {server}', tone: 'dark' },
+  log_voice_move: { author: '♪ La voz cambió de eco · {server}', tone: 'neutral' },
+
+  // ------------------------------------------------ Para la comunidad (EN)
+  // El aviso público y el mensaje privado van a la persona sancionada: en
+  // inglés, en primera persona y en letra normal.
   automod_notice: { message: '{user}, I removed your message: {reason}. Case **#{case}**.', plain: true },
-  automod_dm: { message: '⛧ You received a warning in **{server}**.\n\nReason: {reason}\nCase: **#{case}**', plain: true },
+  automod_dm: { message: 'You received a warning in **{server}**.\n\nReason: {reason}\nCase: **#{case}**', plain: true },
 
-  log_message_deleted: {
-    author: '☾ A message dissolved · {server}',
-    message: 'Channel: {channel}\nDeleted by: {executor}\n\n{content}',
-    footer: 'ID: {userId}',
-    tone: 'bad',
-    plain: true
-  },
-  log_message_edited: {
-    author: '☾ A message changed its shape · {server}',
-    message: 'Channel: {channel}\n\nBefore: {before}\nNow: {after}',
-    footer: 'ID: {userId}',
-    tone: 'warn',
-    plain: true
-  },
-  log_messages_purged: { author: '☾ Messages purged · {server}', message: 'Messages deleted: {count}', tone: 'warn', plain: true },
-  log_channel_created: { author: '⟡ A passage opened · {server}', message: 'Type: {type}\nCreated by: {executor}', tone: 'good', plain: true },
-  log_channel_deleted: { author: '⟡ A passage closed · {server}', message: 'Type: {type}\nDeleted by: {executor}', tone: 'bad', plain: true },
-  log_role_created: { author: '✦ A new mark was forged · {server}', message: 'Created by: {executor}', footer: 'ID: {roleId}', tone: 'good', plain: true },
-  log_role_deleted: { author: '✦ A mark was undone · {server}', message: 'Deleted by: {executor}', footer: 'ID: {roleId}', tone: 'bad', plain: true },
-  log_thread_created: { author: '⟡ A thread in the shadows · {server}', message: 'In: {channel}\nOpened by: {owner}', tone: 'good', plain: true },
-  log_voice_join: { author: '♪ A voice in the void · {server}', message: 'Channel: {channel}', footer: 'ID: {userId}', tone: 'good', plain: true },
-  log_voice_leave: { author: '♪ A voice went quiet · {server}', message: 'Channel: {channel}', footer: 'ID: {userId}', tone: 'dark', plain: true },
-  log_voice_move: { author: '♪ A voice changed its echo · {server}', message: 'From: {from}\nTo: {to}', footer: 'ID: {userId}', tone: 'neutral', plain: true },
-
+  // Los avisos de redes repiten el lore de los avisos reales de Embers Void,
+  // así el editor del panel enseña lo mismo que se publica.
   notify_twitch_live: {
-    title: '⛧ {creator} is live',
-    message: '**{title}**\n\nRealm: {game}\nSouls watching: {viewers}\n\n{url}',
-    footer: '༺ The void is listening ༻'
+    title: '# ✧°.⋆༺ An echo calls from beyond the void ༻⋆.°✧',
+    message: '### {creator} has awakened\n\n**{title}**\n\nRealm: {game}\nSouls watching: {viewers}\n\n༺𓆩~~A forgotten ember glows once again.~~𓆪༻\n\n{url}'
   },
   notify_youtube_live: {
-    title: '⛧ {creator} is live',
-    message: '**{title}**\n\nSouls watching: {viewers}\n\n{url}',
-    footer: '༺ The void is listening ༻'
+    title: '# ✧˖°.⋆༺ A stream of light pierces the void ༻⋆.°˖✧',
+    message: '### {creator} has awakened the eternal eye\n\n**{title}**\n\nObservers in the sky: {viewers}\n\n༺𓆩~~A new celestial ember burns in the firmament.~~𓆪༻\n\n{url}'
   },
   notify_youtube_video: {
-    title: '☾ {creator} unveiled something new',
-    message: '**{title}**\n\nViews: {views}\n\n{url}',
-    footer: '༺ One more echo ༻'
+    title: '# ☽✧˚.⋆༺ A new record in the cosmic library ༻⋆.˚✧☾',
+    message: '### {creator} has unveiled a fragment\n\n**{title}**\n\nWho have witnessed: {views}\n\n༺𓆩~~Another piece of the celestial puzzle finds its place.~~𓆪༻\n\n{url}'
   },
   notify_youtube_short: {
-    title: '☾ A flash from {creator}',
-    message: '**{title}**\n\nViews: {views}\n\n{url}',
-    footer: '༺ One more echo ༻'
+    title: '# ✧°.⋆༺ A quick echo from the void ༻⋆.°✧',
+    message: '### {creator} released a fleeting whisper\n\n**{title}**\n\nEyes that saw the flash: {views}\n\n༺𓆩~~A shared moment drifts through the cosmos.~~𓆪༻\n\n{url}'
   },
   notify_tiktok_live: {
-    title: '⛧ {creator} is live',
-    message: '**{title}**\n\nSouls listening: {viewers}\n\n{url}',
-    footer: '༺ The void is listening ༻'
+    title: '# ☽✮˚.⋆༺ A live echo has crossed the void ༻⋆.˚✮☾',
+    message: '### {creator} has resonated\n\n**{title}**\n\nSouls listening: {viewers}\n\n༺𓆩~~Can you hear it beyond the sky?~~𓆪༻\n\n{url}'
   },
   notify_tiktok_video: {
-    title: '☾ {creator} left a new trace',
-    message: '**{title}**\n\nPlays: {views}\n\n{url}',
-    footer: '༺ One more echo ༻'
+    title: '# ☽✦˚.⋆༺ A new signal reaches the stars ༻⋆.˚✦☾',
+    message: '### {creator} has left a trace\n\n**{title}**\n\nStars reached: {views}\n\n༺𓆩~~Another memory now shines among the stars.~~𓆪༻\n\n{url}'
   },
 
   deal_epic_free: {
-    title: '⟡ Free offering: {title}',
+    title: '⟡ A free offering: {title}',
     message: 'Usual price: {originalPrice}\nNow: **free**\nEnds: {endsAt}\n\n{url}',
     footer: 'Claim it before the void does',
     tone: 'good'
@@ -277,7 +229,7 @@ const VOID_MESSAGES = {
   deal_steam_special: {
     title: '⟡ {title} · -{discount}%',
     message: 'Before: {originalPrice}\nNow: **{price}**\nEnds: {endsAt}\n\n{url}',
-    footer: 'Steam deal',
+    footer: 'A Steam deal surfaces from the dark',
     tone: 'warn'
   },
   deal_giveaway: {
