@@ -60,7 +60,9 @@ console.log(JSON.stringify({ _type: 'playlist', entries: [{ ...video, formats: [
       else process.env[key] = value;
     }
     providers.reset();
-    fs.rmSync(dir, { recursive: true, force: true });
+    // Algún proceso falso puede seguir escribiendo su registro un instante:
+    // rmSync reintenta ante ENOTEMPTY en vez de fallar la prueba.
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   });
   // Un yt-dlp falso puede seguir escribiendo mientras se lee (la búsqueda deja
   // procesos en segundo plano): solo cuentan las líneas ya terminadas en «\n».

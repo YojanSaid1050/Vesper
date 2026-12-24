@@ -4,75 +4,83 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0d0d11">
-  <meta name="description" content="Vesper avisa cuando emites, saluda a quien entra, lleva el registro de tu servidor y pone música. Configúralo desde la web, sin tocar código.">
-  <title>Vesper · el bot que cuida tu servidor</title>
+  <meta name="theme-color" content="#0C0B12">
+  <meta name="description" content="Vesper vela tu servidor de Discord: recibe a quien entra, avisa cuando emites, lleva el registro y pone música. App verificada, en español y configurable desde la web.">
+  <title>Vesper · el guardián de tu servidor</title>
   <link rel="icon" type="image/png" href="/panel/assets/img/vesper-favicon.png">
-  <link rel="stylesheet" href="/panel/assets/landing.css">
+  <link rel="preload" href="/panel/assets/fonts/cinzel-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/panel/assets/landing.css?v=4.0">
 </head>
 <body>
   <a class="skip-link" href="#funciones">Saltar al contenido</a>
 
   <header class="top">
     <a class="logo" href="/">
-      <img class="logo-mark" src="/panel/assets/img/vesper-logo.webp" width="32" height="32" alt="" aria-hidden="true">
+      <img class="logo-mark" src="/panel/assets/img/vesper-logo.webp" width="36" height="36" alt="" aria-hidden="true">
       <span class="logo-text">Vesper</span>
     </a>
 
     <nav class="top-nav" aria-label="Secciones">
       <a href="#funciones">Funciones</a>
+      <a href="#panel">Panel</a>
       <a href="#planes">Planes</a>
       <a href="#empezar">Cómo empezar</a>
     </nav>
 
     <div class="top-actions">
       <div class="theme-switch" role="group" aria-label="Tema">
-        <button type="button" data-theme-option="auto" title="El del sistema" aria-pressed="false">◐</button>
-        <button type="button" data-theme-option="claro" title="Claro" aria-pressed="false">☀</button>
-        <button type="button" data-theme-option="oscuro" title="Oscuro" aria-pressed="false">☾</button>
+        <button type="button" data-theme-option="auto" title="El del sistema" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg>
+          <span class="sr-only">El del sistema</span>
+        </button>
+        <button type="button" data-theme-option="claro" title="Claro" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+          <span class="sr-only">Claro</span>
+        </button>
+        <button type="button" data-theme-option="oscuro" title="Oscuro" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+          <span class="sr-only">Oscuro</span>
+        </button>
       </div>
-      <a class="button ghost" href="/panel">Abrir el panel</a>
+      <a class="button" href="/panel">Abrir el panel</a>
     </div>
   </header>
 
   <main>
-    <!-- ------------------------------------------------------------ -->
+    <!-- Portada: el guardián con su halo de eclipse, y lo que dice en tu servidor. -->
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">Bot de Discord · en español</p>
-        <h1>Tu servidor, <span class="accent">cuidado</span> mientras tú no miras.</h1>
+        <p class="hero-badges">
+          <span class="eyebrow">Bot de Discord · en español</span>
+          <span class="verified"><span class="verified-check" aria-hidden="true">✓</span> App verificada</span>
+        </p>
+        <h1>Tu servidor, en <span class="accent">guardia</span> toda la noche.</h1>
         <p class="lead">
-          Avisa cuando empiezas a emitir, saluda a quien entra, anota todo lo que pasa
-          y pone música. Se configura entero desde la web: ni un comando, ni una línea
-          de código.
+          Vesper vela tu comunidad: recibe a quien cruza el umbral, avisa cuando empiezas
+          a emitir, anota todo lo que pasa y pone música. Se configura entero desde la web,
+          sin comandos ni código.
         </p>
         <div class="hero-actions">
           <a class="button big" href="/panel">Empezar gratis</a>
           <a class="button ghost big" href="#funciones">Ver qué hace</a>
         </div>
-        <p class="fine">Funciones esenciales gratuitas. Sin tarjeta para comenzar.</p>
+        <p class="fine">Lo esencial es gratis. Sin tarjeta para comenzar.</p>
       </div>
 
-      <!-- Un ejemplo de lo que la gente verá en su servidor, dibujado con CSS
-           para que cargue al instante y se vea igual en claro y en oscuro. -->
-      <div class="hero-demo" aria-label="Ejemplo de mensaje de Vesper">
-        <div class="chat">
-          <div class="chat-msg">
-            <img class="chat-avatar" src="/panel/assets/img/vesper-logo.webp" width="36" height="36" alt="" aria-hidden="true" loading="lazy">
+      <div class="hero-art">
+        <div class="eclipse" aria-hidden="true">
+          <span class="orbit one"><i></i></span>
+          <span class="orbit two"><i></i></span>
+          <img class="eclipse-emblem" src="/panel/assets/img/vesper-logo-large.webp" width="640" height="640" alt="">
+        </div>
+
+        <!-- Lo que la gente verá en su servidor, dibujado con CSS para que cargue
+             al instante y se vea igual en claro y en oscuro. -->
+        <div class="chat" aria-label="Ejemplo de mensajes de Vesper">
+          <div class="chat-msg one">
+            <img class="chat-avatar" src="/panel/assets/img/vesper-logo.webp" width="36" height="36" alt="" aria-hidden="true">
             <div class="chat-body">
-              <div class="chat-head"><strong>Vesper</strong><span class="chat-tag">BOT</span><span class="chat-time">Vista previa</span></div>
-              <div class="chat-embed">
-                <div class="chat-title">🔴 Transmisión en directo</div>
-                <div class="chat-text">La cuenta configurada inició una transmisión.</div>
-                <div class="chat-image" aria-hidden="true"></div>
-                <div class="chat-foot">Twitch · notificación de ejemplo</div>
-              </div>
-            </div>
-          </div>
-          <div class="chat-msg">
-            <img class="chat-avatar" src="/panel/assets/img/vesper-logo.webp" width="36" height="36" alt="" aria-hidden="true" loading="lazy">
-            <div class="chat-body">
-              <div class="chat-head"><strong>Vesper</strong><span class="chat-tag">BOT</span><span class="chat-time">Vista previa</span></div>
+              <div class="chat-head"><strong>Vesper</strong><span class="chat-tag"><span aria-hidden="true">✓</span> APP</span><span class="chat-time">Vista previa</span></div>
               <div class="chat-embed">
                 <div class="chat-title">✦ Llegaste al servidor</div>
                 <div class="chat-text">Te damos la bienvenida. Lee las normas y elige tus roles para empezar.</div>
@@ -80,19 +88,30 @@
               </div>
             </div>
           </div>
+          <div class="chat-msg two">
+            <img class="chat-avatar" src="/panel/assets/img/vesper-logo.webp" width="36" height="36" alt="" aria-hidden="true">
+            <div class="chat-body">
+              <div class="chat-head"><strong>Vesper</strong><span class="chat-tag"><span aria-hidden="true">✓</span> APP</span><span class="chat-time">Vista previa</span></div>
+              <div class="chat-embed live">
+                <div class="chat-title">🔴 Transmisión en directo</div>
+                <div class="chat-text">La cuenta configurada inició una transmisión.</div>
+                <div class="chat-foot">Twitch · notificación de ejemplo</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ------------------------------------------------------------ -->
-    <section class="strip" aria-label="En cifras">
-      <div><strong>38</strong><span>mensajes editables</span></div>
-      <div><strong>27</strong><span>registros con interruptor</span></div>
-      <div><strong>3</strong><span>redes vigiladas</span></div>
-      <div><strong>Gratis</strong><span>para empezar</span></div>
+    <!-- Cifras -->
+    <section class="stats" aria-label="En cifras">
+      <div class="stat hero-stat"><strong>38</strong><span>mensajes que puedes escribir a tu manera</span></div>
+      <div class="stat"><strong>27</strong><span>registros, cada uno con su interruptor</span></div>
+      <div class="stat"><strong>3</strong><span>redes vigiladas: TikTok, Twitch y YouTube</span></div>
+      <div class="stat"><strong>24/7</strong><span>en guardia, también cuando no miras</span></div>
     </section>
 
-    <!-- ------------------------------------------------------------ -->
+    <!-- Funciones -->
     <section id="funciones" class="section">
       <header class="section-head">
         <p class="eyebrow">Qué hace</p>
@@ -100,74 +119,93 @@
         <p class="lead">Cada función se enciende y se apaga por su cuenta. Lo que no uses, no molesta.</p>
       </header>
 
-      <div class="cards">
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">✉</span>
-          <h3>Bienvenidas y despedidas</h3>
-          <p>Un mensaje al entrar y otro al salir, con el texto, el color y la imagen que tú elijas. Da las gracias por los boosts solo.</p>
-          <span class="tag free">Gratis</span>
-        </article>
-
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">☰</span>
-          <h3>Registros al detalle</h3>
-          <p>27 avisos distintos —quién entra, qué se borra, quién modera— y cada uno con su interruptor, su canal y a quién mencionar.</p>
-          <span class="tag free">Gratis</span>
-        </article>
-
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">✎</span>
-          <h3>Escribe tú los mensajes</h3>
-          <p>Los 38 avisos, editables desde la web con vista previa, y el nombre y el logo con los que publica el bot. O aplica un paquete y quedan todos escritos de golpe.</p>
-          <span class="tag prem">Premium</span>
-        </article>
-
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">⚖</span>
-          <h3>Moderación que no duerme</h3>
-          <p>Filtros de enlaces, palabras y menciones. Avisos, aislamientos y un historial de casos que puedes consultar.</p>
-          <span class="tag free">Gratis</span>
-        </article>
-
-        <article class="card">
-          <span class="card-icon" aria-hidden="true">☺</span>
-          <h3>Tickets y comunidad</h3>
-          <p>Soporte por tickets, buzón de sugerencias, autorroles con botones y un tablón de mensajes destacados.</p>
-          <span class="tag free">Gratis</span>
-        </article>
-
-        <article class="card premium">
-          <span class="card-icon" aria-hidden="true">◎</span>
+      <div class="bento">
+        <article class="card wide feature-live">
+          <div class="card-top"><span class="card-icon" aria-hidden="true">◎</span><span class="tag prem">Premium</span></div>
           <h3>Avisos de directos</h3>
-          <p>TikTok, Twitch y YouTube. Vesper mira cada pocos minutos y avisa en cuanto empiezas, con el enlace y a quien tú digas.</p>
-          <span class="tag prem">Premium</span>
+          <p>Vesper mira cada pocos minutos y avisa en cuanto empiezas, con el enlace y a quien tú digas. Videos y Shorts también.</p>
+          <ul class="chips" aria-label="Redes">
+            <li>TikTok</li><li>Twitch</li><li>YouTube</li>
+          </ul>
         </article>
 
-        <article class="card premium">
-          <span class="card-icon" aria-hidden="true">♪</span>
+        <article class="card">
+          <div class="card-top"><span class="card-icon" aria-hidden="true">✉</span><span class="tag free">Gratis</span></div>
+          <h3>Bienvenidas y despedidas</h3>
+          <p>Un mensaje al entrar y otro al salir, con tu texto, tu color y tu imagen. Y las gracias por cada boost.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="card-icon" aria-hidden="true">☰</span><span class="tag free">Gratis</span></div>
+          <h3>Registros al detalle</h3>
+          <p>Quién entra, qué se borra, quién modera: 27 avisos, cada uno con su canal y a quién mencionar.</p>
+        </article>
+
+        <article class="card wide">
+          <div class="card-top"><span class="card-icon" aria-hidden="true">⚖</span><span class="tag free">Gratis</span></div>
+          <h3>Moderación que no duerme</h3>
+          <p>Filtros de enlaces, invitaciones, menciones y mensajes repetidos. Advertencias, aislamientos y un historial de casos que puedes consultar desde el panel.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="card-icon" aria-hidden="true">✧</span><span class="tag free">Gratis</span></div>
+          <h3>Tickets y comunidad</h3>
+          <p>Soporte por tickets, buzón de sugerencias, autorroles con botones y tablón de destacados.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="card-icon" aria-hidden="true">♪</span><span class="tag prem">Premium</span></div>
           <h3>Música</h3>
-          <p>Busca y reproduce en el canal de voz. Cola, votos para saltar, volumen y límites configurables.</p>
-          <span class="tag prem">Premium</span>
+          <p>Busca y suena en tu canal de voz, con cola, votos para saltar y un controlador con botones.</p>
         </article>
 
-        <article class="card premium">
-          <span class="card-icon" aria-hidden="true">◈</span>
-          <h3>Ofertas y juegos gratis</h3>
-          <p>Avisa cuando Epic regala un juego, Steam rebaja algo o aparece un sorteo. Sin repetirse nunca.</p>
-          <span class="tag prem">Premium</span>
+        <article class="card">
+          <div class="card-top"><span class="card-icon" aria-hidden="true">✎</span><span class="tag prem">Premium</span></div>
+          <h3>Su voz, a tu manera</h3>
+          <p>Los 38 mensajes, editables con vista previa, y el nombre y el logo con los que publica.</p>
+        </article>
+
+        <article class="card wide feature-voice">
+          <div class="card-top"><span class="card-icon" aria-hidden="true">🔊</span><span class="tag free">Gratis</span></div>
+          <h3>Salas de voz propias</h3>
+          <p>Entras al canal generador y Vesper abre una sala para ti. Con los botones de la interfaz le cambias el nombre, el límite y quién puede entrar.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-top"><span class="card-icon" aria-hidden="true">◈</span><span class="tag prem">Premium</span></div>
+          <h3>Juegos gratis</h3>
+          <p>Epic regala, Steam rebaja o aparece un sorteo: avisa una sola vez.</p>
         </article>
       </div>
     </section>
 
-    <!-- ------------------------------------------------------------ -->
+    <!-- El panel -->
+    <section id="panel" class="section showcase">
+      <div class="showcase-copy">
+        <p class="eyebrow">El panel</p>
+        <h2>Todo a la vista, en una sola pantalla</h2>
+        <p class="lead">Entras con tu cuenta de Discord y ves tu servidor como un tablero: qué está encendido, qué falta y qué pasó esta semana.</p>
+        <ul class="ticks">
+          <li>Cada función con su interruptor y su vista previa</li>
+          <li>Lo pendiente te lleva justo a donde se arregla</li>
+          <li>Claro u oscuro, en el computador o en el celular</li>
+        </ul>
+        <a class="button" href="/panel">Abrir el panel</a>
+      </div>
+      <figure class="window">
+        <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img src="/panel/assets/img/panel-vista.webp" width="1440" height="1000" alt="El inicio del panel de Vesper: cifras del servidor, actividad de la semana, estado del bot y pendientes." loading="lazy">
+      </figure>
+    </section>
+
+    <!-- Planes -->
     <section id="planes" class="section">
-      <header class="section-head">
+      <header class="section-head center">
         <p class="eyebrow">Planes</p>
         <h2>Gratis lo que no cuesta. Premium lo que sí.</h2>
         <p class="lead">
-          No es un muro para sacarte dinero: vigilar tres redes para muchos servidores,
-          a todas horas, consume procesador y cuota de verdad, y escribir los mensajes
-          a tu gusto es lo que convierte a Vesper en tu bot. Lo esencial es gratis.
+          Vigilar tres redes para muchos servidores, a todas horas, consume de verdad.
+          Saludar a quien entra no. Por eso lo esencial es gratis.
         </p>
       </header>
 
@@ -175,7 +213,7 @@
         <article class="plan">
           <header>
             <h3>Gratis</h3>
-            <p class="plan-price">Sin costo<span> · básico</span></p>
+            <p class="plan-price">Sin costo</p>
             <p class="plan-note">Para cualquier servidor, desde el primer día.</p>
           </header>
           <ul>
@@ -184,7 +222,7 @@
             <li>Moderación automática y casos</li>
             <li>Tickets, sugerencias, autorroles y destacados</li>
             <li>Salas de voz temporales</li>
-            <li>Panel web</li>
+            <li>Panel web completo</li>
           </ul>
           <a class="button ghost" href="/panel">Empezar ahora</a>
         </article>
@@ -194,64 +232,67 @@
           <header>
             <h3>Premium</h3>
             <p class="plan-price">Por servidor</p>
-            <p class="plan-note">Todo lo gratis, más lo que hay que estar vigilando y la personalización.</p>
+            <p class="plan-note">Todo lo gratis, más lo que hay que vigilar y tu propia voz.</p>
           </header>
           <ul>
             <li><strong>Avisos de TikTok, Twitch y YouTube</strong></li>
             <li><strong>Música</strong> en canales de voz</li>
-            <li><strong>Ofertas y juegos gratis</strong></li>
-            <li><strong>Mensajes a tu gusto</strong>: los 38 avisos, los paquetes y el nombre y el logo del bot</li>
+            <li><strong>Juegos gratis</strong> y ofertas</li>
+            <li><strong>Mensajes a tu gusto</strong>, con nombre y logo propios</li>
             <li>Prioridad cuando algo falla</li>
           </ul>
-          <a class="button" href="/panel">Pedirlo desde el panel</a>
+          <a class="button light" href="/panel">Pedirlo desde el panel</a>
           <p class="plan-fine">Lo concede el propietario del bot. Escríbele desde el panel de tu servidor.</p>
         </article>
       </div>
-
-      <p class="plan-why">
-        ¿Por qué justo eso? Porque saludar a alguien que entra es responder a algo que
-        Discord ya avisa, y no cuesta nada. Vigilar si empezaste a emitir obliga a
-        preguntar cada pocos minutos, por cada cuenta, todo el día. Es la diferencia
-        entre escuchar y estar llamando.
-      </p>
     </section>
 
-    <!-- ------------------------------------------------------------ -->
-    <section id="empezar" class="section narrow">
-      <header class="section-head">
+    <!-- Cómo empezar -->
+    <section id="empezar" class="section">
+      <header class="section-head center">
         <p class="eyebrow">Cómo empezar</p>
-        <h2>Tres pasos y está funcionando</h2>
+        <h2>Tres pasos y queda en guardia</h2>
       </header>
 
       <ol class="steps">
         <li>
           <span class="step-num">1</span>
-          <div>
-            <h3>Añade Vesper a tu servidor</h3>
-            <p>Con permisos de administrador, para que pueda publicar con el nombre de tu servidor y gestionar roles.</p>
-          </div>
+          <h3>Añade Vesper</h3>
+          <p>Con permisos de administrador, para que publique con el nombre de tu servidor y gestione roles.</p>
         </li>
         <li>
           <span class="step-num">2</span>
-          <div>
-            <h3>Entra al panel</h3>
-            <p>Con tu cuenta de Discord. Verás solo los servidores donde puedes administrar.</p>
-          </div>
+          <h3>Entra al panel</h3>
+          <p>Con tu cuenta de Discord. Solo verás los servidores que administras.</p>
         </li>
         <li>
           <span class="step-num">3</span>
-          <div>
-            <h3>Elige qué quieres que haga</h3>
-            <p>El panel te pregunta y te lleva a cada sitio. No hace falta configurarlo todo.</p>
-          </div>
+          <h3>Enciende lo que quieras</h3>
+          <p>El panel te dice qué falta y te lleva a cada sitio. No hace falta configurarlo todo.</p>
         </li>
       </ol>
+    </section>
 
-      <div class="cta">
-        <h2>¿Lo probamos?</h2>
-        <p>Lo esencial es gratis y no pide tarjeta.</p>
-        <a class="button big" href="/panel">Abrir el panel</a>
+    <!-- Familia: Vesper es la mitad nocturna de Aetheris. -->
+    <section class="section family" aria-labelledby="familia-titulo">
+      <div class="family-card">
+        <div class="family-pair" aria-hidden="true">
+          <img src="/panel/assets/img/vesper-logo-large.webp" width="96" height="96" alt="" loading="lazy">
+          <img src="/panel/assets/img/solis-logo.webp" width="96" height="96" alt="" loading="lazy">
+        </div>
+        <div>
+          <p class="eyebrow">Parte de Aetheris</p>
+          <h2 id="familia-titulo">La noche y el día del mismo eclipse</h2>
+          <p class="lead">Vesper cuida Discord. Su hermano <strong>Solis</strong> llegará pronto a Twitch. Juntos son Aetheris.</p>
+        </div>
       </div>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-titulo">
+      <div class="cta-halo" aria-hidden="true"></div>
+      <h2 id="cta-titulo">¿Lo ponemos de guardia?</h2>
+      <p>Lo esencial es gratis y no pide tarjeta.</p>
+      <a class="button big light" href="/panel">Abrir el panel</a>
     </section>
   </main>
 
@@ -260,7 +301,7 @@
       <img class="logo-mark small" src="/panel/assets/img/vesper-logo.webp" width="30" height="30" alt="" aria-hidden="true">
       <div>
         <strong>Vesper</strong>
-        <small>Herramientas para gestionar y personalizar tu comunidad.</small>
+        <small>El guardián de tu comunidad en Discord.</small>
       </div>
     </div>
     <nav class="foot-links" aria-label="Enlaces">
@@ -274,6 +315,6 @@
     </nav>
   </footer>
 
-  <script src="/panel/assets/landing.js" defer></script>
+  <script src="/panel/assets/landing.js?v=4.0" defer></script>
 </body>
 </html>

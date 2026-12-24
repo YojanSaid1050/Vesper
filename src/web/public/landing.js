@@ -32,7 +32,7 @@ function applyTheme() {
   document.body.dataset.theme = theme;
 
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', mode === 'light' ? '#fbfbfc' : '#0d0d11');
+  if (meta) meta.setAttribute('content', mode === 'light' ? '#ECE9F5' : '#0C0B12');
 
   document.querySelectorAll('[data-theme-option]').forEach(button => {
     const active = button.dataset.themeOption === theme;
