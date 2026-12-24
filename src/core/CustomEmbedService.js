@@ -272,4 +272,84 @@ function buildCustomEmbedPayload(input, { guildId } = {}) {
   };
 }
 
-module.exports = { LIMITS, CustomEmbedError, sanitizeCustomEmbed, buildCustomEmbedPayload, buttonEmoji };
+// Convierte un mensaje ya publicado desde el panel en el mismo borrador que usa
+// el compositor, para poder abrirlo y editarlo. Solo entiende lo que el propio
+// compositor sabe crear: embed, mención, botones y menú de roles.
+const STYLE_NAMES = Object.freeze(Object.fromEntries(Object.entries(BUTTON_STYLES).map(([name, value]) => [value, name])));
+
+function emojiText(emoji) {
+  if (!emoji) return '';
+  if (emoji.id) return `<${emoji.animated ? 'a' : ''}:${emoji.name || 'emoji'}:${emoji.id}>`;
+  return emoji.name || '';
+}
+
+function hexColor(value) {
+  return Number.isInteger(value) ? `#${value.toString(16).padStart(6, '0').toUpperCase()}` : '#5865F2';
+}
+
+function draftFromMessage(message, { guildId } = {}) {
+  const raw = typeof message?.toJSON === 'function' ? message.toJSON() : message || {};
+  const embed = (message?.embeds?.[0]?.toJSON?.() || message?.embeds?.[0] || raw.embeds?.[0] || {});
+  let content = String(message?.content ?? raw.content ?? '');
+  let mentionRoleId = '';
+  const mention = content.match(/^<@&(\d{16,22})>\n?/);
+  if (mention) {
+    mentionRoleId = mention[1];
+    content = content.slice(mention[0].length);
+  }
+
+  const buttons = [];
+  let roleMenu = { enabled: false, mode: 'toggle', placeholder: 'Elige tus roles', roles: [] };
+  const channelLink = new RegExp(`^https://discord\\.com/channels/${guildId || '\\d+'}/(\\d{16,22})$`);
+  for (const row of message?.components || []) {
+    for (const component of row.components || []) {
+      const data = typeof component.toJSON === 'function' ? component.toJSON() : component;
+      if (data.type === 2) {
+        const base = { label: data.label || '', emoji: emojiText(data.emoji), style: STYLE_NAMES[data.style] || 'secondary' };
+        const roleButton = String(data.custom_id || '').match(/^vesper_role:(toggle|add|remove):(\d{16,22}):\d{1,2}$/);
+        const channelMatch = data.url && String(data.url).match(channelLink);
+        if (channelMatch) buttons.push({ ...base, type: 'channel', channelId: channelMatch[1] });
+        else if (data.url) buttons.push({ ...base, type: 'link', url: data.url });
+        else if (roleButton) buttons.push({ ...base, type: 'role', roleAction: roleButton[1], roleId: roleButton[2] });
+        else if (data.custom_id === 'community_ticket_open') buttons.push({ ...base, type: 'ticket' });
+      } else if (data.type === 3) {
+        const mode = String(data.custom_id || '').match(/^vesper_roles:(toggle|add|remove|exclusive)$/);
+        if (!mode) continue;
+        roleMenu = {
+          enabled: true,
+          mode: mode[1],
+          placeholder: data.placeholder || 'Elige tus roles',
+          roles: (data.options || []).map(option => ({
+            roleId: option.value,
+            label: option.label,
+            ...(option.description ? { description: option.description } : {}),
+            ...(option.emoji ? { emoji: emojiText(option.emoji) } : {})
+          }))
+        };
+      }
+    }
+  }
+
+  return {
+    version: 2,
+    channelId: message?.channelId || raw.channel_id || '',
+    mentionRoleId,
+    content,
+    embed: {
+      author: { name: embed.author?.name || '', url: embed.author?.url || '', iconUrl: embed.author?.icon_url || embed.author?.iconURL || '' },
+      title: embed.title || '',
+      url: embed.url || '',
+      description: embed.description || '',
+      color: hexColor(embed.color),
+      thumbnail: embed.thumbnail?.url || '',
+      image: embed.image?.url || '',
+      fields: (embed.fields || []).map(field => ({ name: field.name, value: field.value, inline: field.inline === true })),
+      footer: { text: embed.footer?.text || '', iconUrl: embed.footer?.icon_url || embed.footer?.iconURL || '' },
+      timestamp: Boolean(embed.timestamp)
+    },
+    buttons,
+    roleMenu
+  };
+}
+
+module.exports = { LIMITS, CustomEmbedError, sanitizeCustomEmbed, buildCustomEmbedPayload, buttonEmoji, draftFromMessage };

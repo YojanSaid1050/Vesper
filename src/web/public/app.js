@@ -473,6 +473,8 @@ const AUDIT_LABELS = {
   'fixedPanel.remove': 'Quitó un panel con botones',
   'plan.update': 'Cambió el plan',
   'customEmbed.send': 'Envió una publicación',
+  'customEmbed.edit': 'Editó una publicación',
+  'customEmbed.delete': 'Borró una publicación',
   'social.add': 'Añadió una cuenta que avisar',
   'social.remove': 'Quitó una cuenta que avisar',
   'suggestion.approved': 'Aprobó una sugerencia',
@@ -2693,10 +2695,25 @@ function emptyCustomDraft() {
   };
 }
 
+// Publicación ya enviada que se está editando (null = publicación nueva).
+// Mientras se edita, el borrador local de la publicación nueva no se toca.
+function customEditing() {
+  return state.customEdit && state.customEdit.guildId === state.guildId ? state.customEdit : null;
+}
+
 function loadCustomDraft() {
+  const editing = customEditing();
+  if (editing) return mergeCustomDraft(editing.draft);
+  try {
+    return mergeCustomDraft(JSON.parse(localStorage.getItem(customDraftKey()) || 'null'));
+  } catch {
+    return emptyCustomDraft();
+  }
+}
+
+function mergeCustomDraft(saved) {
   const base = emptyCustomDraft();
   try {
-    const saved = JSON.parse(localStorage.getItem(customDraftKey()) || 'null');
     if (!saved || ![1, CUSTOM_DRAFT_VERSION].includes(saved.version)) return base;
     return {
       ...base,
@@ -2795,33 +2812,45 @@ function customButtonMarkup(button = {}, index = 0) {
 }
 
 function renderPublicar() {
+  const editing = customEditing();
   const draft = loadCustomDraft();
   const channels = (state.data.channels || []).filter(channel => channel.sendable !== false);
   const noChannels = channels.length === 0;
+  const editingChannel = editing ? (state.data.channels || []).find(channel => channel.id === editing.channelId) : null;
 
   return `
     <div class="callout info">
       <strong>Esta publicación es independiente de los mensajes automáticos.</strong>
       <span>Se envía una vez al canal que elijas. Puedes añadir enlaces, accesos a canales, tickets y autorroles. El borrador queda solo en este navegador.</span>
     </div>
+    ${card({
+      eyebrow: 'Enviadas',
+      title: 'Publicaciones enviadas',
+      description: 'Las que se enviaron desde aquí y siguen en Discord. Ábrelas para cambiarlas o bórralas.',
+      ayuda: 'El panel no guarda el texto de las publicaciones: lo lee de Discord al abrirlas. Aparecen las enviadas en los últimos meses, mientras se conserva el historial de cambios.',
+      actions: '<button class="button quiet sm" type="button" id="refresh-custom-sent">Actualizar</button>',
+      body: '<div id="custom-sent-list" class="composer-list" aria-live="polite"><p class="hint">Cargando publicaciones…</p></div>'
+    })}
     ${noChannels ? `<div class="callout danger"><strong>No hay canales disponibles.</strong><span>${botLabel()} necesita Ver canal, Enviar mensajes e Insertar enlaces en al menos un canal de texto.</span></div>` : ''}
     ${card({
-      eyebrow: 'Compositor',
-      title: 'Nueva publicación',
-      description: 'Título, imágenes, campos, menciones controladas y componentes interactivos.',
+      eyebrow: editing ? 'Editando' : 'Compositor',
+      title: editing ? 'Editar publicación' : 'Nueva publicación',
+      description: editing
+        ? `Los cambios se aplican al mensaje que ya está en #${editingChannel?.name || 'canal'}, sin enviar uno nuevo.`
+        : 'Título, imágenes, campos, menciones controladas y componentes interactivos.',
       ayuda: 'Los roles gestionables deben estar debajo del rol del bot. Discord admite cinco filas: hasta 20 botones si también usas un menú de roles, o 25 sin menú.',
       body: `
         <div class="editor-layout composer-layout">
           <form id="form-custom-embed" class="form">
             <div class="field wide">
               <label for="custom-channel">Canal de destino</label>
-              <select id="custom-channel" required${noChannels ? ' disabled' : ''}>${selectOptions(channels, draft.channelId, 'Elige un canal')}</select>
-              <span class="hint">Solo aparecen canales donde ${botLabel()} puede publicar embeds.</span>
+              <select id="custom-channel" required${noChannels || editing ? ' disabled' : ''}>${selectOptions(editing && editingChannel && !channels.includes(editingChannel) ? [...channels, editingChannel] : channels, draft.channelId, 'Elige un canal')}</select>
+              <span class="hint">${editing ? 'Discord no permite mover un mensaje a otro canal. Para eso, envíalo como publicación nueva.' : `Solo aparecen canales donde ${botLabel()} puede publicar embeds.`}</span>
             </div>
             <div class="field wide">
               <label for="custom-mention-role">Mencionar un rol (opcional)</label>
               <select id="custom-mention-role">${selectOptions(state.data.roles || [], draft.mentionRoleId, 'No mencionar ningún rol')}</select>
-              <span class="hint">Solo se permitirá esta mención; @everyone y menciones escritas dentro del texto quedan bloqueadas.</span>
+              <span class="hint">${editing ? 'Al editar, Discord no vuelve a notificar la mención.' : 'Solo se permitirá esta mención; @everyone y menciones escritas dentro del texto quedan bloqueadas.'}</span>
             </div>
 
             <details class="more-options" open>
@@ -2933,8 +2962,11 @@ function renderPublicar() {
             </details>
 
             <div class="form-actions">
-              <button class="button" type="submit"${noChannels ? ' disabled' : ''}>Enviar a Discord</button>
-              <button id="clear-custom-embed" class="button ghost" type="button">Limpiar borrador</button>
+              <button class="button" type="submit"${noChannels && !editing ? ' disabled' : ''}>${editing ? 'Guardar cambios' : 'Enviar a Discord'}</button>
+              ${editing
+                ? `<button id="cancel-custom-edit" class="button ghost" type="button">Cancelar edición</button>
+                   <a class="button quiet" href="${escapeHtml(editing.url || '#')}" target="_blank" rel="noopener noreferrer">Abrir en Discord</a>`
+                : '<button id="clear-custom-embed" class="button ghost" type="button">Limpiar borrador</button>'}
             </div>
             <div id="custom-send-result" class="send-result" aria-live="polite"></div>
           </form>
@@ -2996,6 +3028,7 @@ function customEmbedValues() {
 }
 
 function saveCustomDraft() {
+  if (customEditing()) return;
   try { localStorage.setItem(customDraftKey(), JSON.stringify(customEmbedValues())); } catch {}
 }
 
@@ -3076,7 +3109,85 @@ function syncCustomButtonRow(row) {
   if (ticketHint) ticketHint.hidden = type !== 'ticket';
 }
 
+function customSentMarkup(posts) {
+  if (!posts.length) return '<p class="hint">Todavía no hay publicaciones enviadas desde el panel.</p>';
+  const editing = customEditing();
+  return posts.map(post => `
+    <div class="composer-row" data-sent-post>
+      <div class="composer-row-main">
+        <div class="field grow">
+          <strong>${escapeHtml(post.title)}</strong>
+          <span class="hint">#${escapeHtml(post.channelName || 'canal')} · ${escapeHtml(formatDate(post.sentAt))}${post.editedAt ? ` · editada ${escapeHtml(formatDate(post.editedAt))}` : ''}</span>
+        </div>
+      </div>
+      <div class="composer-row-actions">
+        ${editing?.messageId === post.messageId ? '<span class="tag">Editando</span>' : `<button class="button quiet sm" type="button" data-edit-post="${escapeHtml(post.messageId)}" data-post-channel="${escapeHtml(post.channelId)}">Editar</button>`}
+        <a class="button ghost sm" href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer">Abrir</a>
+        <button class="button ghost sm" type="button" data-delete-post="${escapeHtml(post.messageId)}" data-post-channel="${escapeHtml(post.channelId)}" data-post-title="${escapeHtml(post.title)}">Borrar</button>
+      </div>
+    </div>`).join('');
+}
+
+async function loadCustomSent(root) {
+  const list = root.querySelector('#custom-sent-list');
+  if (!list) return;
+  const guildId = state.guildId;
+  try {
+    const result = await api(`/guilds/${guildId}/custom-embeds`);
+    if (state.guildId !== guildId || !list.isConnected) return;
+    list.innerHTML = customSentMarkup(result.posts || []);
+  } catch (error) {
+    if (list.isConnected) list.innerHTML = `<p class="hint">No pude cargar las publicaciones: ${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function bindCustomSent(root) {
+  root.querySelector('#refresh-custom-sent')?.addEventListener('click', () => loadCustomSent(root));
+  root.querySelector('#custom-sent-list')?.addEventListener('click', async event => {
+    const edit = event.target.closest('[data-edit-post]');
+    const remove = event.target.closest('[data-delete-post]');
+    if (edit) {
+      edit.disabled = true;
+      try {
+        const { channelId } = edit.dataset;
+        const messageId = edit.dataset.editPost;
+        const result = await api(`/guilds/${state.guildId}/custom-embeds/${channelId}/${messageId}`);
+        state.customEdit = { guildId: state.guildId, channelId, messageId, url: result.url, draft: result.draft };
+        renderView();
+        document.querySelector('#form-custom-embed')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (error) {
+        toast(error.message, 'bad');
+        edit.disabled = false;
+      }
+    }
+    if (remove) {
+      const { channelId, postTitle } = remove.dataset;
+      const messageId = remove.dataset.deletePost;
+      if (!await confirmDialog({
+        title: 'Borrar la publicación',
+        message: `«${postTitle}» desaparecerá de Discord. No se puede deshacer.`,
+        confirmLabel: 'Borrar',
+        danger: true
+      })) return;
+      remove.disabled = true;
+      try {
+        await api(`/guilds/${state.guildId}/custom-embeds/${channelId}/${messageId}`, { method: 'DELETE' });
+        if (customEditing()?.messageId === messageId) {
+          state.customEdit = null;
+          renderView();
+        } else loadCustomSent(root);
+        toast('Publicación borrada.', 'ok');
+      } catch (error) {
+        toast(error.message, 'bad');
+        remove.disabled = false;
+      }
+    }
+  });
+  loadCustomSent(root);
+}
+
 function bindPublicar(root) {
+  bindCustomSent(root);
   const form = root.querySelector('#form-custom-embed');
   if (!form) return;
   wireFormatting(root);
@@ -3121,6 +3232,11 @@ function bindPublicar(root) {
     }
   });
 
+  root.querySelector('#cancel-custom-edit')?.addEventListener('click', () => {
+    state.customEdit = null;
+    renderView();
+  });
+
   root.querySelector('#clear-custom-embed')?.addEventListener('click', async () => {
     if (!await confirmDialog({
       title: 'Limpiar el borrador',
@@ -3137,11 +3253,32 @@ function bindPublicar(root) {
     event.preventDefault();
     if (!form.reportValidity()) return;
     const draft = customEmbedValues();
+    const editing = customEditing();
+    if (editing) {
+      const submit = event.submitter;
+      if (submit) submit.disabled = true;
+      try {
+        await api(`/guilds/${state.guildId}/custom-embeds/${editing.channelId}/${editing.messageId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ ...draft, channelId: editing.channelId })
+        });
+        state.customEdit = { ...editing, draft: { ...draft, channelId: editing.channelId } };
+        const status = root.querySelector('#custom-send-result');
+        if (status) status.innerHTML = `<div class="callout success"><strong>Cambios guardados.</strong><span>El mensaje ya se ve así en Discord.</span><a class="button quiet sm" href="${escapeHtml(editing.url || '#')}" target="_blank" rel="noopener noreferrer">Abrir en Discord</a></div>`;
+        toast('Publicación actualizada.', 'ok');
+        loadCustomSent(root);
+      } catch (error) {
+        toast(error.message, 'bad');
+      } finally {
+        if (submit) submit.disabled = false;
+      }
+      return;
+    }
     const channel = state.data.channels.find(item => item.id === draft.channelId);
     if (!channel) return toast('Elige un canal disponible.', 'bad');
     if (!await confirmDialog({
       title: `Enviar a #${channel.name}`,
-      message: 'El mensaje se publicará inmediatamente. Después podrás abrirlo en Discord, pero no editarlo desde este formulario.',
+      message: 'El mensaje se publicará inmediatamente. Después podrás editarlo o borrarlo desde «Publicaciones enviadas».',
       confirmLabel: 'Enviar ahora'
     })) return;
 
@@ -3153,6 +3290,7 @@ function bindPublicar(root) {
         body: JSON.stringify(draft)
       });
       saveCustomDraft();
+      loadCustomSent(root);
       const status = root.querySelector('#custom-send-result');
       if (status) status.innerHTML = `<div class="callout success"><strong>Publicación enviada.</strong><span>Mensaje ${escapeHtml(result.messageId)} en #${escapeHtml(channel.name)}.</span><a class="button quiet sm" href="${escapeHtml(result.url)}" target="_blank" rel="noopener noreferrer">Abrir en Discord</a></div>`;
       toast(`Publicado en #${channel.name}.`, 'ok');

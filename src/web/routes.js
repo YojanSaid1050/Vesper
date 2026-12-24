@@ -52,9 +52,9 @@ const { catalogForPanel } = require('../core/EmbedCatalog');
 const { alertOverview } = require('../core/AlertRouter');
 const { themesForPanel, themeAllowed, applyTheme, clearTheme, activeThemeId } = require('../core/MessageThemes');
 const { KINDS } = require('../core/EmbedCatalog');
-const { buildCustomEmbedPayload } = require('../core/CustomEmbedService');
+const { buildCustomEmbedPayload, draftFromMessage } = require('../core/CustomEmbedService');
 const { selfAssignableRoleIssue } = require('../core/RoleSafetyService');
-const { sendBrandedMessage } = require('../utils/webhookSender');
+const { sendBrandedMessage, editBrandedMessage, deleteBrandedMessage } = require('../utils/webhookSender');
 
 const publicDir = path.join(__dirname, 'public');
 const authLimiter = createRateLimiter({ windowMs: 5 * 60 * 1000, max: 20 });
@@ -304,6 +304,63 @@ function actorCanTarget(access, target) {
   if (target.id === access.guild.ownerId) return false;
   if (access.member.id === access.guild.ownerId) return true;
   return target.roles.highest.comparePositionTo(access.member.roles.highest) < 0;
+}
+
+function httpError(statusCode, message) {
+  return Object.assign(new Error(message), { statusCode });
+}
+
+// Comprobaciones comunes para enviar o editar una publicación del compositor:
+// canal válido, permisos del bot, mención permitida, autorroles seguros,
+// canales enlazados del mismo servidor y tickets activos.
+async function checkCustomPost(context, built) {
+  const guild = context.access.guild;
+  const channel = guild.channels.cache.get(built.channelId)
+    || await guild.channels.fetch(built.channelId).catch(() => null);
+  if (!channel || channel.guild?.id !== guild.id || !channel.isTextBased() || channel.isThread?.()) {
+    throw httpError(400, 'El canal seleccionado no pertenece a este servidor o no admite mensajes.');
+  }
+
+  const permissions = channel.permissionsFor(guild.members.me);
+  if (!permissions?.has([
+    PermissionFlagsBits.ViewChannel,
+    PermissionFlagsBits.SendMessages,
+    PermissionFlagsBits.EmbedLinks
+  ])) {
+    throw httpError(409, `El bot necesita Ver canal, Enviar mensajes e Insertar enlaces en #${channel.name}.`);
+  }
+
+  const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+  if (built.targets.mentionRoleId) {
+    const mentionRole = guild.roles.cache.get(built.targets.mentionRoleId)
+      || await guild.roles.fetch(built.targets.mentionRoleId).catch(() => null);
+    if (!mentionRole || mentionRole.id === guild.id || mentionRole.managed) {
+      throw httpError(400, 'El rol seleccionado para mencionar no existe o no se puede mencionar.');
+    }
+    if (!mentionRole.mentionable && !botMember?.permissions.has(PermissionFlagsBits.MentionEveryone)) {
+      throw httpError(409, `El rol ${mentionRole.name} no es mencionable y al bot le falta Mencionar @everyone, @here y todos los roles.`);
+    }
+  }
+
+  if (built.targets.assignableRoleIds.length) {
+    if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
+      throw httpError(409, 'El bot necesita el permiso Gestionar roles para publicar controles de autorroles.');
+    }
+    for (const roleId of built.targets.assignableRoleIds) {
+      const role = guild.roles.cache.get(roleId) || await guild.roles.fetch(roleId).catch(() => null);
+      const issue = selfAssignableRoleIssue(role, guild, botMember);
+      if (issue) throw httpError(409, `El rol ${role?.name || roleId} no puede ser un autorrol. ${issue}`);
+    }
+  }
+
+  for (const channelId of built.targets.channelIds) {
+    const target = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+    if (!target || target.guild?.id !== guild.id) throw httpError(400, 'Uno de los canales enlazados no pertenece a este servidor.');
+  }
+  if (built.targets.usesTicket && context.config.features?.tickets !== true) {
+    throw httpError(409, 'Activa y configura el módulo de tickets antes de publicar un botón para abrir tickets.');
+  }
+  return channel;
 }
 
 async function recordAudit(req, guildId, action, target = null, metadata = {}) {
@@ -713,53 +770,8 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       }
 
       const guildId = req.params.guildId;
-      const guild = context.access.guild;
       const built = buildCustomEmbedPayload(req.body, { guildId });
-      const channel = context.access.guild.channels.cache.get(built.channelId)
-        || await context.access.guild.channels.fetch(built.channelId).catch(() => null);
-      if (!channel || channel.guild?.id !== context.access.guild.id || !channel.isTextBased() || channel.isThread?.()) {
-        return res.status(400).json({ error: 'El canal seleccionado no pertenece a este servidor o no admite mensajes.' });
-      }
-
-      const permissions = channel.permissionsFor(context.access.guild.members.me);
-      if (!permissions?.has([
-        PermissionFlagsBits.ViewChannel,
-        PermissionFlagsBits.SendMessages,
-        PermissionFlagsBits.EmbedLinks
-      ])) {
-        return res.status(409).json({ error: `El bot necesita Ver canal, Enviar mensajes e Insertar enlaces en #${channel.name}.` });
-      }
-
-      const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
-      if (built.targets.mentionRoleId) {
-        const mentionRole = guild.roles.cache.get(built.targets.mentionRoleId)
-          || await guild.roles.fetch(built.targets.mentionRoleId).catch(() => null);
-        if (!mentionRole || mentionRole.id === guild.id || mentionRole.managed) {
-          return res.status(400).json({ error: 'El rol seleccionado para mencionar no existe o no se puede mencionar.' });
-        }
-        if (!mentionRole.mentionable && !botMember?.permissions.has(PermissionFlagsBits.MentionEveryone)) {
-          return res.status(409).json({ error: `El rol ${mentionRole.name} no es mencionable y al bot le falta Mencionar @everyone, @here y todos los roles.` });
-        }
-      }
-
-      if (built.targets.assignableRoleIds.length) {
-        if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
-          return res.status(409).json({ error: 'El bot necesita el permiso Gestionar roles para publicar controles de autorroles.' });
-        }
-        for (const roleId of built.targets.assignableRoleIds) {
-          const role = guild.roles.cache.get(roleId) || await guild.roles.fetch(roleId).catch(() => null);
-          const issue = selfAssignableRoleIssue(role, guild, botMember);
-          if (issue) return res.status(409).json({ error: `El rol ${role?.name || roleId} no puede ser un autorrol. ${issue}` });
-        }
-      }
-
-      for (const channelId of built.targets.channelIds) {
-        const target = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
-        if (!target || target.guild?.id !== guild.id) return res.status(400).json({ error: 'Uno de los canales enlazados no pertenece a este servidor.' });
-      }
-      if (built.targets.usesTicket && context.config.features?.tickets !== true) {
-        return res.status(409).json({ error: 'Activa y configura el módulo de tickets antes de publicar un botón para abrir tickets.' });
-      }
+      const channel = await checkCustomPost(context, built);
 
       // El webhook lo crea el propio bot, así que Discord lo trata como de la
       // aplicación y le manda los clics de los botones: el mensaje sale con
@@ -784,6 +796,98 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
         channelId: channel.id,
         url: message.url || `https://discord.com/channels/${context.access.guild.id}/${channel.id}/${message.id}`
       });
+    } catch (error) { return next(error); }
+  });
+
+  // Publicaciones ya enviadas desde el compositor. El texto no se guarda en
+  // MongoDB: la lista sale de la auditoría (canal e id del mensaje) y el
+  // contenido se lee de Discord en el momento, así que solo se pueden abrir y
+  // editar las que el panel envió y que siguen existiendo.
+  const sentPostIds = async guildId => {
+    const rows = await WebAuditLog.find({ guildId, action: { $in: ['customEmbed.send', 'customEmbed.delete'] } })
+      .sort({ createdAt: -1 }).limit(200).lean();
+    const deleted = new Set(rows.filter(row => row.action === 'customEmbed.delete').map(row => row.target));
+    const seen = new Set();
+    return rows.filter(row => row.action === 'customEmbed.send' && row.target && row.metadata?.channelId
+      && !deleted.has(row.target) && !seen.has(row.target) && seen.add(row.target))
+      .map(row => ({ messageId: row.target, channelId: row.metadata.channelId, sentAt: row.createdAt }));
+  };
+
+  const fetchSentPost = async (context, channelId, messageId) => {
+    if (!/^\d{16,22}$/.test(String(channelId)) || !/^\d{16,22}$/.test(String(messageId))) throw httpError(400, 'La publicación indicada no es válida.');
+    const known = (await sentPostIds(context.access.guild.id)).find(post => post.messageId === messageId && post.channelId === channelId);
+    if (!known) throw httpError(404, 'Esa publicación no se envió desde el panel o ya se borró.');
+    const guild = context.access.guild;
+    const channel = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+    if (!channel || channel.guild?.id !== guild.id || !channel.isTextBased()) throw httpError(404, 'El canal de esa publicación ya no existe.');
+    const message = await channel.messages.fetch(messageId).catch(() => null);
+    if (!message) throw httpError(404, 'La publicación ya no existe en Discord.');
+    return { channel, message, known };
+  };
+
+  api.get('/guilds/:guildId/custom-embeds', requireSession, async (req, res, next) => {
+    try {
+      const context = await accessFor(req, res, getClient);
+      if (!context) return;
+      if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para ver las publicaciones.' });
+      const guild = context.access.guild;
+      const posts = (await sentPostIds(guild.id)).slice(0, 25);
+      const items = [];
+      for (const post of posts) {
+        const channel = guild.channels.cache.get(post.channelId);
+        const message = channel?.isTextBased?.() ? await channel.messages.fetch(post.messageId).catch(() => null) : null;
+        if (!message) continue;
+        const embed = message.embeds?.[0];
+        items.push({
+          ...post,
+          channelName: channel.name,
+          title: embed?.title || embed?.author?.name || (embed?.description || message.content || '').slice(0, 80) || 'Publicación sin título',
+          editedAt: message.editedAt || null,
+          url: message.url
+        });
+      }
+      return res.json({ posts: items });
+    } catch (error) { return next(error); }
+  });
+
+  api.get('/guilds/:guildId/custom-embeds/:channelId/:messageId', requireSession, async (req, res, next) => {
+    try {
+      const context = await accessFor(req, res, getClient);
+      if (!context) return;
+      if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para editar publicaciones.' });
+      const { message } = await fetchSentPost(context, req.params.channelId, req.params.messageId);
+      return res.json({ draft: draftFromMessage(message, { guildId: req.params.guildId }), url: message.url });
+    } catch (error) { return next(error); }
+  });
+
+  api.patch('/guilds/:guildId/custom-embeds/:channelId/:messageId', customPublishLimiter, requireSession, requireCsrf, async (req, res, next) => {
+    try {
+      const context = await accessFor(req, res, getClient);
+      if (!context) return;
+      if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para editar publicaciones.' });
+      const { channel, message } = await fetchSentPost(context, req.params.channelId, req.params.messageId);
+      // El canal no se puede cambiar al editar: Discord no mueve mensajes.
+      const built = buildCustomEmbedPayload({ ...req.body, channelId: channel.id }, { guildId: req.params.guildId });
+      await checkCustomPost(context, built);
+      const payload = { content: built.payload.content ?? '', embeds: built.payload.embeds, components: built.payload.components || [] };
+      await editBrandedMessage(channel, message.id, payload);
+      await recordAudit(req, req.params.guildId, 'customEmbed.edit', message.id, { channelId: channel.id, ...built.summary })
+        .catch(error => console.error('❌ No se pudo auditar customEmbed.edit:', error));
+      return res.json({ ok: true, messageId: message.id, channelId: channel.id, url: message.url });
+    } catch (error) { return next(error); }
+  });
+
+  api.delete('/guilds/:guildId/custom-embeds/:channelId/:messageId', requireSession, requireCsrf, async (req, res, next) => {
+    try {
+      const context = await accessFor(req, res, getClient);
+      if (!context) return;
+      if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para borrar publicaciones.' });
+      const { channel, message } = await fetchSentPost(context, req.params.channelId, req.params.messageId);
+      const removed = await deleteBrandedMessage(channel, message.id);
+      if (!removed) throw httpError(409, 'Discord no me dejó borrar esa publicación.');
+      await recordAudit(req, req.params.guildId, 'customEmbed.delete', message.id, { channelId: channel.id })
+        .catch(error => console.error('❌ No se pudo auditar customEmbed.delete:', error));
+      return res.json({ ok: true });
     } catch (error) { return next(error); }
   });
 
