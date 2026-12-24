@@ -590,11 +590,12 @@ test('el paquete de limones conserva la voz de AnkeBot', () => {
   const limones = THEMES.limones.messages;
   assert.match(limones.welcome.footer, /Reclama tu limón/);
   assert.match(limones.goodbye.footer, /Devuelve los limones/);
-  // Los textos que escribió la administración de Ankerie Dimension se
-  // conservan tal cual; solo se adaptaron los que eran iguales al Estándar.
-  assert.match(limones.welcome.title, /Bienvenid@ a \{server\}/);
-  assert.equal(limones.boost_stopped.title, '¿Por qué te llevas el Limón :c ?');
-  assert.equal(limones.log_ban_added.author, 'Sin limones para ti · {server}');
+  // Voz revisada con Yojan: limones en todo, sin «bienvenid@», y en los
+  // registros primero la acción y después el guiño.
+  assert.equal(limones.welcome.title, '🍋 ¡Qué bueno que llegaste! :3');
+  assert.equal(limones.boost_stopped.title, '🍋 ¿Por qué te llevas el limón? :c');
+  assert.equal(limones.log_ban_added.author, 'Baneado · sin limones para ti · {server}');
+  assert.doesNotMatch(limones.automod_dm.message, /:3/, 'la moderación hacia el miembro va sin «:3»');
   assert.ok(limones.welcome.message.length < 140, 'la bienvenida debe ser corta');
   assert.match(limones.boost_started.footer, /limones/i);
   const estandar = THEMES.estandar.messages;
@@ -605,9 +606,8 @@ test('el paquete de limones conserva la voz de AnkeBot', () => {
   }
 });
 
-test('ni Void ni Estándar dicen «bienvenid@» ni «bienvenido» a secas', () => {
-  // Limones queda fuera: su bienvenida la escribió la administración del servidor.
-  for (const theme of [THEMES.void, THEMES.estandar]) {
+test('ningún paquete dice «bienvenid@» ni «bienvenido» a secas', () => {
+  for (const theme of [THEMES.void, THEMES.estandar, THEMES.limones]) {
     for (const [kind, entry] of Object.entries(theme.messages)) {
       const text = [entry.title, entry.message, entry.footer, entry.author].filter(Boolean).join(' ');
       assert.doesNotMatch(text, /bienvenid(@|o\b)/i, `${theme.id}/${kind}`);

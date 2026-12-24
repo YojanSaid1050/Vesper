@@ -271,97 +271,103 @@ const VOID_MESSAGES = {
 /* Limones — la voz de AnkeBot en Ankerie Dimension                    */
 /* ------------------------------------------------------------------ */
 
+// La voz de AnkeBot: cercana, juguetona y con limones (el cielo y las nubes
+// quedan solo en los colores pastel).
+// - Lo que lee la comunidad lleva 🍋, «¡!» y «:3» cuando celebra.
+// - Los registros son para el equipo: primero la acción, para que se entienda
+//   de un vistazo, y después el guiño de AnkeBot cuando lo hay.
+// - La moderación hacia el miembro va clara y sin «:3».
 const LIMONES_MESSAGES = {
   welcome: {
-    title: 'Bienvenid@ a {server} :3',
-    message: 'Olaaa {user}, bienvenid@ a **{server}**\nespero te sientas como en casa y disfrutes!',
+    title: '🍋 ¡Qué bueno que llegaste! :3',
+    message: 'Olaaa {user}, ya eres parte de **{server}**\nEspero que te sientas como en casa y que disfrutes mucho',
     footer: 'Reclama tu limón'
   },
   goodbye: {
-    title: 'Hasta pronto {displayName}',
-    message: 'Adiós {username}, gracias por haber formado parte de **{server}**.\n¡Hasta pronto! :3',
+    title: '🍋 Hasta pronto, {displayName}',
+    message: 'Adiós {username}, gracias por haber sido parte de **{server}**\n¡Te guardamos tu limón! :3',
     footer: 'Devuelve los limones',
     tone: 'dark'
   },
 
   boost_started: {
-    title: '¡Gracias por dejar tu Limón!',
-    message: '{user} acaba de mejorar **{server}**.\nYa vamos por {boostCount} boosts (nivel {boostLevel}).',
-    footer: 'Gracias por depositar tus limones',
+    title: '🍋 ¡Gracias por dejar tu limón!',
+    message: '{user} acaba de mejorar **{server}** :3\nYa vamos por {boostCount} boosts (nivel {boostLevel})',
+    footer: 'La bolsa de limones crece',
     tone: 'boost'
   },
   boost_stopped: {
-    title: '¿Por qué te llevas el Limón :c ?',
-    message: '{username} retiró su mejora de **{server}**.\nQuedan {boostCount} boosts (nivel {boostLevel}).',
-    footer: 'Un limón se despidió de la bolsa…',
+    title: '🍋 ¿Por qué te llevas el limón? :c',
+    message: '{username} retiró su mejora de **{server}**\nQuedan {boostCount} boosts (nivel {boostLevel})',
+    footer: 'Un limón se despidió de la bolsa',
     tone: 'boost'
   },
   boost_level: {
-    title: '¡La bolsa de Limones creció!',
-    message: '**{server}** acaba de alcanzar el nivel {boostLevel} de Discord.\nVeníamos del nivel {previousLevel}, con {boostCount} boosts.\n\nY todavía queda espacio para muchos más Limones…',
+    title: '🍋 ¡La bolsa de limones creció!',
+    message: '**{server}** llegó al nivel {boostLevel}\nVeníamos del nivel {previousLevel}, con {boostCount} boosts\n\nY todavía caben muchos limones más :3',
     footer: 'Nueva bolsa desbloqueada',
     tone: 'boost'
   },
 
   // Los registros llevan el mismo cuerpo que trae el bot de fábrica: una
   // línea por dato y sin adornos. Aquí solo cambia el color y el encabezado.
-  log_member_join: { author: 'Entró alguien nuevo · {server}', tone: 'good' },
-  log_member_leave: { author: 'Se fue alguien · {server}', tone: 'dark' },
+  log_member_join: { author: '🍋 Llegó alguien nuevo · {server}', tone: 'good' },
+  log_member_leave: { author: '🍋 Alguien se fue · {server}', tone: 'dark' },
   log_bot_join: { author: 'Llegó un bot nuevo · {server}', tone: 'neutral' },
   log_bot_leave: { author: 'Se fue un bot · {server}', tone: 'dark' },
-  log_nickname: { author: 'Cambio de apodo · {server}', tone: 'neutral' },
+  log_nickname: { author: 'Cambió de apodo · {server}', tone: 'neutral' },
   log_roles_added: { author: 'Le dieron roles · {server}', tone: 'good' },
   log_roles_removed: { author: 'Le quitaron roles · {server}', tone: 'bad' },
 
-  log_timeout_on: { author: 'A pensar un rato · {server}', tone: 'bad' },
-  log_timeout_off: { author: 'Ya puede hablar · {server}', tone: 'good' },
-  log_ban_added: { author: 'Sin limones para ti · {server}', tone: 'bad' },
-  log_ban_removed: { author: 'Baneo levantado · {server}', tone: 'good' },
-  automod_notice: { message: '{user}, quité tu mensaje: {reason}. Caso **#{case}**' },
-  automod_dm: { message: 'Te llevaste una advertencia en **{server}**.\n\nMotivo: {reason}\nCaso: **#{case}**' },
+  log_timeout_on: { author: 'Aislado · a pensar un rato · {server}', tone: 'bad' },
+  log_timeout_off: { author: 'Aislamiento retirado · ya puede hablar · {server}', tone: 'good' },
+  log_ban_added: { author: 'Baneado · sin limones para ti · {server}', tone: 'bad' },
+  log_ban_removed: { author: 'Baneo retirado · puede volver por su limón · {server}', tone: 'good' },
+  automod_notice: { message: '{user}, quité tu mensaje: {reason}. Caso **#{case}**.' },
+  automod_dm: { message: 'Recibiste una advertencia en **{server}**.\n\nMotivo: {reason}\nCaso: **#{case}**' },
 
   log_message_deleted: { author: 'Se borró un mensaje · {server}', tone: 'bad' },
   log_message_edited: { author: 'Alguien editó un mensaje · {server}', tone: 'warn' },
-  log_messages_purged: { author: 'Limpieza general · {server}', tone: 'warn' },
-  log_channel_created: { author: 'Canal nuevo · {server}', tone: 'good' },
+  log_messages_purged: { author: 'Limpieza general · mensajes borrados · {server}', tone: 'warn' },
+  log_channel_created: { author: 'Se creó un canal · {server}', tone: 'good' },
   log_channel_deleted: { author: 'Se borró un canal · {server}', tone: 'bad' },
-  log_role_created: { author: 'Rol nuevo · {server}', tone: 'good' },
+  log_role_created: { author: 'Se creó un rol · {server}', tone: 'good' },
   log_role_deleted: { author: 'Se borró un rol · {server}', tone: 'bad' },
-  log_thread_created: { author: 'Hilo nuevo · {server}', tone: 'good' },
+  log_thread_created: { author: 'Se abrió un hilo · {server}', tone: 'good' },
   log_voice_join: { author: 'Se unió a la voz · {server}', tone: 'good' },
   log_voice_leave: { author: 'Salió de la voz · {server}', tone: 'dark' },
   log_voice_move: { author: 'Se pasó a otro canal de voz · {server}', tone: 'neutral' },
 
   // En un aviso de redes lo que importa es qué han publicado y dónde verlo.
   notify_twitch_live: {
-    title: '¡{creator} está en directo!',
+    title: '🍋 ¡{creator} está en directo!',
     message: '**{title}**\n\nJugando a: {game}\nViéndolo ahora: {viewers}\n\n{url}',
-    footer: 'Pásate a saludar'
+    footer: 'Pásate a saludar :3'
   },
   notify_youtube_live: {
-    title: '¡{creator} está en directo!',
+    title: '🍋 ¡{creator} está en directo!',
     message: '**{title}**\n\nViéndolo ahora: {viewers}\n\n{url}',
-    footer: 'Pásate a saludar'
+    footer: 'Pásate a saludar :3'
   },
   notify_youtube_video: {
-    title: '¡{creator} subió un video nuevo!',
+    title: '🍋 ¡{creator} subió un video nuevo!',
     message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}',
-    footer: 'Dale un vistazo'
+    footer: 'Corre a verlo :3'
   },
   notify_youtube_short: {
-    title: '¡{creator} subió un short!',
+    title: '🍋 ¡{creator} subió un short!',
     message: '**{title}**\n\nVisualizaciones: {views}\n\n{url}',
-    footer: 'Dale un vistazo'
+    footer: 'Corre a verlo :3'
   },
   notify_tiktok_live: {
-    title: '¡{creator} está en directo!',
+    title: '🍋 ¡{creator} está en directo!',
     message: '**{title}**\n\nViéndolo ahora: {viewers}\n\n{url}',
-    footer: 'Pásate a saludar'
+    footer: 'Pásate a saludar :3'
   },
   notify_tiktok_video: {
-    title: '¡{creator} subió un TikTok!',
+    title: '🍋 ¡{creator} subió un TikTok!',
     message: '**{title}**\n\nReproducciones: {views}\n\n{url}',
-    footer: 'Dale un vistazo'
+    footer: 'Corre a verlo :3'
   },
 
   // Y en una oferta, cuánto cuesta y hasta cuándo.
@@ -374,7 +380,7 @@ const LIMONES_MESSAGES = {
   deal_steam_special: {
     title: '🍋 {title} · -{discount}%',
     message: 'Antes: {originalPrice}\nAhora: **{price}**\nTermina: {endsAt}\n\n{url}',
-    footer: 'Oferta de Steam, ¡aprovecha! :3',
+    footer: '¡Aprovecha! :3',
     tone: 'warn'
   },
   deal_giveaway: {
@@ -400,7 +406,7 @@ const LIMONES_MESSAGES = {
   tempvoice_interface: {
     title: '## 🍋 Equipos Limón',
     message: 'Arma tu propio equipo de voz :3\nEntra en {generator} para crearlo y cámbialo con los botones de abajo mientras estés dentro.',
-    footer: 'Solo quien creó el equipo puede cambiarlo. «Reclamar» sirve si se fue.'
+    footer: 'Solo quien creó el equipo puede cambiarlo. Si se fue, usa Reclamar.'
   },
   tempvoice_room: {
     title: '## 🍋 ¡Tu equipo está listo!',
