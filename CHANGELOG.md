@@ -24,6 +24,16 @@
   personalizar».
 - **Prueba de música estable:** la prueba de SoundCloud ya no falla a veces
   por leer una línea que el yt-dlp falso aún estaba escribiendo.
+- **Choose Your Path en una ventana:** cualquier clic en el panel de roles de
+  Embers Void (color, país, juegos o plataformas) abre una ventana emergente
+  con lo que la persona ya tiene marcado y el clic aplicado. Ahí se puede
+  quitar el color o el país, o desmarcar juegos y plataformas. Al guardar, la
+  ventana se cierra sin dejar mensajes temporales en el canal. El botón de
+  verificación tampoco deja mensaje; solo avisa si algo falla.
+- **Publicaciones enviadas en el panel web:** la pantalla de publicar lista las
+  publicaciones enviadas desde el panel. Se pueden abrir en el compositor,
+  cambiar y guardar sobre el mismo mensaje de Discord, o borrar. El texto sigue
+  sin guardarse en la base de datos: se lee de Discord al abrirlo.
 - AnkeBot trae sus imágenes dentro del bot: avatar, GIF de entrada y de salida, e imágenes de boost, boost retirado y nuevo nivel. Antes dependían de enlaces de Discord que caducan; ahora se sirven desde el panel y no se pierden cuando Render reinicia. Lo que se guarde en el panel sigue mandando.
 
 ## 3.9.9 — Cada servidor con su voz, en todos los textos
