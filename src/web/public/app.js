@@ -151,7 +151,7 @@ async function api(path, options = {}) {
 }
 
 /* ---------------------------------------------------------------- */
-/* Color: el panel toma el acento del servidor que estás editando    */
+/* Color: paleta de Aetheris; el servidor solo tiñe su insignia      */
 /* ---------------------------------------------------------------- */
 
 function parseHex(value) {
@@ -162,17 +162,6 @@ function parseHex(value) {
     g: parseInt(hex.slice(2, 4), 16),
     b: parseInt(hex.slice(4, 6), 16)
   };
-}
-
-// Luminancia relativa (WCAG). Decide si el texto sobre el acento debe ser
-// blanco o negro, en lugar de asumir siempre blanco y acabar con botones
-// ilegibles cuando alguien elige un color claro.
-function luminance({ r, g, b }) {
-  const channel = value => {
-    const v = value / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
 // El tema es una preferencia TUYA, no del servidor. Antes el panel se ponía
@@ -221,24 +210,19 @@ function applyTheme() {
   const root = document.documentElement;
   const profile = state.data?.config?.profile || {};
 
-  // El color del servidor sigue tiñendo el panel: es lo que hace que se
-  // reconozca de un vistazo dónde estás. Lo que ya no decide es si el fondo
-  // es blanco o negro. Los miembros no reciben la configuración, así que
-  // para ellos sale de la identidad del bot.
-  const accentHex = profile.primaryColor || state.data?.identity?.accent || '#9D63FF';
-  const rgb = parseHex(accentHex) || parseHex('#9D63FF');
-
-  root.style.setProperty('--accent', accentHex);
-  root.style.setProperty('--accent-soft', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, .16)`);
-  root.style.setProperty('--accent-line', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, .34)`);
-  root.style.setProperty('--accent-ink', luminance(rgb) > 0.55 ? '#14101c' : '#ffffff');
+  // El panel lleva la paleta de Aetheris (en styles.css). El color de cada
+  // servidor ya no lo repinta entero: solo tiñe su insignia, para que se
+  // reconozca de un vistazo dónde estás. Los miembros no reciben la
+  // configuración, así que para ellos sale de la identidad del bot.
+  const accentHex = profile.primaryColor || state.data?.identity?.accent || '#A49BD6';
+  root.style.setProperty('--guild-accent', parseHex(accentHex) ? accentHex : '#A49BD6');
 
   const mode = effectiveMode();
   document.body.dataset.mode = mode;
   document.body.dataset.theme = state.theme;
 
   const themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) themeMeta.setAttribute('content', mode === 'light' ? '#f6f6f8' : '#0d0d11');
+  if (themeMeta) themeMeta.setAttribute('content', mode === 'light' ? '#E9E6F3' : '#0C0B12');
 
   document.querySelectorAll('[data-theme-option]').forEach(button => {
     const active = button.dataset.themeOption === state.theme;
@@ -1434,33 +1418,245 @@ function renderMemberHome() {
     <p class="member-foot">¿Administras este servidor? Necesitas el permiso «Administrar servidor» en Discord para configurarlo desde aquí.</p>`;
 }
 
+// Inicio de quien administra: un tablero. Arriba, cuatro cifras; en medio,
+// la actividad de la semana, el estado del bot y lo pendiente; abajo, la
+// preparación y la rejilla de funciones con sus interruptores.
+const DIAS_CORTOS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+const DAY_MS = 86_400_000;
+
+function sectionReachable(id) {
+  return SECTIONS.some(section => section.id === id && sectionAllowed(section));
+}
+
+function activeModuleCount() {
+  return MODULE_CARDS.filter(card => state.data.config?.features?.[card.key] && !modulePlanState(card.key)).length;
+}
+
+function dashStat({ label, value, note, section = null, hero = false, key = '' }) {
+  const go = section && sectionReachable(section);
+  return `
+    <article class="dash-stat${hero ? ' hero' : ''}">
+      <div class="dash-stat-head">
+        <span>${escapeHtml(label)}</span>
+        ${go ? `<button class="dash-go" type="button" data-goto="${escapeHtml(section)}" title="Abrir ${escapeHtml(label.toLowerCase())}"><span aria-hidden="true">↗</span><span class="sr-only">Abrir ${escapeHtml(label)}</span></button>` : ''}
+      </div>
+      <strong class="dash-stat-value"${key ? ` data-stat="${key}"` : ''}>${escapeHtml(String(value))}</strong>
+      <small class="dash-stat-note"${key ? ` data-stat-note="${key}"` : ''}>${escapeHtml(note)}</small>
+    </article>`;
+}
+
+// Casos y sugerencias de los últimos siete días, contados por día. Solo hay
+// los 25 más recientes de cada cosa, que de sobra cubren una semana normal.
+function weekActivity() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Array.from({ length: 7 }, (_, index) => ({
+    date: new Date(today.getTime() - (6 - index) * DAY_MS), cases: 0, suggestions: 0
+  }));
+  const place = (value, key) => {
+    const when = new Date(value);
+    if (Number.isNaN(when.getTime())) return;
+    when.setHours(0, 0, 0, 0);
+    const index = Math.round((when - days[0].date) / DAY_MS);
+    if (index >= 0 && index < 7) days[index][key] += 1;
+  };
+  (state.data.cases || []).forEach(item => place(item.createdAt, 'cases'));
+  (state.data.suggestions || []).forEach(item => place(item.createdAt, 'suggestions'));
+  return days.map(day => ({ ...day, total: day.cases + day.suggestions }));
+}
+
+function activityCard() {
+  const days = weekActivity();
+  const max = Math.max(1, ...days.map(day => day.total));
+  const total = days.reduce((sum, day) => sum + day.total, 0);
+  const peak = total ? days.reduce((best, day, index) => (day.total > days[best].total ? index : best), 0) : -1;
+
+  const bars = days.map((day, index) => {
+    const height = day.total ? Math.max(28, Math.round((day.total / max) * 100)) : 56;
+    // Con prefijo is-: .empty ya es la caja punteada de «no hay nada».
+    const kind = !day.total ? 'is-empty' : index === peak ? 'is-peak' : index === 6 ? 'is-today' : '';
+    const fecha = day.date.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+    const detalle = `${fecha}: ${day.cases} ${day.cases === 1 ? 'caso' : 'casos'} y ${day.suggestions} ${day.suggestions === 1 ? 'sugerencia' : 'sugerencias'}`;
+    return `
+      <li class="dash-bar ${kind}" title="${escapeHtml(detalle)}">
+        <span class="dash-bar-track"><span class="dash-bar-fill" data-h="${height}">${day.total ? `<b>${day.total}</b>` : ''}</span></span>
+        <span class="dash-bar-day" aria-hidden="true">${DIAS_CORTOS[day.date.getDay()]}</span>
+        <span class="sr-only">${escapeHtml(detalle)}</span>
+      </li>`;
+  }).join('');
+
+  return `
+    <section class="dash-card dash-activity" aria-labelledby="dash-activity-title">
+      <div class="dash-card-head">
+        <h2 id="dash-activity-title">Actividad de la semana</h2>
+        <span class="dash-chip">${total} ${total === 1 ? 'evento' : 'eventos'}</span>
+      </div>
+      <ol class="dash-bars">${bars}</ol>
+      <p class="dash-legend"><span class="key solid"></span>Casos y sugerencias <span class="key striped"></span>Sin actividad</p>
+    </section>`;
+}
+
+function statusCard() {
+  const health = state.health || state.data.health || {};
+  const ready = health.ready ?? health.healthy;
+  const monitors = (health.monitors || []).length;
+  const paused = (health.monitors || []).filter(monitor => monitor.disabledUntil).length;
+  const lines = [
+    health.database ? (health.database.connected ? 'Base de datos conectada' : 'Base de datos reconectando') : null,
+    monitors ? `${monitors - paused} de ${monitors} ${monitors === 1 ? 'monitor activo' : 'monitores activos'}` : null,
+    health.music?.configured ? (health.music.available === false ? 'Música no disponible' : 'Música lista') : null
+  ].filter(Boolean);
+
+  return `
+    <section class="dash-card dash-status ${ready ? 'ok' : health.botReady ? 'warn' : 'bad'}" aria-labelledby="dash-status-title">
+      <h2 id="dash-status-title">Estado de ${escapeHtml(botLabel())}</h2>
+      <p class="dash-status-main">${escapeHtml(ready ? 'Todo en orden' : healthSummary(health))}</p>
+      ${lines.length ? `<ul class="dash-status-lines">${lines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul>` : ''}
+      <button class="button dash-status-button" type="button" data-dash-refresh><span aria-hidden="true">⟳</span> Comprobar ahora</button>
+    </section>`;
+}
+
+function pendingCard() {
+  const order = { bad: 0, warn: 1, info: 2 };
+  const issues = healthIssues().sort((a, b) => (order[a.level] ?? 3) - (order[b.level] ?? 3));
+  const shown = issues.slice(0, 6);
+  const icon = { bad: '✕', warn: '!', info: 'i' };
+
+  return `
+    <section class="dash-card dash-pending" aria-labelledby="dash-pending-title">
+      <div class="dash-card-head">
+        <h2 id="dash-pending-title">Pendientes</h2>
+        ${issues.length ? `<span class="dash-chip">${issues.length}</span>` : ''}
+      </div>
+      ${shown.length ? `<ul class="dash-tasks">${shown.map(issue => {
+    const inner = `
+          <span class="dash-task-icon ${escapeHtml(issue.level)}" aria-hidden="true">${icon[issue.level] || '·'}</span>
+          <span class="dash-task-copy"><strong>${escapeHtml(issue.title)}</strong><small>${escapeHtml(issue.action?.label || issue.detail)}</small></span>`;
+    return `<li>${issue.action
+      ? `<button type="button" class="dash-task" data-goto="${escapeHtml(issue.action.section)}">${inner}</button>`
+      : `<div class="dash-task">${inner}</div>`}</li>`;
+  }).join('')}</ul>${issues.length > shown.length ? `<p class="dash-more">Y ${issues.length - shown.length} más.</p>` : ''}`
+    : `<div class="dash-clear"><span aria-hidden="true">✓</span><strong>Nada pendiente</strong><small>Todo lo que tienes encendido tiene a dónde publicar.</small></div>`}
+    </section>`;
+}
+
+function recentCard() {
+  const items = [
+    ...(state.data.cases || []).map(item => ({
+      when: item.createdAt, icon: '⚖',
+      title: ACTION_LABELS[item.action] || item.action || 'Caso',
+      detail: item.reason || 'Sin motivo',
+      tag: STATUS_LABELS[item.status] || item.status,
+      tone: item.status === 'active' ? 'warn' : item.status === 'revoked' ? '' : 'ok',
+      section: 'moderacion'
+    })),
+    ...(state.data.suggestions || []).map(item => ({
+      when: item.createdAt, icon: '💡',
+      title: 'Sugerencia',
+      detail: item.text || '',
+      tag: SUGGESTION_LABELS[item.status] || item.status,
+      tone: item.status === 'open' ? 'info' : item.status === 'approved' ? 'ok' : 'bad',
+      section: 'comunidad'
+    }))
+  ].sort((a, b) => new Date(b.when) - new Date(a.when)).slice(0, 4);
+
+  return `
+    <section class="dash-card dash-recent" aria-labelledby="dash-recent-title">
+      <div class="dash-card-head">
+        <h2 id="dash-recent-title">Lo último</h2>
+        ${sectionReachable('moderacion') ? '<button class="button ghost sm" type="button" data-goto="moderacion">Ver casos</button>' : ''}
+      </div>
+      ${items.length ? `<ul class="dash-feed">${items.map(item => `
+        <li>
+          <span class="dash-feed-icon" aria-hidden="true">${item.icon}</span>
+          <span class="dash-feed-copy">
+            <strong>${escapeHtml(item.title)} <small>· ${escapeHtml(formatDate(item.when))}</small></strong>
+            <small>${escapeHtml(item.detail)}</small>
+          </span>
+          <span class="tag ${item.tone}">${escapeHtml(item.tag)}</span>
+        </li>`).join('')}</ul>`
+    : '<div class="dash-clear"><span aria-hidden="true">☾</span><strong>Semana tranquila</strong><small>Aquí verás los casos y las sugerencias más recientes.</small></div>'}
+    </section>`;
+}
+
+// Semicírculo de preparación: qué parte de las piezas opcionales ya está.
+function readinessCard() {
+  const checks = state.data.setup?.checks || [];
+  const ready = checks.filter(check => check.ready).length;
+  const pct = checks.length ? Math.round((ready / checks.length) * 100) : 100;
+
+  return `
+    <section class="dash-card dash-ready" aria-labelledby="dash-ready-title">
+      <h2 id="dash-ready-title">Preparación</h2>
+      <div class="dash-gauge" role="img" aria-label="${pct} % configurado: ${ready} de ${checks.length} piezas listas">
+        <svg viewBox="0 0 120 66" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="dash-rayas" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="5" height="5" class="dash-gauge-stripe-bg"></rect>
+              <rect width="2" height="5" class="dash-gauge-stripe"></rect>
+            </pattern>
+          </defs>
+          <path class="dash-gauge-rest" d="M12 60 A48 48 0 0 1 108 60" pathLength="100" stroke="url(#dash-rayas)"></path>
+          ${pct ? `<path class="dash-gauge-done" d="M12 60 A48 48 0 0 1 108 60" pathLength="100" stroke-dasharray="${pct} 100"></path>` : ''}
+        </svg>
+        <div class="dash-gauge-value"><strong>${pct}%</strong><small>configurado</small></div>
+      </div>
+      <p class="dash-legend"><span class="key solid"></span>${ready} listas <span class="key striped"></span>${checks.length - ready} por hacer</p>
+    </section>`;
+}
+
 function renderInicio() {
   if (!state.data.permissions.configure) return renderMemberHome();
   const data = state.data;
-  const problemas = healthIssues().filter(issue => issue.level !== 'info');
-  const activos = MODULE_CARDS.filter(card => data.config?.features?.[card.key] && !modulePlanState(card.key)).length;
+  const activos = activeModuleCount();
+  const cases = data.cases || [];
+  const activeCases = cases.filter(item => item.status === 'active').length;
+  const suggestions = data.suggestions || [];
+  const openSuggestions = suggestions.filter(item => item.status === 'open').length;
 
   return `
-    ${problemas.length ? `
-      <div class="alert-banner">
-        <span aria-hidden="true">!</span>
-        <div>
-          <strong>${escapeHtml(problemas[0].title)}</strong>
-          <small>${escapeHtml(problemas[0].detail)}</small>
+    <div class="dash">
+      <div class="dash-stats">
+        ${dashStat({ label: 'Funciones activas', value: activos, note: `de ${MODULE_CARDS.length} disponibles`, section: 'modulos', hero: true, key: 'activos' })}
+        ${dashStat({ label: 'Miembros', value: formatNumber(data.guild.memberCount || 0), note: `en ${data.guild.name}`, section: 'comunidad' })}
+        ${dashStat({ label: 'Casos activos', value: activeCases, note: cases.length ? `de ${cases.length} recientes` : 'Sin casos registrados', section: 'moderacion' })}
+        ${dashStat({ label: 'Sugerencias', value: openSuggestions, note: openSuggestions ? 'Esperan respuesta' : 'Nada por revisar', section: 'comunidad' })}
+      </div>
+
+      <div class="dash-grid">
+        ${activityCard()}
+        ${statusCard()}
+        ${pendingCard()}
+        ${recentCard()}
+        ${readinessCard()}
+      </div>
+
+      <section class="dash-card dash-modules" aria-labelledby="dash-modules-title">
+        <div class="module-head">
+          <h2 id="dash-modules-title">¿Qué quieres que haga ${escapeHtml(data.identity?.webhook?.name || data.bot?.username || 'Vesper')} aquí?</h2>
+          <p>${activos} de ${MODULE_CARDS.length} funciones activas. Enciende lo que te interese y oprime para configurarlo.</p>
         </div>
-        ${problemas[0].action ? `<button class="button quiet sm" type="button" data-goto="${escapeHtml(problemas[0].action.section)}">${escapeHtml(problemas[0].action.label)}</button>` : ''}
-      </div>` : ''}
-
-    <div class="module-head">
-      <h2>¿Qué quieres que haga ${escapeHtml(data.identity?.webhook?.name || data.bot?.username || 'Vesper')} aquí?</h2>
-      <p>${activos} de ${MODULE_CARDS.length} funciones activas. Enciende lo que te interese y oprime para configurarlo.</p>
-    </div>
-
-    <div class="module-grid">${MODULE_CARDS.map(moduleCardMarkup).join('')}</div>`;
+        <div class="module-grid">${MODULE_CARDS.map(moduleCardMarkup).join('')}</div>
+      </section>
+    </div>`;
 }
 
 function bindInicio(root) {
+  // La CSP no deja escribir estilos en línea: las alturas se ponen por CSSOM.
+  root.querySelectorAll('[data-h]').forEach(bar => bar.style.setProperty('--h', `${bar.dataset.h}%`));
+
+  root.querySelector('[data-dash-refresh]')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    await refreshStatus();
+    const card = root.querySelector('.dash-status');
+    if (card) card.outerHTML = statusCard();
+    bindInicio(root);
+  });
+
   root.querySelectorAll('[data-module-toggle]').forEach(input => {
+    if (input.dataset.bound) return;
+    input.dataset.bound = '1';
     input.addEventListener('change', async () => {
       const key = input.dataset.moduleToggle;
       const card = root.querySelector(`[data-module-card="${key}"]`);
@@ -1471,11 +1667,11 @@ function bindInicio(root) {
         card?.classList.toggle('on', input.checked);
         return;
       }
+      const activos = activeModuleCount();
       const cabecera = root.querySelector('.module-head p');
-      if (cabecera) {
-        const activos = MODULE_CARDS.filter(item => state.data.config?.features?.[item.key] && !modulePlanState(item.key)).length;
-        cabecera.textContent = `${activos} de ${MODULE_CARDS.length} funciones activas. Enciende lo que te interese y oprime para configurarlo.`;
-      }
+      if (cabecera) cabecera.textContent = `${activos} de ${MODULE_CARDS.length} funciones activas. Enciende lo que te interese y oprime para configurarlo.`;
+      const cifra = root.querySelector('[data-stat="activos"]');
+      if (cifra) cifra.textContent = String(activos);
     });
   });
 }
