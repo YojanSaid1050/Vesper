@@ -1,7 +1,7 @@
 const { Events, MessageFlags } = require('discord.js');
 const { isMainGuild, commandAvailable } = require('../config/guildPolicy');
 const { CAPABILITIES, requireCapability } = require('../core/PermissionService');
-const { colorRoles, countryRoles, gameRoles, platformRoles } = require('../config/mainGuild');
+const PathPanel = require('../core/PathPanel');
 const { friendlyError } = require('../utils/userMessage');
 
 const COLLECTOR_ONLY_COMPONENT_IDS = new Set([
@@ -25,98 +25,19 @@ function inferredCapability(commandName) {
 }
 
 // ==================================================
-// ROLES PARA COLORES, PAÍSES, JUEGOS Y PLATAFORMAS
+// PANEL «CHOOSE YOUR PATH» DE EMBERS VOID
 // ==================================================
-// ==================================================
-// FUNCIÓN PARA MANEJAR ROLES
-// ==================================================
+// Cualquier clic en el panel (menús de color y país, botones de juegos y
+// plataformas, o los botones de paneles antiguos) abre una ventana emergente
+// con lo que la persona tiene marcado. Ahí puede quitar o poner lo que quiera
+// y, al guardar, la ventana se cierra sin dejar mensajes temporales.
 async function handleColorRoles(interaction) {
   if (!isMainGuild(interaction.guildId || interaction.guild?.id)) return false;
-  // Object.hasOwn evita que customIds como "constructor" o "toString"
-  // coincidan con propiedades heredadas del prototipo y se traguen
-  // interacciones que pertenecen a otros manejadores.
   const customId = String(interaction.customId ?? '');
-  const inMap = (map) => Object.hasOwn(map, customId);
-  const handled = customId === 'select_color' ||
-    customId === 'select_country' ||
-    inMap(colorRoles) ||
-    inMap(countryRoles) ||
-    inMap(gameRoles) ||
-    inMap(platformRoles);
-
-  if (!handled) return false;
-
-  try {
-    if (!interaction.deferred && !interaction.replied) {
-      await interaction.deferUpdate();
-    }
-  } catch { return true; }
-
-  // Tras el deferUpdate ya se ha respondido a Discord, así que el catch general
-  // del final del archivo no puede avisar de nada: si a Vesper le falta
-  // «Gestionar roles» o el rol está por encima del suyo, la persona pulsaba el
-  // botón y no pasaba absolutamente nada, sin explicación. Por eso cada
-  // asignación se hace aquí dentro, con su propio aviso.
-  const explainFailure = async error => {
-    const reason = /Missing Permissions|50013/.test(String(error?.message))
-      ? 'No puedo darte ese rol: me falta el permiso «Gestionar roles», o el rol está por encima del mío en la lista.'
-      : `No pude cambiar tus roles. ${friendlyError(error, '', interaction)}`.trim();
-    await interaction.followUp({ content: reason, flags: MessageFlags.Ephemeral }).catch(() => null);
-  };
-
-  // Una línea privada que confirma el cambio: antes el rol cambiaba en
-  // silencio y no se sabía si el clic había servido.
-  const roleName = roleId => interaction.guild?.roles?.cache?.get(roleId)?.name || 'ese rol';
-  const confirm = content => interaction.followUp({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } }).catch(() => null);
-
-  const applyRoles = async action => {
-    try {
-      const done = await action();
-      if (done) await confirm(done);
-    } catch (error) {
-      await explainFailure(error);
-    }
-    return true;
-  };
-
-  // El color y el país se pueden elegir con el menú o con un botón por opción
-  // (paneles antiguos de Embers Void): antes el botón no hacía nada.
-  const pickColor = selected => applyRoles(async () => {
-    await interaction.member.roles.remove(Object.values(colorRoles));
-    if (selected === 'color_remove') return '✅ Te quité el color.';
-    const roleId = colorRoles[selected];
-    if (!roleId) return null;
-    await interaction.member.roles.add(roleId);
-    return `✅ Ahora tu color es **${roleName(roleId)}**.`;
-  });
-
-  const pickCountry = selected => applyRoles(async () => {
-    await interaction.member.roles.remove(Object.values(countryRoles));
-    const roleId = countryRoles[selected];
-    if (!roleId) return null;
-    await interaction.member.roles.add(roleId);
-    return `✅ Listo: **${roleName(roleId)}**.`;
-  });
-
-  if (interaction.isStringSelectMenu() && interaction.customId === 'select_color') return pickColor(interaction.values[0]);
-  if (interaction.isStringSelectMenu() && interaction.customId === 'select_country') return pickCountry(interaction.values[0]);
-  if (interaction.isButton() && inMap(colorRoles)) return pickColor(customId);
-  if (interaction.isButton() && inMap(countryRoles)) return pickCountry(customId);
-
-  const toggleFrom = map => applyRoles(async () => {
-    const roleId = map[customId];
-    if (interaction.member.roles.cache.has(roleId)) {
-      await interaction.member.roles.remove(roleId);
-      return `Te quité **${roleName(roleId)}**.`;
-    }
-    await interaction.member.roles.add(roleId);
-    return `✅ Ahora tienes **${roleName(roleId)}**.`;
-  });
-
-  if (interaction.isButton() && inMap(gameRoles)) return toggleFrom(gameRoles);
-  if (interaction.isButton() && inMap(platformRoles)) return toggleFrom(platformRoles);
-
-  return true;
+  if (interaction.isModalSubmit?.() && customId === PathPanel.MODAL_ID) return PathPanel.savePath(interaction);
+  if (!(interaction.isButton?.() || interaction.isStringSelectMenu?.())) return false;
+  if (!PathPanel.isPathComponent(customId)) return false;
+  return PathPanel.openPathModal(interaction);
 }
 
 // ==================================================
