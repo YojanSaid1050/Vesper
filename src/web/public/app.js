@@ -511,9 +511,17 @@ const SUGGESTION_LABELS = { open: 'Pendiente', approved: 'Aprobada', rejected: '
 
 // Render mínimo de Markdown para la vista previa. Se escapa PRIMERO y luego se
 // aplican las marcas, así nada de lo que escriba el usuario puede inyectar HTML.
+// Espaciado como en Discord: un título (#, ##, ###) ya es un bloque, así que
+// Discord se come la línea en blanco que lo sigue y el texto siguiente queda
+// pegado debajo. Las líneas de bloque tampoco llevan salto extra.
+function discordLines(value) {
+  const lines = String(value ?? '').split('\n');
+  return lines.filter((line, index) => !(line === '' && index > 0 && /^#{1,3} /.test(lines[index - 1])));
+}
+
 function renderMarkdown(value, { mentions = true } = {}) {
-  const html = escapeHtml(value ?? '')
-    .split('\n')
+  const BLOCK = /^<span class="md-(h1|h2|h3|small|quote|bullet)/;
+  const html = discordLines(escapeHtml(value ?? ''))
     .map(line => {
       if (line.startsWith('-# ')) return `<span class="md-small">${line.slice(3)}</span>`;
       if (line.startsWith('### ')) return `<span class="md-h3">${line.slice(4)}</span>`;
@@ -525,7 +533,8 @@ function renderMarkdown(value, { mentions = true } = {}) {
       if (/^\d+\. /.test(line)) return `<span class="md-bullet ordered">${line}</span>`;
       return line;
     })
-    .join('<br>')
+    .map((line, index, all) => (index < all.length - 1 && !BLOCK.test(line) ? `${line}<br>` : line))
+    .join('')
     .replace(/```([\s\S]+?)```/g, '<code class="md-block">$1</code>')
     .replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
