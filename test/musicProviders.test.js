@@ -62,7 +62,9 @@ console.log(JSON.stringify({ _type: 'playlist', entries: [{ ...video, formats: [
     providers.reset();
     fs.rmSync(dir, { recursive: true, force: true });
   });
-  return () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : []);
+  // Un yt-dlp falso puede seguir escribiendo mientras se lee (la búsqueda deja
+  // procesos en segundo plano): solo cuentan las líneas ya terminadas en «\n».
+  return () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').slice(0, -1).map(line => JSON.parse(line)) : []);
 }
 
 function mockFetch(t, routes) {

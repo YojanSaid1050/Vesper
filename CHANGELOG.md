@@ -1,5 +1,41 @@
 # Changelog
 
+## Sin publicar — Embers Void: la comunidad en inglés, el equipo en español
+
+- **Una regla para el idioma en Embers Void:** lo que lee la comunidad va en
+  inglés y lo que lee el equipo del servidor va en español, porque es
+  información importante. Los registros vuelven al español con el ornamento
+  del vacío en la fila de autor, y la moderación nombra la acción sin
+  metáforas («Miembro aislado», «Miembro baneado»).
+- **El estilo de la bienvenida en todos los mensajes de la comunidad:** boosts
+  y avisos de redes llevan título H1 enmarcado, la línea principal (###) en
+  negrita cursiva y una frase de cierre tachada entre ༺𓆩 y 𓆪༻. Los avisos del
+  editor repiten el lore de los avisos reales del servidor.
+- **Vista previa del panel como en Discord:** la línea en blanco que sigue a un
+  título desaparece y los bloques (títulos, notas pequeñas, citas, listas) ya
+  no suman un salto extra.
+- **AnkeBot con una sola voz en Ankerie Dimension:** limones en todo (las
+  nubes quedan solo en los colores). La bienvenida y la despedida que se
+  publican ya no hablan de estrellas y nubes: «🍋 ¡Qué bueno que llegaste! :3»
+  y «🍋 Hasta pronto, {apodo}». Sin «bienvenid@». Los registros dicen primero
+  la acción y después el guiño («Baneado · sin limones para ti»), y la
+  advertencia por privado dice «Recibiste una advertencia». Los textos de
+  nubes que el bot guardaba de fábrica en el perfil se toman como «sin
+  personalizar».
+- **Prueba de música estable:** la prueba de SoundCloud ya no falla a veces
+  por leer una línea que el yt-dlp falso aún estaba escribiendo.
+- **Choose Your Path en una ventana:** cualquier clic en el panel de roles de
+  Embers Void (color, país, juegos o plataformas) abre una ventana emergente
+  con lo que la persona ya tiene marcado y el clic aplicado. Ahí se puede
+  quitar el color o el país, o desmarcar juegos y plataformas. Al guardar, la
+  ventana se cierra sin dejar mensajes temporales en el canal. El botón de
+  verificación tampoco deja mensaje; solo avisa si algo falla.
+- **Publicaciones enviadas en el panel web:** la pantalla de publicar lista las
+  publicaciones enviadas desde el panel. Se pueden abrir en el compositor,
+  cambiar y guardar sobre el mismo mensaje de Discord, o borrar. El texto sigue
+  sin guardarse en la base de datos: se lee de Discord al abrirlo.
+- AnkeBot trae sus imágenes dentro del bot: avatar, GIF de entrada y de salida, e imágenes de boost, boost retirado y nuevo nivel. Antes dependían de enlaces de Discord que caducan; ahora se sirven desde el panel y no se pierden cuando Render reinicia. Lo que se guarde en el panel sigue mandando.
+
 ## 3.9.9 — Cada servidor con su voz, en todos los textos
 
 Textos revisados con el manual de identidad Aetheris v1.2.

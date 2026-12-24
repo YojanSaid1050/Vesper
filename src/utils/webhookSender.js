@@ -1,7 +1,14 @@
 const { getGuildConfig } = require('../database/mongoManager');
 const { monitorError } = require('./logger');
 const { clampPayload } = require('./discordLimits');
-const { identitySources } = require('../config/guildPolicy');
+const { identitySources, isThemedMainGuild } = require('../config/guildPolicy');
+const { assetUrl } = require('./assets');
+
+// Avatar de fábrica de AnkeBot en Ankerie Dimension. Viene dentro del bot, así
+// que sigue ahí aunque Render reinicie el servicio.
+function defaultAvatar(guildId) {
+  return isThemedMainGuild(guildId) ? assetUrl('ankebot-avatar.png') : null;
+}
 
 const webhookCache = new Map();
 const CACHE_DURATION = 5 * 60 * 1000;
@@ -81,7 +88,7 @@ async function sendBrandedMessageNow(channel, payload, options = {}) {
       const webhookOptions = {
         ...payload,
         username: profile.displayName || branding.name || channel.client.user.username,
-        avatarURL: profile.avatar || branding.avatar || channel.client.user.displayAvatarURL(),
+        avatarURL: profile.avatar || branding.avatar || defaultAvatar(channel.guild.id) || channel.client.user.displayAvatarURL(),
         allowedMentions
       };
       
