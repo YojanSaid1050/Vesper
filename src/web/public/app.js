@@ -3365,11 +3365,11 @@ async function openCustomPost(channelId, messageId) {
   if (result.pathPanel) {
     if (!await confirmDialog({
       title: 'Choose Your Path',
-      message: 'Este es el panel de roles. Puedo pasar sus textos al inglés en el mismo mensaje, sin tocar sus emojis ni sus botones.',
-      confirmLabel: 'Pasar al inglés'
+      message: 'Este es el panel de roles. Lo publico de nuevo en el mismo canal, con los textos en inglés y los mismos emojis y botones, y borro el anterior. Así no queda la marca «(editado)».',
+      confirmLabel: 'Publicar de nuevo'
     })) return;
-    const done = await api(`/guilds/${state.guildId}/path-panel/translate`, { method: 'POST', body: JSON.stringify({ channelId, messageId }) });
-    toast(done.changed ? 'Choose Your Path ya está en inglés.' : 'Choose Your Path ya estaba en inglés.', 'ok');
+    const done = await api(`/guilds/${state.guildId}/path-panel/republish`, { method: 'POST', body: JSON.stringify({ channelId, messageId }) });
+    toast(done.removed ? 'Choose Your Path publicado de nuevo.' : 'Publiqué el nuevo, pero no pude borrar el anterior: bórralo en Discord.', done.removed ? 'ok' : 'bad');
     return;
   }
   state.customEdit = { guildId: state.guildId, channelId, messageId, url: result.url, draft: result.draft };

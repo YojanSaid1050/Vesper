@@ -1,6 +1,6 @@
 const path = require('path');
 const express = require('express');
-const { ChannelType, PermissionFlagsBits, Routes } = require('discord.js');
+const { ChannelType, MessageFlags, PermissionFlagsBits, Routes } = require('discord.js');
 const PathPanel = require('../core/PathPanel');
 const { version: packageVersion } = require('../../package.json');
 const ModerationCase = require('../database/models/ModerationCase');
@@ -925,24 +925,28 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
     } catch (error) { return next(error); }
   });
 
-  // Pasa al inglés, en su sitio, el panel Choose Your Path que ya está
-  // publicado: mismos emojis, mismos botones, mismo diseño.
-  api.post('/guilds/:guildId/path-panel/translate', customPublishLimiter, requireSession, requireCsrf, async (req, res, next) => {
+  // Vuelve a publicar el panel Choose Your Path ya en inglés, con los mismos
+  // emojis, botones y diseño, y borra el anterior. Se publica uno nuevo en vez
+  // de editarlo para que en Discord no aparezca «(editado)».
+  api.post('/guilds/:guildId/path-panel/republish', customPublishLimiter, requireSession, requireCsrf, async (req, res, next) => {
     try {
       const context = await accessFor(req, res, getClient);
       if (!context) return;
-      if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para editar publicaciones.' });
+      if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para publicar.' });
       if (!isMainGuild(req.params.guildId)) return res.status(404).json({ error: 'Choose Your Path solo existe en Embers Void.' });
       const { channel, message } = await fetchSentPost(context, String(req.body?.channelId || ''), String(req.body?.messageId || ''));
       if (!PathPanel.isPathPanelMessage(message)) throw httpError(400, 'Ese mensaje no es el panel Choose Your Path.');
-      const { components, changed } = PathPanel.translatePanelComponents(message.components);
-      if (changed) {
-        if (message.webhookId) await editBrandedMessage(channel, message.id, { components });
-        else await context.client.rest.patch(Routes.channelMessage(channel.id, message.id), { body: { components } });
-      }
-      await recordAudit(req, req.params.guildId, 'pathPanel.translate', message.id, { channelId: channel.id, changed })
-        .catch(error => console.error('❌ No se pudo auditar pathPanel.translate:', error));
-      return res.json({ ok: true, changed, url: message.url });
+      const { components } = PathPanel.translatePanelComponents(message.components);
+      // Primero el nuevo: si Discord lo rechaza, el viejo sigue en su sitio.
+      const created = await context.client.rest.post(Routes.channelMessages(channel.id), {
+        body: { components, flags: MessageFlags.IsComponentsV2, allowed_mentions: { parse: [] } }
+      });
+      const removed = message.webhookId
+        ? await deleteBrandedMessage(channel, message.id).catch(() => false)
+        : await message.delete().then(() => true).catch(() => false);
+      await recordAudit(req, req.params.guildId, 'pathPanel.republish', created.id, { channelId: channel.id, previous: message.id, removed: Boolean(removed) })
+        .catch(error => console.error('❌ No se pudo auditar pathPanel.republish:', error));
+      return res.json({ ok: true, removed: Boolean(removed), url: `https://discord.com/channels/${req.params.guildId}/${channel.id}/${created.id}` });
     } catch (error) { return next(error); }
   });
 
