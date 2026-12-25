@@ -100,6 +100,7 @@ async function sendBrandedMessageNow(channel, payload, options = {}) {
       }
       if (payload.components) {
         webhookOptions.components = payload.components;
+        webhookOptions.withComponents = true;
       }
       if (payload.files) {
         webhookOptions.files = payload.files;
