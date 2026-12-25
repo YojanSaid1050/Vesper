@@ -540,23 +540,9 @@ async function testPanel(guildId) {
       break;
 
     case 'tiktok':
-      sectionTitle = '🎭 **Whispers - TikTok Commands**';
+      sectionTitle = '🎭 **Whispers - TikTok**';
       sectionContent =
-        '```\n' +
-        '📋 COMANDOS DE GESTIÓN\n' +
-        '├─ /tiktok-add <usuario>     → Sigue una cuenta\n' +
-        '├─ /tiktok-remove <usuario>  → Deja de seguir una cuenta\n' +
-        '├─ /tiktok-list              → Cuentas que sigue el bot\n' +
-        '├─ /tiktok-clear             → Deja de seguir todas\n' +
-        '│\n' +
-        '⚙️ COMANDOS DE CONFIGURACIÓN\n' +
-        '├─ /tiktok-setchannel live <#canal>   → Canal para directos\n' +
-        '├─ /tiktok-setchannel videos <#canal> → Canal para videos\n' +
-        '└─ /tiktok-setpingrole <rol> → Configura rol a etiquetar\n' +
-        '│\n' +
-        '🧪 COMANDOS DE PRUEBA\n' +
-        '└─ /tiktok-test <usuario>    → Prueba una cuenta TikTok\n' +
-        '```\n\n' +
+        '⚙️ Se configura en el panel web: usa **/panel** y entra en **Avisos de redes**.\n\n' +
         '📊 **Estado actual:**\n' +
         `└ Canal de directos: ${tiktok.liveChannel ? `<#${tiktok.liveChannel}>` : '`No configurado`'}\n` +
         `└ Video Channel: ${tiktok.videoChannel ? `<#${tiktok.videoChannel}>` : '`No configurado`'}\n` +
@@ -565,22 +551,9 @@ async function testPanel(guildId) {
       break;
 
     case 'twitch':
-      sectionTitle = '👁️ **The Vigil - Twitch Commands**';
+      sectionTitle = '👁️ **The Vigil - Twitch**';
       sectionContent =
-        '```\n' +
-        '📋 COMANDOS DE GESTIÓN\n' +
-        '├─ /twitch-add <canal>        → Sigue un canal\n' +
-        '├─ /twitch-remove <canal>     → Deja de seguir un canal\n' +
-        '├─ /twitch-list               → Canales que sigue el bot\n' +
-        '├─ /twitch-clear              → Deja de seguir todos\n' +
-        '│\n' +
-        '⚙️ COMANDOS DE CONFIGURACIÓN\n' +
-        '├─ /twitch-setchannel <#canal> → Canal para notificaciones\n' +
-        '└─ /twitch-setpingrole <rol>   → Configura rol a etiquetar\n' +
-        '│\n' +
-        '🧪 COMANDOS DE PRUEBA\n' +
-        '└─ /twitch-test <canal>       → Prueba un aviso de Twitch\n' +
-        '```\n\n' +
+        '⚙️ Se configura en el panel web: usa **/panel** y entra en **Avisos de redes**.\n\n' +
         '📊 **Estado actual:**\n' +
         `└ Canal de directos: ${twitch.liveChannel ? `<#${twitch.liveChannel}>` : '`No configurado`'}\n` +
         `└ Canales seguidos: ${twitch.users?.length || 0}\n` +
@@ -588,24 +561,9 @@ async function testPanel(guildId) {
       break;
 
     case 'youtube':
-      sectionTitle = '📀 **Eternal Records - YouTube Commands**';
+      sectionTitle = '📀 **Eternal Records - YouTube**';
       sectionContent =
-        '```\n' +
-        '📋 COMANDOS DE GESTIÓN\n' +
-        '├─ /youtube-add <canal>       → Sigue un canal\n' +
-        '├─ /youtube-remove <canal>    → Deja de seguir un canal\n' +
-        '├─ /youtube-list              → Canales que sigue el bot\n' +
-        '├─ /youtube-clear             → Deja de seguir todos\n' +
-        '│\n' +
-        '⚙️ COMANDOS DE CONFIGURACIÓN\n' +
-        '├─ /youtube-setchannel live <#canal>   → Canal para directos\n' +
-        '├─ /youtube-setchannel videos <#canal> → Canal para videos\n' +
-        '├─ /youtube-setchannel shorts <#canal> → Canal para shorts\n' +
-        '└─ /youtube-setpingrole <rol>          → Configura rol a etiquetar\n' +
-        '│\n' +
-        '🧪 COMANDOS DE PRUEBA\n' +
-        '└─ /youtube-test <tipo> <canal> → Prueba notificaciones de YouTube\n' +
-        '```\n\n' +
+        '⚙️ Se configura en el panel web: usa **/panel** y entra en **Avisos de redes**.\n\n' +
         '📊 **Estado actual:**\n' +
         `└ Canal de directos: ${youtube.liveChannel ? `<#${youtube.liveChannel}>` : '`No configurado`'}\n` +
         `└ Video Channel: ${youtube.videoChannel ? `<#${youtube.videoChannel}>` : '`No configurado`'}\n` +
@@ -617,13 +575,7 @@ async function testPanel(guildId) {
     case 'branding':
       sectionTitle = '🎨 **The Forge · Nombre y logo**';
       sectionContent =
-        '```\n' +
-        '🎨 NOMBRE Y LOGO\n' +
-        '├─ /branding                   → Muestra el nombre y el logo\n' +
-        '├─ /setbotname <nombre>        → Cambia el nombre\n' +
-        '├─ /setbotavatar <enlace>      → Cambia el logo\n' +
-        '└─ /resetbranding              → Vuelve a los de la cuenta\n' +
-        '```\n\n' +
+        '⚙️ Se configura en el panel web: usa **/panel** y entra en **Apariencia**.\n\n' +
         '📊 **Estado actual:**\n' +
         `└ Nombre: ${branding.name || '`No configurado`'}\n` +
         `└ Avatar: ${branding.avatar ? '✅ Configurado' : '`No configurado`'}`;
@@ -632,13 +584,7 @@ async function testPanel(guildId) {
     case 'test':
       sectionTitle = '🧪 **Pruebas**';
       sectionContent =
-        '```\n' +
-        '🧪 COMANDOS DE PRUEBA\n' +
-        '├─ /testbranding <tipo>        → Envía un mensaje de prueba\n' +
-        '├─ /youtube-test <tipo> <canal> → Prueba un aviso de YouTube\n' +
-        '├─ /twitch-test <canal>        → Prueba un aviso de Twitch\n' +
-        '└─ /tiktok-test <usuario>      → Prueba un aviso de TikTok\n' +
-        '```\n\n' +
+        '🧪 En el panel web ves cómo queda cada aviso y mensaje antes de publicarlo: usa **/panel**.\n\n' +
         '📋 **Instrucciones:**\n' +
         '• Los mensajes de prueba salen en los canales elegidos\n' +
         '• El bot necesita permiso para escribir en esos canales\n' +
