@@ -9,12 +9,14 @@ const crypto = require('crypto');
 // publicado sigue siendo idéntico carácter a carácter (lo comprueban las
 // pruebas de test/embedTemplates.test.js). panels.js cambió solo de texto: las
 // palabras técnicas (webhook, Ping Role, streamer…) pasaron a lenguaje de
-// usuario; la estructura del panel es la misma. Los avisos de redes de Embers
+// usuario; la estructura del panel es la misma. Después, las listas de
+// comandos de configuración se cambiaron por una línea que manda al panel web,
+// porque esos comandos ya no existen. Los avisos de redes de Embers
 // Void (tiktok, twitch y youtube) solo cambiaron sus textos de reserva —«Sin
 // título», «Transmisión en vivo»…— al inglés, el idioma de ese servidor.
 const expected = {
   'src/dashboard/mainPanel.js': '00cd1da3ee2b1532910ea49725cf6a67bf2065c334209e5597a541b9cbe6308f',
-  'src/dashboard/panels.js': '9bef1a4f2b59c8bde97d6ffc0aaafbaf86090528a5b61ef7ed2c9ac2f03249cd',
+  'src/dashboard/panels.js': '86f32b829031eef9cea6a3698fa0a83f00b41648bf679265d0ee5bdceaee7fac',
   'src/platforms/tiktok/embeds.js': 'e214e5b2a077fef4b692a9d4520e4ce86ba2f28af074a9de521a1c2e816ad7b3',
   'src/platforms/twitch/embeds.js': 'e6b800c59461737470776a7ce26cbff4643a77cbd4b1d2d3ab50ee33140f1431',
   'src/platforms/youtube/embeds.js': 'd587b9c3801e5abe516ebdf488f14f67658ed1e97997085fa258be009a05fe61',
