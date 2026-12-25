@@ -307,6 +307,15 @@ function actorCanTarget(access, target) {
   return target.roles.highest.comparePositionTo(access.member.roles.highest) < 0;
 }
 
+// ¿Lo escribió Vesper? Con su propia cuenta o con un webhook que creó él (los
+// mensajes de webhook llevan el id de la aplicación que los publicó).
+function postedByVesper(message, client) {
+  const botId = client?.user?.id;
+  if (!botId || !message) return false;
+  if (message.author?.id === botId) return true;
+  return Boolean(message.webhookId && message.applicationId === botId);
+}
+
 function httpError(statusCode, message) {
   return Object.assign(new Error(message), { statusCode });
 }
@@ -819,12 +828,19 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
   const fetchSentPost = async (context, channelId, messageId) => {
     if (!/^\d{16,22}$/.test(String(channelId)) || !/^\d{16,22}$/.test(String(messageId))) throw httpError(400, 'La publicación indicada no es válida.');
     const known = (await sentPostIds(context.access.guild.id)).find(post => post.messageId === messageId && post.channelId === channelId);
-    if (!known) throw httpError(404, 'Esa publicación no se envió desde el panel o ya se borró.');
     const guild = context.access.guild;
     const channel = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
-    if (!channel || channel.guild?.id !== guild.id || !channel.isTextBased()) throw httpError(404, 'El canal de esa publicación ya no existe.');
+    if (!channel || channel.guild?.id !== guild.id || !channel.isTextBased()) {
+      throw httpError(404, known ? 'El canal de esa publicación ya no existe.' : 'Ese enlace no es de un canal de texto de este servidor.');
+    }
     const message = await channel.messages.fetch(messageId).catch(() => null);
     if (!message) throw httpError(404, 'La publicación ya no existe en Discord.');
+    // Lo que Vesper publicó antes de que el panel guardara un registro (o tras
+    // vaciarse la base de datos) también se puede abrir con su enlace: basta
+    // con que lo haya escrito Vesper, con su cuenta o con su webhook.
+    if (!known && !postedByVesper(message, context.client)) {
+      throw httpError(404, 'Solo puedo editar publicaciones que haya escrito Vesper.');
+    }
     return { channel, message, known };
   };
 
@@ -1126,4 +1142,4 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
   });
 }
 
-module.exports = { mountWebDashboard, publicCase, publicSuggestion, serializedConfig, identity, actorCanTarget, embedDefaultsFor, welcomeLayoutsFor, templateMember, effectiveIdentity, memberViewFor };
+module.exports = { mountWebDashboard, postedByVesper, publicCase, publicSuggestion, serializedConfig, identity, actorCanTarget, embedDefaultsFor, welcomeLayoutsFor, templateMember, effectiveIdentity, memberViewFor };
