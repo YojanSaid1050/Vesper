@@ -73,3 +73,28 @@ test('el panel ya publicado pasa al inglés sin perder adornos, estilo ni emojis
   // El original no se toca.
   assert.equal(components[0].components[2].content, '### ¿Qué llama guía tu camino?');
 });
+
+test('el panel de reglas pasa el título al inglés y estrena el emoji del botón', () => {
+  const components = [{
+    type: 17,
+    components: [
+      { type: 10, content: '# ꧁𓊈𒆜𓆩༺ 𝑹𝒆𝒈𝒍𝒂𝒔 𝑫𝒆𝒍 𝑹𝒆𝒊𝒏𝒐 ༻𓆪𒆜𓊉꧂' },
+      { type: 10, content: '**I. Respeta a todos**\nTrata a todos los miembros con respeto.' },
+      { type: 10, content: '*Verifícate para acceder al reino* <:viejo:111> <:vive:222>' },
+      { type: 1, components: [{ type: 2, style: 2, label: 'Embrace the Void', custom_id: 'verify_void', emoji: { id: '111', name: 'viejo' } }] }
+    ]
+  }];
+  const message = { components };
+  assert.equal(PathPanel.mainPanelKind(message), 'rules');
+  assert.equal(PathPanel.isPathPanelMessage(message), false);
+  const { components: translated } = PathPanel.translatePanelComponents(components);
+  const emoji = { id: '999', name: 'EmbraceTheVoid', animated: false };
+  const out = PathPanel.refreshVerifyEmoji(translated, emoji, new Set(['222']))[0].components;
+  assert.equal(out[0].content, '# ꧁𓊈𒆜𓆩༺ 𝑹𝒖𝒍𝒆𝒔 𝑶𝒇 𝑻𝒉𝒆 𝑹𝒆𝒂𝒍𝒎 ༻𓆪𒆜𓊉꧂');
+  assert.equal(out[1].content, components[0].components[1].content);
+  assert.equal(out[2].content, '*Verifícate para acceder al reino* <:EmbraceTheVoid:999> <:vive:222>');
+  assert.deepEqual(out[3].components[0].emoji, emoji);
+  assert.equal(out[3].components[0].custom_id, 'verify_void');
+  // Sin emoji subido no cambia nada.
+  assert.equal(PathPanel.refreshVerifyEmoji(translated, null), translated);
+});
