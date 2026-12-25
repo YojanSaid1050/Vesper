@@ -6,13 +6,13 @@ const { checkUser } = require('../platforms/tiktok/checks');
 const { verifyStreamer } = require('../platforms/twitch/utils');
 const { verifyChannel } = require('../platforms/youtube/utils');
 const { clearWebhookCache } = require('../utils/webhookSender');
-const { EmbedBuilder } = require('discord.js');
 const { requireAdministrator, requireMainGuild } = require('../utils/interactionGuards');
 const { isValidImageUrl } = require('../utils/imageUrlValidator');
 const { clearUserState: clearTikTokUserState } = require('../platforms/tiktok/monitors');
 const { clearUserState: clearTwitchUserState } = require('../platforms/twitch/monitors');
 const { cleanYouTubeChannelCache } = require('../platforms/youtube/monitors');
 const { friendlyError } = require('../utils/userMessage');
+const { doneQuietly } = require('../utils/quietDone');
 
 // ==================================================
 // FUNCIÓN PARA ACTUALIZAR EL DASHBOARD DIRECTAMENTE (como safeUpdate pero para modales)
@@ -53,34 +53,25 @@ async function refreshAfterModal(client, guildId) {
 // Función para responder al modal y procesar en segundo plano
 async function processModalAsync(interaction, client, callback) {
   await interaction.reply({ 
-    content: '⏳ **Procesando solicitud...**\n\nLa verificación puede tomar unos segundos. Te notificaré cuando termine.', 
+    content: '⏳ Comprobando la cuenta…', 
     flags: 64 
   });
   
   setTimeout(async () => {
     try {
       const result = await callback();
-      
-      const followUp = {
-        content: result.message,
-        flags: 64
-      };
-      
-      if (result.embed) {
-        followUp.embeds = [result.embed];
-      }
-      
-      await interaction.followUp(followUp);
-      
+
+      // Si salió bien no queda ningún aviso: la cuenta aparece en el panel.
+      // Solo se enseña el motivo cuando algo falla.
+      if (result.done) await interaction.deleteReply().catch(() => null);
+      else await interaction.editReply({ content: result.message, embeds: result.embed ? [result.embed] : [] });
+
       // Actualizar dashboard después de la operación
       await updateDashboardDirectly(client, interaction.guild.id);
       
     } catch (error) {
       console.error('Error en procesamiento asíncrono:', error);
-      await interaction.followUp({ 
-        content: `❌ ${friendlyError(error, interaction)}`, 
-        flags: 64 
-      });
+      await interaction.editReply({ content: `❌ ${friendlyError(error, interaction)}`, embeds: [] }).catch(() => null);
     }
   }, 100);
 }
@@ -126,10 +117,7 @@ async function handleModal(interaction, client) {
       await updateGuildSection(guildId, 'branding', { name });
       clearWebhookCache(guildId);
     }
-    await interaction.reply({ 
-      content: `✅ Desde ahora el bot firma sus mensajes como **${name}** en este servidor.`, 
-      flags: 64 
-    });
+    await doneQuietly(interaction);
     
     // Actualizar dashboard directamente después del cambio
     await updateDashboardDirectly(client, guildId);
@@ -160,10 +148,7 @@ async function handleModal(interaction, client) {
     await updateGuildSection(guildId, 'branding', { avatar });
     clearWebhookCache(guildId);
     
-    await interaction.editReply({ 
-      content: '✅ Desde ahora el bot firma sus mensajes con esta imagen en este servidor.', 
-      flags: 64 
-    });
+    await interaction.deleteReply().catch(() => null);
     
     // Actualizar dashboard directamente después del cambio
     await updateDashboardDirectly(client, guildId);
@@ -199,17 +184,7 @@ async function handleModal(interaction, client) {
       
       config = await addGuildListItem(guildId, 'tiktok', 'users', realUser);
       
-      const embed = new EmbedBuilder()
-        .setTitle('✅ Usuario añadido')
-        .setDescription(`**@${realUser}** ha sido añadido a las cuentas que sigue el bot.`)
-        .addFields(
-          { name: '📊 Total usuarios', value: `${config.tiktok.users.length}`, inline: true },
-          { name: '🎭 Nickname', value: user.nickname || realUser, inline: true }
-        )
-        .setColor(0x00FF00)
-        .setTimestamp();
-      
-      return { message: `✅ **@${realUser}** añadido correctamente.`, embed };
+      return { done: true };
     });
     return;
   }
@@ -239,7 +214,7 @@ async function handleModal(interaction, client) {
       config = await removeGuildListItem(guildId, 'tiktok', 'users', existingUser);
       await clearTikTokUserState(guildId, existingUser);
       
-      return { message: `✅ **@${existingUser}** eliminado de las cuentas que sigue el bot.\n\n📋 Cuentas restantes: ${config.tiktok.users.length}` };
+      return { done: true };
     });
     return;
   }
@@ -272,18 +247,7 @@ async function handleModal(interaction, client) {
       
       config = await addGuildListItem(guildId, 'twitch', 'users', username);
       
-      const embed = new EmbedBuilder()
-        .setTitle('✅ Streamer añadido')
-        .setDescription(`**${data.name}** ha sido añadido a las cuentas que sigue el bot.`)
-        .addFields(
-          { name: '📊 Total canales', value: `${config.twitch.users.length}`, inline: true },
-          { name: '🎭 Login', value: data.login, inline: true }
-        )
-        .setThumbnail(data.avatar)
-        .setColor(0x9146FF)
-        .setTimestamp();
-      
-      return { message: `✅ **${data.name}** añadido correctamente.`, embed };
+      return { done: true };
     });
     return;
   }
@@ -313,7 +277,7 @@ async function handleModal(interaction, client) {
       config = await removeGuildListItem(guildId, 'twitch', 'users', existingUser);
       await clearTwitchUserState(guildId, existingUser);
       
-      return { message: `✅ **${existingUser}** eliminado de las cuentas que sigue el bot.\n\n📋 Canales restantes: ${config.twitch.users.length}` };
+      return { done: true };
     });
     return;
   }
@@ -351,20 +315,7 @@ async function handleModal(interaction, client) {
       
       console.log(`[YouTube] Canal guardado con ID: ${channelId} (original: ${channel.id})`);
       
-      const embed = new EmbedBuilder()
-        .setTitle('✅ Canal añadido')
-        .setDescription(`**${channel.name}** ha sido añadido a las cuentas que sigue el bot.`)
-        .addFields(
-          { name: '📊 Total canales', value: `${config.youtube.users.length}`, inline: true },
-          { name: '👥 Suscriptores', value: channel.subscribers?.toLocaleString() || 'N/A', inline: true },
-          { name: '📺 Handle', value: `@${channel.handle || channel.id}`, inline: true },
-          { name: '🆔 ID', value: channel.id, inline: false }
-        )
-        .setThumbnail(channel.avatar)
-        .setColor(0xFF0000)
-        .setTimestamp();
-      
-      return { message: `✅ **${channel.name}** añadido correctamente.`, embed };
+      return { done: true };
     });
     return;
   }
@@ -411,7 +362,7 @@ async function handleModal(interaction, client) {
       
       await cleanYouTubeChannelCache(guildId, foundChannelId);
       
-      return { message: `✅ **${foundChannelName || foundChannelId}** eliminado de las cuentas que sigue el bot.\n\n📋 Canales restantes: ${config.youtube.users.length}` };
+      return { done: true };
     });
     return;
   }
