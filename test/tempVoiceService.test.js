@@ -45,7 +45,7 @@ test('cada Main ve la interfaz con su tema', t => {
   const etiquetas = guildId => botonesDe(interfacePayload({ guild: { id: guildId, name: 'x' }, config: { guildId } })).map(button => button.label);
   assert.ok(etiquetas('1506580021232406540').includes('Claim'), 'en Embers Void los botones van en inglés');
   assert.ok(etiquetas('1124871897688055818').includes('Reclamar'));
-  assert.match(titulo('1124871897688055818'), /Equipos Limón/);
+  assert.match(titulo('1124871897688055818'), /𝐸𝑞𝑢𝑖𝑝𝑜𝑠 𝑇𝑒𝑚𝑝𝑜𝑟𝑎𝑙𝑒𝑠/);
   assert.match(titulo('999999999999999999'), /Salas de voz/);
   // Lo escrito en el panel manda sobre el tema.
   const propio = interfacePayload({ guild: { name: 'x' }, config: { guildId: '1124871897688055818', embeds: { tempvoice_interface: { title: '## Mis salas' } } } });

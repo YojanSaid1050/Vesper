@@ -3,8 +3,7 @@
 // Siguen la línea de los paneles de Embers Void (Components V2, título grande
 // decorado, separadores e imagen a todo lo ancho, todas del mismo tamaño),
 // pero con la identidad de AnkeBot: textos en español, limones y un adorno
-// propio alrededor de los títulos, ₊˚⊹꒰ა … ໒꒱⊹˚₊, con la letra de doble
-// trazo que ya usaban las reglas del servidor.
+// propio alrededor de los títulos, ₊˚⊹꒰ა … ໒꒱⊹˚₊ (ver AnkerieStyle).
 //
 // Las imágenes viajan como adjuntos del propio mensaje, así que no dependen de
 // que el panel web esté en línea ni de enlaces que caduquen.
@@ -19,6 +18,7 @@ const {
 } = require('discord.js');
 const ankerie = require('../config/ankerieGuild');
 const RoleSwitchView = require('./RoleSwitchView');
+const AnkerieStyle = require('./AnkerieStyle');
 
 const IMAGES_DIR = path.join(__dirname, '..', 'assets', 'ankerie');
 const VERIFY_ID = 'anke_verify';
@@ -39,17 +39,9 @@ function doubleStruck(text) {
   }).join('');
 }
 
-// Los títulos van en minúsculas y sin tildes: las mayúsculas ℂ ℍ ℕ ℙ ℚ ℝ ℤ y
-// las vocales con tilde no existen en el mismo bloque de Unicode que el resto
-// y Discord las dibuja con otro trazo («ℝoles»). Así todo el título se ve
-// igual.
-function titleText(text) {
-  return doubleStruck(String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
-}
-
 // El adorno de los títulos de Ankerie Dimension.
 function title(text) {
-  return `# ₊˚⊹꒰ა ${titleText(text)} ໒꒱⊹˚₊`;
+  return AnkerieStyle.panelTitle(text, 1);
 }
 
 const GROUPS = [

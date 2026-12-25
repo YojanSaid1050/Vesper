@@ -39,6 +39,7 @@ const VOID = {
 
 const LIMONES = {
   id: 'limones',
+  panelTitles: 'ankerie',
   scope: 'themed_main',
   name: 'Limones',
   tagline: 'Pastel de principio a fin: cielo, menta, mantequilla y rosa. Cercano y sin adornos.',
@@ -102,9 +103,14 @@ function pack(theme, messages) {
   for (const [kind, entry] of Object.entries(messages)) {
     const italic = theme.typeface === 'italic' && !entry.plain && !['welcome', 'goodbye'].includes(kind);
     const type = text => (italic ? voidType(text) : text);
+    // Los paneles de Ankerie Dimension llevan siempre el título con su adorno
+    // y su letra, y sin emojis (AnkerieStyle).
+    const title = entry.panel && theme.panelTitles === 'ankerie'
+      ? require('./AnkerieStyle').panelTitle(entry.title, 2)
+      : type(entry.title ?? null);
     resolved[kind] = {
       author: type(entry.author ?? null),
-      title: type(entry.title ?? null),
+      title,
       message: type(entry.message ?? null),
       footer: type(entry.footer ?? null),
       ...(entry.image ? { image: entry.image } : {}),
@@ -375,48 +381,50 @@ const LIMONES_MESSAGES = {
     footer: 'Corre a verlo :3'
   },
 
-  // Y en una oferta, cuánto cuesta y hasta cuándo.
+  // Y en una oferta, cuánto cuesta y hasta cuándo. Los juegos gratis y las
+  // ofertas llevan su propia decoración de regalo, ⋆｡°✩ … ✩°｡⋆, en vez del
+  // limón.
   deal_epic_free: {
-    title: '🍋 Gratis en Epic: {title}',
+    title: '⋆｡°✩ 𝐺𝑟𝑎𝑡𝑖𝑠 𝑒𝑛 𝐸𝑝𝑖𝑐 ✩°｡⋆ {title}',
     message: 'Precio habitual: {originalPrice}\nAhora: **gratis**\nTermina: {endsAt}\n\n{url}',
     footer: 'Reclámalo antes de que se acabe',
     tone: 'good'
   },
   deal_steam_special: {
-    title: '🍋 {title} · -{discount}%',
+    title: '⋆｡°✩ 𝑂𝑓𝑒𝑟𝑡𝑎 ✩°｡⋆ {title} · -{discount}%',
     message: 'Antes: {originalPrice}\nAhora: **{price}**\nTermina: {endsAt}\n\n{url}',
     footer: '¡Aprovecha! :3',
     tone: 'warn'
   },
   deal_giveaway: {
-    title: '🍋 Gratis: {title}',
+    title: '⋆｡°✩ 𝐺𝑟𝑎𝑡𝑖𝑠 ✩°｡⋆ {title}',
     message: 'Valor habitual: {worth}\nPlataformas: {platforms}\nTermina: {endsAt}\n\n{url}',
     footer: 'Sorteo o llave gratis',
     tone: 'good'
   },
 
   music_controller: {
-    title: '## 🍋 Rockolita',
+    title: 'Rockolita', panel: true,
     message: 'Esperando una canción… :3\nEscribe aquí el nombre o el enlace de una canción y la pongo a sonar.\n\n-# Entra antes a un canal de voz.',
     footer: 'Rockolita de {server}',
     image: '{assets}/img/musica-limones.png',
     tone: 'warn'
   },
   music_playing: {
-    title: '## 🍋 Sonando ahora',
+    title: 'Sonando ahora', panel: true,
     message: '### [{title}]({url})\n{author} · {duration}\n\nLa pidió {requester} · desde {source}\nVolumen {volume}% · {queue} en cola{loop}',
     footer: 'Rockolita de {server}',
     tone: 'warn'
   },
   tempvoice_interface: {
-    title: '## 🍋 Equipos Limón',
+    title: 'Equipos Temporales', panel: true,
     message: 'Arma tu propio equipo de voz :3\nEntra en {generator} para crearlo y cámbialo con los botones de abajo mientras estés dentro.',
     footer: 'Solo quien creó el equipo puede cambiarlo. Si se fue, usa Reclamar.'
   },
   tempvoice_room: {
-    title: '## 🍋 ¡Tu equipo está listo!',
+    title: 'Tu equipo está listo', panel: true,
     message: 'Este equipo es de {owner}.\nCambia el nombre, el límite o quién puede entrar con los botones de abajo. Se borra solo cuando queda vacío.',
-    footer: 'Equipos Limón'
+    footer: 'Equipos Temporales'
   }
 };
 
@@ -558,7 +566,7 @@ const ESTANDAR_MESSAGES = {
   },
   tempvoice_room: {
     title: '## 🔊 Tu sala está lista',
-    message: 'Esta sala es de {owner}.\nCambia el nombre, el límite o quién puede entrar con los botones de abajo. Se borra sola cuando queda vacía.',
+    message: 'Este equipo es de {owner}.\nCambia el nombre, el límite o quién puede entrar con los botones de abajo. Se borra solo cuando queda vacío.',
     footer: 'Salas de voz'
   }
 };
