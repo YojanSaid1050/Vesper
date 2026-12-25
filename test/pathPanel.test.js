@@ -69,6 +69,7 @@ test('cada toque pone o quita el rol con un aviso privado en inglés', async () 
   await PathPanel.handlePathClick(interaction);
   assert.deepEqual(calls.map(call => call[0]), ['add', 'update', 'followUp']);
   assert.match(calls[2][1].content, /^✦ Your flame is now/);
+  assert.equal(PathPanel.describeChanges({ add: [], remove: [] }, 'select_color', new Map([[colorRoles.color_red, { name: 'Crimson' }]]), ['color_red']), '✦ Your flame is already **Crimson**.');
 });
 
 test('el panel ya publicado pasa al inglés sin perder adornos, estilo ni emojis', () => {
