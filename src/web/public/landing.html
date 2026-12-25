@@ -9,9 +9,22 @@
   <title>Vesper · el guardián de tu servidor</title>
   <link rel="icon" type="image/png" href="/panel/assets/img/vesper-favicon.png">
   <link rel="preload" href="/panel/assets/fonts/cinzel-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/panel/assets/landing.css?v=4.0">
+  <link rel="stylesheet" href="/panel/assets/landing.css?v=4.1">
 </head>
 <body>
+  <!-- Iconos de la portada: trazo fino, del mismo grosor que los del selector de tema. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-puerta" viewBox="0 0 24 24"><path d="M3.5 21h17"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M14.5 12.5v-1"/></symbol>
+    <symbol id="i-registro" viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 19 6v5.2c0 4.4-2.9 8.2-7 9.8-4.1-1.6-7-5.4-7-9.8V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3.5 7.5h17v3a1.8 1.8 0 0 0 0 3.6v3.4h-17v-3.4a1.8 1.8 0 0 0 0-3.6z"/><path d="M14.5 7.5v2M14.5 11.2v1.6M14.5 14.5v3"/></symbol>
+    <symbol id="i-sala" viewBox="0 0 24 24"><path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="3.5" y="14" width="4" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4" height="6.5" rx="1.6"/></symbol>
+    <symbol id="i-directo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.4 15.6a5 5 0 0 1 0-7.2M15.6 8.4a5 5 0 0 1 0 7.2M5.6 18.4a9 9 0 0 1 0-12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></symbol>
+    <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 17.5V5.5l10.5-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></symbol>
+    <symbol id="i-pluma" viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2a2.9 2.9 0 0 0-4.2-4.2L4 15.8z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-regalo" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5.5 12v8.5h13V12M12 8v12.5"/><path d="M12 8C10.5 4.5 7.5 4 7.5 6.2 7.5 7.6 9.4 8 12 8zM12 8c1.5-3.5 4.5-4 4.5-1.8C16.5 7.6 14.6 8 12 8z"/></symbol>
+  </svg>
+
   <a class="skip-link" href="#funciones">Saltar al contenido</a>
 
   <header class="top">
@@ -93,7 +106,7 @@
             <div class="chat-body">
               <div class="chat-head"><strong>Vesper</strong><span class="chat-tag"><span aria-hidden="true">✓</span> APP</span><span class="chat-time">Vista previa</span></div>
               <div class="chat-embed live">
-                <div class="chat-title">🔴 Transmisión en directo</div>
+                <div class="chat-title"><span class="live-dot" aria-hidden="true"></span>Transmisión en directo</div>
                 <div class="chat-text">La cuenta configurada inició una transmisión.</div>
                 <div class="chat-foot">Twitch · notificación de ejemplo</div>
               </div>
@@ -111,7 +124,7 @@
       <div class="stat"><strong>24/7</strong><span>en guardia, también cuando no miras</span></div>
     </section>
 
-    <!-- Funciones -->
+    <!-- Funciones: primero lo gratis, después lo premium, cada grupo en su sitio. -->
     <section id="funciones" class="section">
       <header class="section-head">
         <p class="eyebrow">Qué hace</p>
@@ -119,63 +132,68 @@
         <p class="lead">Cada función se enciende y se apaga por su cuenta. Lo que no uses, no molesta.</p>
       </header>
 
-      <div class="bento">
-        <article class="card wide feature-live">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">◎</span><span class="tag prem">Premium</span></div>
-          <h3>Avisos de directos</h3>
-          <p>Vesper mira cada pocos minutos y avisa en cuanto empiezas, con el enlace y a quien tú digas. Videos y Shorts también.</p>
-          <ul class="chips" aria-label="Redes">
-            <li>TikTok</li><li>Twitch</li><li>YouTube</li>
-          </ul>
-        </article>
+      <div class="feature-group">
+        <header class="group-head">
+          <span class="tag free">Gratis</span>
+          <h3>Para cualquier servidor, desde el primer día</h3>
+        </header>
+        <div class="bento free-grid">
+          <article class="card">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-puerta"/></svg></span>
+            <h4>Bienvenidas y despedidas</h4>
+            <p>Un mensaje al entrar y otro al salir, con tu texto, tu color y tu imagen. Y las gracias por cada boost.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-registro"/></svg></span>
+            <h4>Registros al detalle</h4>
+            <p>Quién entra, qué se borra, quién modera: 27 avisos, cada uno con su canal y a quién mencionar.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-escudo"/></svg></span>
+            <h4>Moderación que no duerme</h4>
+            <p>Filtros de enlaces, invitaciones, menciones y spam. Advertencias, aislamientos y un historial de casos.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-ticket"/></svg></span>
+            <h4>Tickets y comunidad</h4>
+            <p>Soporte por tickets, buzón de sugerencias, autorroles con botones y tablón de destacados.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-sala"/></svg></span>
+            <h4>Salas de voz propias</h4>
+            <p>Entras al canal generador y Vesper abre una sala para ti. Desde sus botones eliges nombre, límite y quién entra.</p>
+          </article>
+        </div>
+      </div>
 
-        <article class="card">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">✉</span><span class="tag free">Gratis</span></div>
-          <h3>Bienvenidas y despedidas</h3>
-          <p>Un mensaje al entrar y otro al salir, con tu texto, tu color y tu imagen. Y las gracias por cada boost.</p>
-        </article>
-
-        <article class="card">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">☰</span><span class="tag free">Gratis</span></div>
-          <h3>Registros al detalle</h3>
-          <p>Quién entra, qué se borra, quién modera: 27 avisos, cada uno con su canal y a quién mencionar.</p>
-        </article>
-
-        <article class="card wide">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">⚖</span><span class="tag free">Gratis</span></div>
-          <h3>Moderación que no duerme</h3>
-          <p>Filtros de enlaces, invitaciones, menciones y mensajes repetidos. Advertencias, aislamientos y un historial de casos que puedes consultar desde el panel.</p>
-        </article>
-
-        <article class="card">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">✧</span><span class="tag free">Gratis</span></div>
-          <h3>Tickets y comunidad</h3>
-          <p>Soporte por tickets, buzón de sugerencias, autorroles con botones y tablón de destacados.</p>
-        </article>
-
-        <article class="card">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">♪</span><span class="tag prem">Premium</span></div>
-          <h3>Música</h3>
-          <p>Busca y suena en tu canal de voz, con cola, votos para saltar y un controlador con botones.</p>
-        </article>
-
-        <article class="card">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">✎</span><span class="tag prem">Premium</span></div>
-          <h3>Su voz, a tu manera</h3>
-          <p>Los 38 mensajes, editables con vista previa, y el nombre y el logo con los que publica.</p>
-        </article>
-
-        <article class="card wide feature-voice">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">🔊</span><span class="tag free">Gratis</span></div>
-          <h3>Salas de voz propias</h3>
-          <p>Entras al canal generador y Vesper abre una sala para ti. Con los botones de la interfaz le cambias el nombre, el límite y quién puede entrar.</p>
-        </article>
-
-        <article class="card">
-          <div class="card-top"><span class="card-icon" aria-hidden="true">◈</span><span class="tag prem">Premium</span></div>
-          <h3>Juegos gratis</h3>
-          <p>Epic regala, Steam rebaja o aparece un sorteo: avisa una sola vez.</p>
-        </article>
+      <div class="feature-group premium">
+        <header class="group-head">
+          <span class="tag prem">Premium</span>
+          <h3>Lo que trabaja sin parar por ti</h3>
+        </header>
+        <div class="bento prem-grid">
+          <article class="card">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-directo"/></svg></span>
+            <h4>Avisos de directos</h4>
+            <p>Vesper mira cada pocos minutos y avisa en cuanto empiezas, con el enlace y a quien tú digas. Videos y Shorts también.</p>
+            <ul class="chips" aria-label="Redes"><li>TikTok</li><li>Twitch</li><li>YouTube</li></ul>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-musica"/></svg></span>
+            <h4>Música</h4>
+            <p>Busca y suena en tu canal de voz, con cola, votos para saltar y un controlador con botones.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-pluma"/></svg></span>
+            <h4>Su voz, a tu manera</h4>
+            <p>Los 38 mensajes, editables con vista previa, y el nombre y el logo con los que publica.</p>
+          </article>
+          <article class="card">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-regalo"/></svg></span>
+            <h4>Juegos gratis</h4>
+            <p>Epic regala, Steam rebaja o aparece un sorteo: avisa una sola vez.</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -202,10 +220,10 @@
     <section id="planes" class="section">
       <header class="section-head center">
         <p class="eyebrow">Planes</p>
-        <h2>Gratis lo que no cuesta. Premium lo que sí.</h2>
+        <h2>Empieza gratis. Suma Premium cuando lo necesites.</h2>
         <p class="lead">
-          Vigilar tres redes para muchos servidores, a todas horas, consume de verdad.
-          Saludar a quien entra no. Por eso lo esencial es gratis.
+          Todo lo que ordena y protege tu servidor es gratis y no caduca. Premium añade
+          lo que trabaja sin descanso por ti: vigilar tus redes, poner música y hablar con tu propia voz.
         </p>
       </header>
 
@@ -256,17 +274,17 @@
 
       <ol class="steps">
         <li>
-          <span class="step-num">1</span>
+          <span class="step-num" aria-hidden="true">01</span>
           <h3>Añade Vesper</h3>
           <p>Con permisos de administrador, para que publique con el nombre de tu servidor y gestione roles.</p>
         </li>
         <li>
-          <span class="step-num">2</span>
+          <span class="step-num" aria-hidden="true">02</span>
           <h3>Entra al panel</h3>
           <p>Con tu cuenta de Discord. Solo verás los servidores que administras.</p>
         </li>
         <li>
-          <span class="step-num">3</span>
+          <span class="step-num" aria-hidden="true">03</span>
           <h3>Enciende lo que quieras</h3>
           <p>El panel te dice qué falta y te lleva a cada sitio. No hace falta configurarlo todo.</p>
         </li>
@@ -315,6 +333,6 @@
     </nav>
   </footer>
 
-  <script src="/panel/assets/landing.js?v=4.0" defer></script>
+  <script src="/panel/assets/landing.js?v=4.1" defer></script>
 </body>
 </html>
