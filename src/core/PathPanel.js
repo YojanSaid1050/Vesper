@@ -54,12 +54,14 @@ function wantedAfterClick(owned, interaction) {
 const ALL_PATH_ROLES = GROUPS.flatMap(group => Object.values(group.map));
 
 // El aviso privado que dice qué cambió, con el nombre del rol en el servidor.
-function describeChanges(changes, customId, guildRoles) {
+function describeChanges(changes, customId, guildRoles, values = []) {
   const nameOf = roleId => `**${guildRoles?.get?.(roleId)?.name || 'that role'}**`;
   const group = groupBySelect(customId) || (customId === 'color_remove' ? GROUPS[0] : groupOf(customId));
   if (group?.single) {
     if (changes.add.length) return `✦ Your ${group.noun} is now ${nameOf(changes.add[0])}.`;
     if (changes.remove.length) return `✦ Removed ${nameOf(changes.remove[0])}. You have no ${group.noun} now.`;
+    const kept = values.find(value => has(group.map, value));
+    if (kept) return `✦ Your ${group.noun} is already ${nameOf(group.map[kept])}.`;
     return `✦ You had no ${group.noun} to remove.`;
   }
   if (changes.add.length) return `✦ Added ${nameOf(changes.add[0])} to your path.\n-# Tap it again to let it go.`;
@@ -82,7 +84,7 @@ async function handlePathClick(interaction) {
     const { member, owned } = await RoleSwitchView.freshOwned(interaction);
     const changes = RoleSwitchView.diffRoles(ALL_PATH_ROLES, wantedAfterClick(owned, interaction), owned);
     await RoleSwitchView.applyRoles(member, owned, changes, 'Choose Your Path');
-    const content = describeChanges(changes, customId, interaction.guild?.roles?.cache);
+    const content = describeChanges(changes, customId, interaction.guild?.roles?.cache, interaction.values || []);
     await RoleSwitchView.directNotice(interaction, content, { resetSelect: Boolean(groupBySelect(customId)) });
   } catch (error) {
     console.error('❌ No se pudo cambiar Choose Your Path:', error);
