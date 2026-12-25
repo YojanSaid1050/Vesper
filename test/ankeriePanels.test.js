@@ -17,14 +17,23 @@ test('los cuatro paneles salen en Components V2 con sus imágenes adjuntas', () 
       assert.ok(fs.existsSync(file.attachment), file.attachment);
       assert.ok(raw.includes(`attachment://${path.basename(file.attachment)}`), `${kind}: ${file.attachment}`);
     }
-    assert.ok(raw.includes('꒰ა 🍋'), `${kind} lleva el adorno de Ankerie`);
+    assert.ok(raw.includes('₊˚⊹꒰ა ') && !raw.includes('꒰ა 🍋'), `${kind} lleva el adorno de Ankerie`);
   }
   assert.equal(AnkeriePanels.buildPanel('nada'), null);
 });
 
-test('el título usa la letra de doble trazo', () => {
-  assert.equal(AnkeriePanels.doubleStruck('Reglas'), 'ℝ𝕖𝕘𝕝𝕒𝕤');
-  assert.equal(AnkeriePanels.title('Mis Redes'), '# ₊˚⊹꒰ა 🍋 𝕄𝕚𝕤 ℝ𝕖𝕕𝕖𝕤 🍋 ໒꒱⊹˚₊');
+test('los títulos de los paneles van en cursiva, con su adorno y sin emojis', () => {
+  assert.equal(AnkeriePanels.title('Elige tus Roles'), '# ₊˚⊹꒰ა 𝐸𝑙𝑖𝑔𝑒 𝑡𝑢𝑠 𝑅𝑜𝑙𝑒𝑠 ໒꒱⊹˚₊');
+  assert.equal(AnkeriePanels.title('🍋 ¡Verificación!'), '# ₊˚⊹꒰ა 𝑉𝑒𝑟𝑖𝑓𝑖𝑐𝑎𝑐𝑖𝑜𝑛 ໒꒱⊹˚₊');
+  const { getTheme } = require('../src/core/MessageThemes');
+  for (const kind of AnkeriePanels.PANELS) {
+    const raw = JSON.stringify(AnkeriePanels.buildPanel(kind).components.map(json));
+    assert.match(raw, /# ₊˚⊹꒰ა [^໒🍋]+ ໒꒱⊹˚₊/, kind);
+  }
+  const limones = getTheme('limones').messages;
+  assert.equal(limones.tempvoice_interface.title, '## ₊˚⊹꒰ა 𝐸𝑞𝑢𝑖𝑝𝑜𝑠 𝑇𝑒𝑚𝑝𝑜𝑟𝑎𝑙𝑒𝑠 ໒꒱⊹˚₊');
+  assert.equal(limones.music_controller.title, '## ₊˚⊹꒰ა 𝑅𝑜𝑐𝑘𝑜𝑙𝑖𝑡𝑎 ໒꒱⊹˚₊');
+  assert.ok(!limones.deal_epic_free.title.includes('🍋'));
 });
 
 test('redes lleva TikTok y Twitch de ankerieuwu y no YouTube', () => {
@@ -39,35 +48,67 @@ test('los paneles solo responden en Ankerie Dimension', async () => {
   assert.equal(await AnkeriePanels.handleInteraction({ guildId: '1506580021232406540', customId: 'anke_verify', isButton: () => true }), false);
 });
 
-test('en el panel un juego se enciende o se apaga y el color se cambia', () => {
+test('los juegos son botones del panel y el color y el país listas con «sin opción»', () => {
+  const raw = JSON.parse(JSON.stringify(AnkeriePanels.buildPanel('roles').components.map(json)));
+  const all = [];
+  const visit = node => { if (!node || typeof node !== 'object') return; all.push(node); (node.components || []).forEach(visit); };
+  raw.forEach(visit);
+  const buttons = all.filter(c => c.type === 2);
+  assert.equal(buttons.length, Object.keys(ankerie.gameRoles).length);
+  assert.ok(buttons.every(b => b.style === 2 && b.custom_id.startsWith('anke_role:')));
+  assert.ok(all.filter(c => c.type === 1).every(row => row.components.length <= 5));
+  const selects = all.filter(c => c.type === 3);
+  assert.deepEqual(selects.map(s => s.custom_id), ['anke_roles_color', 'anke_roles_country']);
+  assert.deepEqual(selects.map(s => s.options[0].label), ['Sin color', 'Sin país']);
+  assert.ok(AnkeriePanels.isRolesComponent('anke_role:anke_game_lol'));
+  assert.equal(AnkeriePanels.isRolesComponent('anke_role:anke_color_red'), false);
+  assert.equal(AnkeriePanels.isRolesComponent('anke_sw:anke_game_lol'), false);
+});
+
+test('un toque pone el juego y otro lo quita; la lista cambia o vacía el color', () => {
   const { gameRoles, colorRoles } = ankerie;
   const owned = new Set([gameRoles.anke_game_lol, colorRoles.anke_color_red]);
-  const games = AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_roles_games', values: ['anke_game_lol', 'anke_game_repo'] });
-  assert.equal(games.has(gameRoles.anke_game_lol), false);
-  assert.equal(games.has(gameRoles.anke_game_repo), true);
-  const color = AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_roles_color', values: ['anke_color_blue'] });
-  assert.equal(color.has(colorRoles.anke_color_red), false);
-  assert.equal(color.has(colorRoles.anke_color_blue), true);
+  assert.equal(AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_role:anke_game_lol' }).has(gameRoles.anke_game_lol), false);
+  assert.equal(AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_role:anke_game_repo' }).has(gameRoles.anke_game_repo), true);
+  const blue = AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_roles_color', values: ['anke_color_blue'] });
+  assert.equal(blue.has(colorRoles.anke_color_red), false);
+  assert.equal(blue.has(colorRoles.anke_color_blue), true);
+  const none = AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_roles_color', values: ['none'] });
+  assert.equal(none.has(colorRoles.anke_color_red), false);
+  assert.equal(none.has(gameRoles.anke_game_lol), true);
 });
 
-test('en la vista privada «Sin color» quita el color y un juego encendido se apaga', () => {
+test('el clic aplica el rol y deja un aviso privado que dice qué cambió', async () => {
   const { gameRoles, colorRoles } = ankerie;
-  const owned = new Set([gameRoles.anke_game_valorant, colorRoles.anke_color_pink]);
-  assert.equal(AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_pick:color', values: ['none', 'anke_color_pink'] }).has(colorRoles.anke_color_pink), false);
-  assert.equal(AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_sw:anke_game_valorant' }).has(gameRoles.anke_game_valorant), false);
-});
-
-test('la vista privada enseña encendido lo que la persona tiene, sin formularios', () => {
-  const { gameRoles, colorRoles } = ankerie;
-  const view = AnkeriePanels.buildRolesView(new Set([gameRoles.anke_game_minecraft, colorRoles.anke_color_cyan]));
-  const raw = JSON.stringify(view.components.map(json));
-  assert.ok(view.flags & 64);
-  const buttons = JSON.parse(raw)[0].components.flatMap(c => c.components || []).filter(c => c.type === 2);
-  assert.equal(buttons.find(b => b.custom_id === 'anke_sw:anke_game_minecraft').style, 3);
-  assert.equal(buttons.find(b => b.custom_id === 'anke_sw:anke_game_lol').style, 2);
-  assert.ok(AnkeriePanels.isRolesComponent('anke_pick:country'));
-  assert.ok(AnkeriePanels.isRolesComponent('anke_roles_games'));
-  assert.equal(AnkeriePanels.isRolesComponent('anke_pick:games'), false);
+  const roles = new Set([colorRoles.anke_color_red]);
+  const calls = [];
+  const memberMock = {
+    roles: {
+      cache: { keys: () => roles.values() },
+      add: async ids => { calls.push(['add', ids]); ids.forEach(id => roles.add(id)); },
+      remove: async ids => { calls.push(['remove', ids]); ids.forEach(id => roles.delete(id)); }
+    }
+  };
+  const interaction = {
+    customId: 'anke_role:anke_game_minecraft', user: { id: '1' },
+    guild: { members: { fetch: async () => memberMock } },
+    message: { components: [] },
+    reply: async payload => calls.push(['reply', payload]),
+    deleteReply: async () => null,
+    update: async payload => calls.push(['update', payload]),
+    followUp: async payload => calls.push(['followUp', payload])
+  };
+  await AnkeriePanels.handleRolesClick(interaction);
+  assert.deepEqual(calls.map(c => c[0]), ['add', 'reply']);
+  assert.match(calls[1][1].content, /Te puse ⛏️ \*\*Minecraft\*\*/);
+  assert.equal(calls[1][1].flags, 64);
+  assert.ok(roles.has(gameRoles.anke_game_minecraft));
+  calls.length = 0;
+  interaction.customId = 'anke_roles_color';
+  interaction.values = ['none'];
+  await AnkeriePanels.handleRolesClick(interaction);
+  assert.deepEqual(calls.map(c => c[0]), ['remove', 'update', 'followUp'], 'la lista se vacía para poder elegir lo mismo otra vez');
+  assert.match(calls[2][1].content, /Te quité tu color/);
 });
 
 test('verificar da el rol y deja un aviso que se borra solo', async () => {

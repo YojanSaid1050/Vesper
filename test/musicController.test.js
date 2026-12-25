@@ -170,7 +170,7 @@ test('al arrancar, el controlador y la interfaz publicados se repintan', async (
   assert.equal(await refreshFixedPanels(client), 2);
   await new Promise(resolve => setTimeout(resolve, 50));
   assert.match(JSON.stringify(edits['c1/m1']), /Rockolita/);
-  assert.match(JSON.stringify(edits['c2/m2']), /Equipos Limón/);
+  assert.match(JSON.stringify(edits['c2/m2']), /𝐸𝑞𝑢𝑖𝑝𝑜𝑠 𝑇𝑒𝑚𝑝𝑜𝑟𝑎𝑙𝑒𝑠/);
 });
 
 test('el controlador y la interfaz se publican con el webhook del servidor y los viejos se cambian solos', async () => {
