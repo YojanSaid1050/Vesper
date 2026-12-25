@@ -157,7 +157,6 @@ function rolesPanel() {
   const header = new ContainerBuilder().setAccentColor(COLORS.lemon)
     .addTextDisplayComponents(text(title('Elige tus Roles')))
     .addSeparatorComponents(separator())
-    .addMediaGalleryComponents(gallery('autoroles.webp'))
     .addTextDisplayComponents(text('¡Holaaa! Cuéntanos un poquito de ti :3\n'
       + 'Elige tus juegos, el color de tu nombre y tu país. Puedes cambiarlo o quitarlo cuando quieras.'));
   const sections = GROUPS.map(group => new ContainerBuilder().setAccentColor(group.color)
@@ -171,7 +170,7 @@ function rolesPanel() {
       .addOptions(groupOptions(group)))));
   return {
     components: [header, ...sections],
-    files: [image('autoroles.webp'), ...GROUPS.map(group => image(group.image))]
+    files: GROUPS.map(group => image(group.image))
   };
 }
 
