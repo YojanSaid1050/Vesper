@@ -9,20 +9,18 @@
 // Las imágenes viajan como adjuntos del propio mensaje, así que no dependen de
 // que el panel web esté en línea ni de enlaces que caduquen.
 //
-// En autoroles cualquier clic abre una ventana emergente con todo lo que la
-// persona tiene marcado (y el clic ya aplicado). Al guardar, la ventana se
-// cierra sin dejar ningún mensaje en el canal.
+// En autoroles lo elegido se aplica al momento y se abre una vista privada
+// con interruptores, igual que en Embers Void. No hay ventanas de formulario.
 const path = require('node:path');
 const {
-  AttachmentBuilder, ButtonStyle, ContainerBuilder, LabelBuilder, MediaGalleryBuilder,
-  MessageFlags, ModalBuilder, SeparatorBuilder, SeparatorSpacingSize, StringSelectMenuBuilder,
-  TextDisplayBuilder, ActionRowBuilder, ButtonBuilder
+  AttachmentBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder, MessageFlags,
+  SeparatorBuilder, SeparatorSpacingSize, StringSelectMenuBuilder, TextDisplayBuilder, ActionRowBuilder, ButtonBuilder
 } = require('discord.js');
 const ankerie = require('../config/ankerieGuild');
+const RoleSwitchView = require('./RoleSwitchView');
 
 const IMAGES_DIR = path.join(__dirname, '..', 'assets', 'ankerie');
 const VERIFY_ID = 'anke_verify';
-const ROLES_MODAL_ID = 'anke_roles_modal';
 const NOTICE_MS = 6_000;
 
 const COLORS = Object.freeze({ sky: 0xA8DCEF, lemon: 0xFFE27A, games: 0x7AA7FF, colors: 0xFFD45E, countries: 0x6FD3A0 });
@@ -51,7 +49,7 @@ const GROUPS = [
     heading: '### 🎮 ¿Qué clase de juegos te gustan?',
     text: 'Escoge todos los que juegues y te pongo el rol de cada uno.',
     placeholder: 'Selecciona tus juegos',
-    label: '¿Qué clase de juegos te gustan?', description: 'Escoge todos los que quieras.',
+    label: '¿Qué clase de juegos te gustan?',
     emojis: {
       anke_game_valorant: '🔫', anke_game_lol: '🧙', anke_game_fortnite: '🪂', anke_game_minecraft: '⛏️',
       anke_game_amongus: '🚀', anke_game_repo: '📦', anke_game_rpgs: '⚔️', anke_game_chatting: '💬'
@@ -67,7 +65,7 @@ const GROUPS = [
     heading: '### 🌈 ¿De qué color quieres tu nombre?',
     text: 'Escoge uno de los 9 colores para que tu nombre tenga un estilo único.',
     placeholder: 'Selecciona un color',
-    label: '¿De qué color quieres tu nombre?', description: 'Déjalo vacío para quitar el color.',
+    label: '¿De qué color quieres tu nombre?',
     emojis: {
       anke_color_red: '🔴', anke_color_orange: '🟠', anke_color_yellow: '🟡', anke_color_green: '🟢', anke_color_cyan: '🩵',
       anke_color_blue: '🔵', anke_color_purple: '🟣', anke_color_pink: '🩷', anke_color_white: '⚪'
@@ -82,7 +80,7 @@ const GROUPS = [
     heading: '### ✈️ ¿De qué país eres?',
     text: 'Selecciona el país al cual perteneces.',
     placeholder: 'Selecciona tu país',
-    label: '¿De qué país eres?', description: 'Déjalo vacío para quitarlo.',
+    label: '¿De qué país eres?',
     emojis: {
       anke_country_colombia: '🇨🇴', anke_country_argentina: '🇦🇷', anke_country_mexico: '🇲🇽', anke_country_peru: '🇵🇪',
       anke_country_chile: '🇨🇱', anke_country_ecuador: '🇪🇨', anke_country_venezuela: '🇻🇪', anke_country_spain: '🇪🇸',
@@ -104,10 +102,6 @@ function isAnkerieGuild(guildId) {
   return String(guildId || '') === ankerie.guildId;
 }
 
-function isRolesComponent(customId) {
-  return Boolean(groupBySelect(String(customId || '')));
-}
-
 function image(name) {
   return new AttachmentBuilder(path.join(IMAGES_DIR, name), { name });
 }
@@ -119,9 +113,9 @@ function gallery(name) {
 const separator = () => new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small);
 const text = content => new TextDisplayBuilder().setContent(content);
 
-function groupOptions(group, chosen = []) {
+function groupOptions(group) {
   return Object.keys(group.map).map(key => ({
-    label: group.names[key], value: key, emoji: { name: group.emojis[key] }, default: chosen.includes(key)
+    label: group.names[key], value: key, emoji: { name: group.emojis[key] }
   }));
 }
 
@@ -235,104 +229,94 @@ async function verify(interaction) {
 }
 
 // ── Autoroles ────────────────────────────────────────────────────────────────
+//
+// Lo elegido en el panel público se aplica al momento y se abre una vista
+// privada con interruptores (RoleSwitchView): los juegos que la persona tiene
+// se ven encendidos y, al pulsarlos otra vez, se quitan; el color y el país
+// son listas con lo actual marcado y una opción para dejarlas vacías. No hay
+// ventanas de formulario ni avisos de «hecho».
 
-function currentChoices(member) {
-  const owned = id => member?.roles?.cache?.has(id);
-  return Object.fromEntries(GROUPS.map(group => [group.key, Object.keys(group.map).filter(key => owned(group.map[key]))]));
+const SWITCH_PREFIX = 'anke_sw:';
+const PICK_PREFIX = 'anke_pick:';
+const VIEW_HEADING = `### ${'₊˚⊹꒰ა 🍋 '}${doubleStruck('Tus Roles')}${' 🍋 ໒꒱⊹˚₊'}\n-# Solo tú ves esto. Pulsa otra vez un juego encendido para quitártelo.`;
+const ALL_ROLES = GROUPS.flatMap(group => Object.values(group.map));
+const groupOfKey = key => GROUPS.find(group => has(group.map, key)) || null;
+
+function isViewComponent(customId) {
+  if (customId.startsWith(SWITCH_PREFIX)) return Boolean(groupOfKey(customId.slice(SWITCH_PREFIX.length)));
+  if (customId.startsWith(PICK_PREFIX)) return GROUPS.some(group => group.single && `${PICK_PREFIX}${group.key}` === customId);
+  return false;
 }
 
-// Lo que se eligió en el menú del panel ya aplicado sobre lo que la persona
-// tiene: en juegos se suma (o se quita si ya lo tenía), en color y país se
-// cambia.
-function withClick(choices, interaction) {
-  const next = Object.fromEntries(Object.entries(choices).map(([key, values]) => [key, [...values]]));
-  const group = groupBySelect(String(interaction.customId || ''));
-  if (!group) return next;
-  const values = (interaction.values || []).filter(value => has(group.map, value));
-  if (group.single) {
-    next[group.key] = values.slice(0, 1);
-  } else {
-    let list = next[group.key];
-    for (const value of values) list = list.includes(value) ? list.filter(item => item !== value) : [...list, value];
-    next[group.key] = list;
-  }
-  return next;
+function isRolesComponent(customId) {
+  const id = String(customId || '');
+  return Boolean(groupBySelect(id)) || isViewComponent(id);
 }
 
-function buildRolesModal(interaction) {
-  const chosen = withClick(currentChoices(interaction.member), interaction);
-  const modal = new ModalBuilder().setCustomId(ROLES_MODAL_ID).setTitle('Elige tus roles 🍋')
-    .addTextDisplayComponents(text('Marca o desmarca lo que quieras y guarda :3'));
-  for (const group of GROUPS) {
-    const keys = Object.keys(group.map);
-    modal.addLabelComponents(new LabelBuilder()
-      .setLabel(group.label)
-      .setDescription(group.description)
-      .setStringSelectMenuComponent(new StringSelectMenuBuilder()
-        .setCustomId(`anke_modal_${group.key}`)
-        .setRequired(false)
-        .setMinValues(0)
-        .setMaxValues(group.single ? 1 : keys.length)
-        .setPlaceholder(group.single ? 'Escoge uno' : 'Escoge los que quieras')
-        .addOptions(groupOptions(group, chosen[group.key]))));
-  }
-  return modal;
-}
-
-function readSubmitted(interaction) {
-  const read = key => {
-    try { return interaction.fields.getStringSelectValues(`anke_modal_${key}`) || []; } catch { return []; }
+// Roles que la persona quiere tras el clic, partiendo de los que tiene.
+function wantedAfterClick(owned, interaction) {
+  const wanted = new Set(owned);
+  const customId = String(interaction.customId || '');
+  const values = interaction.values || [];
+  const setGroup = (group, keys) => {
+    for (const roleId of Object.values(group.map)) wanted.delete(roleId);
+    for (const key of keys.slice(0, group.single ? 1 : keys.length)) if (has(group.map, key)) wanted.add(group.map[key]);
   };
-  return Object.fromEntries(GROUPS.map(group => {
-    const values = [...new Set(read(group.key))].filter(value => has(group.map, value));
-    return [group.key, group.single ? values.slice(0, 1) : values];
-  }));
+  const toggle = (group, key) => {
+    const roleId = group.map[key];
+    if (owned.has(roleId)) wanted.delete(roleId); else wanted.add(roleId);
+  };
+
+  const panelGroup = groupBySelect(customId);
+  if (panelGroup) {
+    // En el panel, un juego se enciende o se apaga; el color y el país se cambian.
+    if (panelGroup.single) setGroup(panelGroup, values);
+    else for (const key of values) if (has(panelGroup.map, key)) toggle(panelGroup, key);
+  } else if (customId.startsWith(PICK_PREFIX)) {
+    const group = GROUPS.find(item => `${PICK_PREFIX}${item.key}` === customId);
+    const picked = RoleSwitchView.wantedFromSelect(new Map(Object.entries(group.map)), values, owned);
+    for (const roleId of Object.values(group.map)) wanted.delete(roleId);
+    for (const roleId of [...picked].slice(0, 1)) wanted.add(roleId);
+  } else if (customId.startsWith(SWITCH_PREFIX)) {
+    const key = customId.slice(SWITCH_PREFIX.length);
+    const group = groupOfKey(key);
+    if (group) toggle(group, key);
+  }
+  return wanted;
 }
 
-function roleChanges(member, submitted) {
-  const owned = id => member?.roles?.cache?.has(id);
-  const add = [];
-  const remove = [];
-  for (const group of GROUPS) {
-    const wanted = new Set((submitted[group.key] || []).map(key => group.map[key]));
-    for (const roleId of Object.values(group.map)) {
-      if (wanted.has(roleId) && !owned(roleId)) add.push(roleId);
-      if (!wanted.has(roleId) && owned(roleId)) remove.push(roleId);
+function buildRolesView(owned) {
+  const item = (group, key) => ({ roleId: group.map[key], label: group.names[key], emoji: group.emojis[key] });
+  const sections = GROUPS.map(group => (group.single
+    ? {
+      kind: 'select', title: `**${group.label}**`, customId: `${PICK_PREFIX}${group.key}`, single: true,
+      noneLabel: group.key === 'color' ? 'Sin color' : 'Sin país', placeholder: group.placeholder,
+      items: Object.keys(group.map).map(key => ({ ...item(group, key), value: key }))
     }
-  }
-  return { add, remove };
+    : {
+      kind: 'buttons', title: `**${group.label}**`,
+      items: Object.keys(group.map).map(key => ({ ...item(group, key), customId: `${SWITCH_PREFIX}${key}` }))
+    }));
+  return RoleSwitchView.buildRoleView({ heading: VIEW_HEADING, sections, owned });
 }
 
 async function failQuietly(interaction, error) {
   const content = /Missing Permissions|50013/.test(String(error?.message))
     ? 'No pude cambiar esos roles: me falta «Gestionar roles» o alguno está por encima del mío.'
-    : 'No pude guardar tus roles. Inténtalo otra vez en un momento.';
+    : 'No pude cambiar tus roles. Inténtalo otra vez en un momento.';
   const payload = { content, flags: MessageFlags.Ephemeral };
   if (interaction.deferred || interaction.replied) return interaction.followUp(payload).catch(() => null);
   return interaction.reply(payload).catch(() => null);
 }
 
-async function openRolesModal(interaction) {
+async function handleRolesClick(interaction) {
   try {
-    await interaction.showModal(buildRolesModal(interaction));
+    const { member, owned } = await RoleSwitchView.freshOwned(interaction);
+    const changes = RoleSwitchView.diffRoles(ALL_ROLES, wantedAfterClick(owned, interaction), owned);
+    await RoleSwitchView.applyRoles(member, owned, changes, 'Autoroles de Ankerie Dimension');
+    await RoleSwitchView.showView(interaction, buildRolesView(owned), isViewComponent(String(interaction.customId || '')));
   } catch (error) {
-    console.error('❌ No se pudo abrir la ventana de autoroles de Ankerie:', error);
-    await failQuietly(interaction, error);
-  }
-  return true;
-}
-
-async function saveRoles(interaction) {
-  const member = interaction.member;
-  const { add, remove } = roleChanges(member, readSubmitted(interaction));
-  try {
-    if (remove.length) await member.roles.remove(remove, 'Autoroles de Ankerie Dimension');
-    if (add.length) await member.roles.add(add, 'Autoroles de Ankerie Dimension');
-    // Cierra la ventana sin publicar nada: el cambio se ve en el perfil.
-    if (typeof interaction.isFromMessage === 'function' && interaction.isFromMessage()) await interaction.deferUpdate();
-    else await interaction.deferReply({ flags: MessageFlags.Ephemeral }).then(() => interaction.deleteReply()).catch(() => null);
-  } catch (error) {
-    console.error('❌ No se pudieron guardar los autoroles de Ankerie:', error);
+    console.error('❌ No se pudieron cambiar los autoroles de Ankerie:', error);
     await failQuietly(interaction, error);
   }
   return true;
@@ -343,14 +327,13 @@ async function saveRoles(interaction) {
 async function handleInteraction(interaction) {
   if (!isAnkerieGuild(interaction.guildId || interaction.guild?.id)) return false;
   const customId = String(interaction.customId ?? '');
-  if (interaction.isModalSubmit?.() && customId === ROLES_MODAL_ID) return saveRoles(interaction);
   if (interaction.isButton?.() && customId === VERIFY_ID) return verify(interaction);
-  if (interaction.isStringSelectMenu?.() && isRolesComponent(customId)) return openRolesModal(interaction);
+  if ((interaction.isButton?.() || interaction.isStringSelectMenu?.()) && isRolesComponent(customId)) return handleRolesClick(interaction);
   return false;
 }
 
 module.exports = {
-  PANELS: Object.keys(PANELS), GROUPS, VERIFY_ID, ROLES_MODAL_ID, VERIFY_TEXTS, NOTICE_MS,
-  doubleStruck, title, isAnkerieGuild, isRolesComponent, buildPanel, currentChoices, withClick,
-  buildRolesModal, readSubmitted, roleChanges, verify, saveRoles, handleInteraction
+  PANELS: Object.keys(PANELS), GROUPS, VERIFY_ID, VERIFY_TEXTS, NOTICE_MS,
+  doubleStruck, title, isAnkerieGuild, isRolesComponent, isViewComponent, buildPanel,
+  wantedAfterClick, buildRolesView, handleRolesClick, verify, handleInteraction
 };
