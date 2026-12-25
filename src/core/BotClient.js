@@ -6,6 +6,8 @@ const { executeEventWithPolicy } = require('./EventPolicy');
 const { getMainGuildId, getThemedMainGuildIds } = require('../config/guildPolicy');
 const { MusicService } = require('./MusicService');
 const { commandVisible } = require('./CommandVisibilityService');
+
+const MAIN_SCOPES = new Set(['main', 'primary_main']);
 const { installLanguage, localizeCommand } = require('./LanguageService');
 
 class BotClient extends Client {
@@ -129,10 +131,15 @@ class BotClient extends Client {
   // Método para registrar comandos globalmente
   async registerCommands() {
     const globalCommands = this.commands
-      .filter(command => command.scope !== 'main' && commandVisible(command))
+      .filter(command => !MAIN_SCOPES.has(command.scope) && commandVisible(command))
       .map(command => localizeCommand(command.data.toJSON()));
     const mainCommands = this.commands
       .filter(command => command.scope === 'main' && commandVisible(command))
+      .map(command => localizeCommand(command.data.toJSON()));
+    // Lo de 'primary_main' (como /vesper-datos) solo funciona en Embers Void,
+    // así que tampoco se enseña en el menú de los demás servidores.
+    const primaryCommands = this.commands
+      .filter(command => command.scope === 'primary_main' && commandVisible(command))
       .map(command => localizeCommand(command.data.toJSON()));
     // Los comandos de Main se publican en Embers Void y también en cada Main
     // temático: ambos servidores tienen el mismo conjunto de funciones.
@@ -147,8 +154,9 @@ class BotClient extends Client {
         // Un Main puede no estar disponible todavía: que falle uno no debe
         // impedir el registro en los demás.
         try {
-          await rest.put(Routes.applicationGuildCommands(this.application.id, guildId), { body: mainCommands });
-          console.log(`✅ ${mainCommands.length} comandos de Main registrados en ${guildId}`);
+          const body = guildId === getMainGuildId() ? [...mainCommands, ...primaryCommands] : mainCommands;
+          await rest.put(Routes.applicationGuildCommands(this.application.id, guildId), { body });
+          console.log(`✅ ${body.length} comandos de Main registrados en ${guildId}`);
         } catch (guildError) {
           console.error(`⚠️ No se pudieron registrar los comandos de Main en ${guildId}: ${guildError.message}`);
         }

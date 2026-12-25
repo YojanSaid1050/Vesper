@@ -233,7 +233,7 @@ async function handleModal(interaction, client) {
       const existingUser = config.tiktok.users.find(u => u === username);
       
       if (!existingUser) {
-        return { message: `❌ El usuario **@${username}** no está entre las cuentas que sigue el bot.\n\nUsa /tiktok-list para ver los cuentas que sigue.` };
+        return { message: `❌ El usuario **@${username}** no está entre las cuentas que sigue el bot.\n\nLas cuentas que sigue están en «Avisos de redes» del panel (/panel).` };
       }
       
       config = await removeGuildListItem(guildId, 'tiktok', 'users', existingUser);
@@ -307,7 +307,7 @@ async function handleModal(interaction, client) {
       const existingUser = config.twitch.users.find(u => u === username);
       
       if (!existingUser) {
-        return { message: `❌ El canal **${username}** no está entre las cuentas que sigue el bot.\n\nUsa /twitch-list para ver los canales que sigue.` };
+        return { message: `❌ El canal **${username}** no está entre las cuentas que sigue el bot.\n\nLos canales que sigue están en «Avisos de redes» del panel (/panel).` };
       }
       
       config = await removeGuildListItem(guildId, 'twitch', 'users', existingUser);
@@ -404,7 +404,7 @@ async function handleModal(interaction, client) {
       }
       
       if (!foundChannelId) {
-        return { message: `❌ No se encontró el canal **${input}** entre las cuentas que sigue el bot.\n\nUsa /youtube-list para ver los canales que sigue.` };
+        return { message: `❌ No se encontró el canal **${input}** entre las cuentas que sigue el bot.\n\nLos canales que sigue están en «Avisos de redes» del panel (/panel).` };
       }
       
       config = await removeGuildListItem(guildId, 'youtube', 'users', foundChannelId);

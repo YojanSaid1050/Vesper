@@ -91,6 +91,7 @@ console.log(`📂 Encontrados ${commandFiles.length} archivos de comandos`);
 
 const commands = [];
 const mainOnlyCommands = [];
+const primaryMainCommands = [];
 const failedCommands = [];
 
 // Cargar comandos
@@ -107,6 +108,7 @@ for (const filePath of commandFiles) {
       const jsonCommand = localizeCommand(command.data.toJSON());
       const cleanedCommand = cleanCommand(jsonCommand);
       if (command.scope === 'main') mainOnlyCommands.push(cleanedCommand);
+      else if (command.scope === 'primary_main') primaryMainCommands.push(cleanedCommand);
       else commands.push(cleanedCommand);
       console.log(`✅ Comando cargado: ${cleanedCommand.name}`);
     } else {
@@ -143,7 +145,7 @@ const rest = new REST({ version: '10' }).setToken(TOKEN);
     const startTime = Date.now();
     
     if (USE_GUILD_COMMANDS) {
-      const localCommands = GUILD_ID === MAIN_GUILD_ID ? [...commands, ...mainOnlyCommands] : commands;
+      const localCommands = GUILD_ID === MAIN_GUILD_ID ? [...commands, ...mainOnlyCommands, ...primaryMainCommands] : commands;
       console.log(`\n🏠 Registrando ${localCommands.length} comandos en el servidor local...`);
       await rest.put(Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID), { body: localCommands });
       console.log(`✅ ${localCommands.length} comandos locales registrados correctamente`);
@@ -153,9 +155,9 @@ const rest = new REST({ version: '10' }).setToken(TOKEN);
       await rest.put(Routes.applicationCommands(CLIENT_ID), { body: commands });
       console.log(`✅ ${commands.length} comandos globales registrados correctamente`);
       if (MAIN_GUILD_ID) {
-        await rest.put(Routes.applicationGuildCommands(CLIENT_ID, MAIN_GUILD_ID), { body: mainOnlyCommands });
-        console.log(`✅ ${mainOnlyCommands.length} comandos exclusivos registrados en el Main`);
-      } else if (mainOnlyCommands.length > 0) {
+        await rest.put(Routes.applicationGuildCommands(CLIENT_ID, MAIN_GUILD_ID), { body: [...mainOnlyCommands, ...primaryMainCommands] });
+        console.log(`✅ ${mainOnlyCommands.length + primaryMainCommands.length} comandos exclusivos registrados en el Main`);
+      } else if (mainOnlyCommands.length + primaryMainCommands.length > 0) {
         console.warn('⚠️ MAIN_GUILD_ID no definido; no se registraron comandos exclusivos');
       }
     }
