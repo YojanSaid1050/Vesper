@@ -190,7 +190,9 @@ const PANEL_PHRASES = Object.freeze({
   'donde emprendes tus travesias': 'Where do you set out on your journeys?',
   'escoge un color': 'Choose a color',
   'escoge tu pais': 'Choose your country',
-  'quitar color': 'Remove color'
+  'quitar color': 'Remove color',
+  // Panel de reglas: el título va en inglés; las reglas se quedan en español.
+  'reglas del reino': 'Rules Of The Realm'
 });
 
 // Letras matemáticas de Unicode: mayúscula A, minúscula a y huecos que Unicode
@@ -230,7 +232,8 @@ function translateLine(line) {
   const english = PANEL_PHRASES[phraseKey(line)];
   if (!english) return line;
   const chars = [...line];
-  const isLetter = char => /\p{L}/u.test(char.normalize('NFKC'));
+  // Solo letras latinas: los adornos (𓆩, 𒆜…) también son «letras» en Unicode.
+  const isLetter = char => /\p{Script=Latin}/u.test(char.normalize('NFKC'));
   const first = chars.findIndex(isLetter);
   let last = chars.length - 1;
   while (last > first && !isLetter(chars[last])) last--;
@@ -255,6 +258,48 @@ function isPathPanelMessage(message) {
   };
   for (const component of message?.components || []) visit(component);
   return found;
+}
+
+// El panel de reglas es el que lleva el botón «Embrace the Void».
+function isRulesPanelMessage(message) {
+  let found = false;
+  const visit = node => {
+    if (!node || typeof node !== 'object' || found) return;
+    const raw = typeof node.toJSON === 'function' ? node.toJSON() : node;
+    if (raw.custom_id === 'verify_void') found = true;
+    for (const child of [...(raw.components || []), raw.accessory].filter(Boolean)) visit(child);
+  };
+  for (const component of message?.components || []) visit(component);
+  return found;
+}
+
+function mainPanelKind(message) {
+  if (isPathPanelMessage(message)) return 'path';
+  if (isRulesPanelMessage(message)) return 'rules';
+  return null;
+}
+
+// Emoji propio del botón de entrada, subido al servidor con este nombre.
+const VERIFY_EMOJI_NAME = 'EmbraceTheVoid';
+
+// Pone el emoji del servidor en el botón de entrada y cambia por él los emojis
+// del texto que ya no existen (se ven como un círculo gris en Discord).
+function refreshVerifyEmoji(components, emoji, knownEmojiIds = new Set()) {
+  if (!emoji?.id) return components;
+  const markup = `<${emoji.animated ? 'a' : ''}:${emoji.name}:${emoji.id}>`;
+  const visit = node => {
+    if (Array.isArray(node)) return node.map(visit);
+    if (!node || typeof node !== 'object') return node;
+    const copy = { ...node };
+    if (copy.custom_id === 'verify_void') copy.emoji = { id: emoji.id, name: emoji.name, animated: Boolean(emoji.animated) };
+    if (typeof copy.content === 'string') {
+      copy.content = copy.content.replace(/<a?:\w+:(\d+)>/g, (match, id) => (knownEmojiIds.has(id) ? match : markup));
+    }
+    if (copy.components) copy.components = visit(copy.components);
+    if (copy.accessory) copy.accessory = visit(copy.accessory);
+    return copy;
+  };
+  return visit(components);
 }
 
 // Devuelve los componentes del mensaje con las frases en inglés y cuántas
@@ -282,5 +327,6 @@ function translatePanelComponents(components) {
 module.exports = {
   MODAL_ID, GROUPS, isPathComponent, panelEmojis, currentChoices, withClick,
   buildPathModal, readSubmitted, roleChanges, openPathModal, savePath,
-  isPathPanelMessage, translatePanelComponents, translateText
+  isPathPanelMessage, isRulesPanelMessage, mainPanelKind, VERIFY_EMOJI_NAME, refreshVerifyEmoji,
+  translatePanelComponents, translateText
 };
