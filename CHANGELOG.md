@@ -1,6 +1,15 @@
 # Changelog
 
-## Sin publicar — Embers Void: la comunidad en inglés, el equipo en español
+## 1.0.0 — Primera versión pública
+
+Vesper, Solis y Aetheris empiezan juntos su numeración en 1.0. Las versiones
+de abajo (hasta la 3.9.9) son el historial de desarrollo previo.
+
+- **Portada con la estética común de Aetheris:** «guardia» en plata y lila,
+  funciones separadas en Gratis y Premium, iconos dibujados, pasos 01 · 02 · 03
+  y textos nuevos en Planes.
+
+### Embers Void: la comunidad en inglés, el equipo en español
 
 - **Nombres de fábrica:** Embers Void trae «Vesper» como nombre visible y
   Ankerie Dimension «AnkeBot». Al arrancar, el bot se pone ese apodo aunque la

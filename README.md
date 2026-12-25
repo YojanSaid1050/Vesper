@@ -1,4 +1,4 @@
-# Vesper Bot 3.9.9
+# Vesper Bot 1.0
 
 Bot de Discord para administración de servidores y notificaciones de Twitch,
 YouTube y TikTok. La versión actual conserva la presentación visual original con
