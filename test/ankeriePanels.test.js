@@ -22,15 +22,18 @@ test('los cuatro paneles salen en Components V2 con sus imágenes adjuntas', () 
   assert.equal(AnkeriePanels.buildPanel('nada'), null);
 });
 
-test('el título usa la letra de doble trazo, toda del mismo bloque', () => {
-  assert.equal(AnkeriePanels.doubleStruck('Reglas'), 'ℝ𝕖𝕘𝕝𝕒𝕤');
-  assert.equal(AnkeriePanels.title('Elige tus Roles'), '# ₊˚⊹꒰ა 𝕖𝕝𝕚𝕘𝕖 𝕥𝕦𝕤 𝕣𝕠𝕝𝕖𝕤 ໒꒱⊹˚₊');
-  assert.equal(AnkeriePanels.title('Verificación'), '# ₊˚⊹꒰ა 𝕧𝕖𝕣𝕚𝕗𝕚𝕔𝕒𝕔𝕚𝕠𝕟 ໒꒱⊹˚₊');
+test('los títulos de los paneles van en cursiva, con su adorno y sin emojis', () => {
+  assert.equal(AnkeriePanels.title('Elige tus Roles'), '# ₊˚⊹꒰ა 𝐸𝑙𝑖𝑔𝑒 𝑡𝑢𝑠 𝑅𝑜𝑙𝑒𝑠 ໒꒱⊹˚₊');
+  assert.equal(AnkeriePanels.title('🍋 ¡Verificación!'), '# ₊˚⊹꒰ა 𝑉𝑒𝑟𝑖𝑓𝑖𝑐𝑎𝑐𝑖𝑜𝑛 ໒꒱⊹˚₊');
+  const { getTheme } = require('../src/core/MessageThemes');
   for (const kind of AnkeriePanels.PANELS) {
     const raw = JSON.stringify(AnkeriePanels.buildPanel(kind).components.map(json));
-    const heading = raw.match(/# ₊˚⊹꒰ა ([^໒]+) ໒/)[1];
-    for (const char of heading) assert.ok(!/[\p{L}\u2100-\u214F]/u.test(char) || char.codePointAt(0) >= 0x1D552, `${kind}: ${char}`);
+    assert.match(raw, /# ₊˚⊹꒰ა [^໒🍋]+ ໒꒱⊹˚₊/, kind);
   }
+  const limones = getTheme('limones').messages;
+  assert.equal(limones.tempvoice_interface.title, '## ₊˚⊹꒰ა 𝐸𝑞𝑢𝑖𝑝𝑜𝑠 𝑇𝑒𝑚𝑝𝑜𝑟𝑎𝑙𝑒𝑠 ໒꒱⊹˚₊');
+  assert.equal(limones.music_controller.title, '## ₊˚⊹꒰ა 𝑅𝑜𝑐𝑘𝑜𝑙𝑖𝑡𝑎 ໒꒱⊹˚₊');
+  assert.ok(!limones.deal_epic_free.title.includes('🍋'));
 });
 
 test('redes lleva TikTok y Twitch de ankerieuwu y no YouTube', () => {
