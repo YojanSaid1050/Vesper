@@ -17,14 +17,14 @@ test('los cuatro paneles salen en Components V2 con sus imágenes adjuntas', () 
       assert.ok(fs.existsSync(file.attachment), file.attachment);
       assert.ok(raw.includes(`attachment://${path.basename(file.attachment)}`), `${kind}: ${file.attachment}`);
     }
-    assert.ok(raw.includes('꒰ა 🍋'), `${kind} lleva el adorno de Ankerie`);
+    assert.ok(raw.includes('₊˚⊹꒰ა ') && !raw.includes('꒰ა 🍋'), `${kind} lleva el adorno de Ankerie`);
   }
   assert.equal(AnkeriePanels.buildPanel('nada'), null);
 });
 
 test('el título usa la letra de doble trazo', () => {
   assert.equal(AnkeriePanels.doubleStruck('Reglas'), 'ℝ𝕖𝕘𝕝𝕒𝕤');
-  assert.equal(AnkeriePanels.title('Mis Redes'), '# ₊˚⊹꒰ა 🍋 𝕄𝕚𝕤 ℝ𝕖𝕕𝕖𝕤 🍋 ໒꒱⊹˚₊');
+  assert.equal(AnkeriePanels.title('Mis Redes'), '# ₊˚⊹꒰ა 𝕄𝕚𝕤 ℝ𝕖𝕕𝕖𝕤 ໒꒱⊹˚₊');
 });
 
 test('redes lleva TikTok y Twitch de ankerieuwu y no YouTube', () => {

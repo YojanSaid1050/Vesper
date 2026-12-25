@@ -3,7 +3,7 @@
 // Siguen la línea de los paneles de Embers Void (Components V2, título grande
 // decorado, separadores e imagen a todo lo ancho, todas del mismo tamaño),
 // pero con la identidad de AnkeBot: textos en español, limones y un adorno
-// propio alrededor de los títulos, ₊˚⊹꒰ა 🍋 … 🍋 ໒꒱⊹˚₊, con la letra de doble
+// propio alrededor de los títulos, ₊˚⊹꒰ა … ໒꒱⊹˚₊, con la letra de doble
 // trazo que ya usaban las reglas del servidor.
 //
 // Las imágenes viajan como adjuntos del propio mensaje, así que no dependen de
@@ -40,7 +40,7 @@ function doubleStruck(text) {
 
 // El adorno de los títulos de Ankerie Dimension.
 function title(text) {
-  return `# ₊˚⊹꒰ა 🍋 ${doubleStruck(text)} 🍋 ໒꒱⊹˚₊`;
+  return `# ₊˚⊹꒰ა ${doubleStruck(text)} ໒꒱⊹˚₊`;
 }
 
 const GROUPS = [
@@ -237,7 +237,7 @@ async function verify(interaction) {
 
 const SWITCH_PREFIX = 'anke_sw:';
 const PICK_PREFIX = 'anke_pick:';
-const VIEW_HEADING = `### ${'₊˚⊹꒰ა 🍋 '}${doubleStruck('Tus Roles')}${' 🍋 ໒꒱⊹˚₊'}\n-# Solo tú ves esto. Pulsa otra vez un juego encendido para quitártelo.`;
+const VIEW_HEADING = `### ₊˚⊹꒰ა ${doubleStruck('Tus Roles')} ໒꒱⊹˚₊\n-# Solo tú ves esto. Pulsa otra vez un juego encendido para quitártelo.`;
 const ALL_ROLES = GROUPS.flatMap(group => Object.values(group.map));
 const groupOfKey = key => GROUPS.find(group => has(group.map, key)) || null;
 
