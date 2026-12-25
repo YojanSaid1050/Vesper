@@ -2735,5 +2735,10 @@
  "Usuario consultado": "User to look up",
  "Usuario advertido": "User to warn",
  "🧪 En el panel web ves cómo queda cada aviso y mensaje antes de publicarlo: usa **/panel**.": "🧪 In the web panel you can see how each alert and message looks before posting it: use **/panel**.",
- "⏳ Comprobando la cuenta…": "⏳ Checking the account…"
+ "⏳ Comprobando la cuenta…": "⏳ Checking the account…",
+ "### ✦ Tus roles\n-# Solo tú ves esto. Pulsa un rol encendido para quitártelo.": "### ✦ Your roles\n-# Only you can see this. Tap a lit role to remove it.",
+ "Sin opción": "None",
+ "Elige uno": "Pick one",
+ "Elige los que quieras": "Pick as many as you like",
+ "Elige uno o varios roles. Se abrirá una vista solo para ti con los que ya tienes.": "Pick one or more roles. A view only you can see will open with the ones you already have."
 }
