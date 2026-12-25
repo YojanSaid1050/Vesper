@@ -174,7 +174,113 @@ async function savePath(interaction) {
   return true;
 }
 
+// ── El panel ya publicado, al inglés ─────────────────────────────────────────
+//
+// El panel que está en el canal se publicó con un script en mayo, con los
+// textos en español. En vez de volver a dibujarlo (y perder su diseño y sus
+// emojis), se recorre tal cual y solo se cambian las frases conocidas, línea a
+// línea, conservando los adornos y el estilo de letra (𝑐𝑢𝑟𝑠𝑖𝑣𝑎, 𝒏𝒆𝒈𝒓𝒊𝒕𝒂…).
+
+const PANEL_PHRASES = Object.freeze({
+  'el vacio observa pero las brasas recuerdan': 'The void watches, but the embers remember.',
+  'antes de continuar tu travesia revela aquello que te define': 'Before you continue your journey, reveal what defines you.',
+  'que llama guia tu camino': 'What flame guides your path?',
+  'de que reino provienes': 'Which realm do you hail from?',
+  'que mundos recorres': 'Which worlds do you roam?',
+  'donde emprendes tus travesias': 'Where do you set out on your journeys?',
+  'escoge un color': 'Choose a color',
+  'escoge tu pais': 'Choose your country',
+  'quitar color': 'Remove color'
+});
+
+// Letras matemáticas de Unicode: mayúscula A, minúscula a y huecos que Unicode
+// rellenó en otro bloque (la «h» cursiva es U+210E).
+const LETTER_STYLES = [
+  { cap: 0x1D468, small: 0x1D482 }, // negrita cursiva
+  { cap: 0x1D434, small: 0x1D44E, holes: { h: 0x210E } }, // cursiva
+  { cap: 0x1D400, small: 0x1D41A } // negrita
+];
+
+function letterStyle(text) {
+  for (const style of LETTER_STYLES) {
+    for (const char of text) {
+      const code = char.codePointAt(0);
+      if ((code >= style.cap && code < style.cap + 52) || Object.values(style.holes || {}).includes(code)) return style;
+    }
+  }
+  return null;
+}
+
+function styled(text, style) {
+  if (!style) return text;
+  return [...text].map(char => {
+    if (style.holes?.[char]) return String.fromCodePoint(style.holes[char]);
+    if (char >= 'A' && char <= 'Z') return String.fromCodePoint(style.cap + char.charCodeAt(0) - 65);
+    if (char >= 'a' && char <= 'z') return String.fromCodePoint(style.small + char.charCodeAt(0) - 97);
+    return char;
+  }).join('');
+}
+
+const phraseKey = text => text.normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+// Traduce una línea si es una frase conocida. Lo que va antes de la primera
+// letra y después de la última (#, *, adornos) se queda igual.
+function translateLine(line) {
+  const english = PANEL_PHRASES[phraseKey(line)];
+  if (!english) return line;
+  const chars = [...line];
+  const isLetter = char => /\p{L}/u.test(char.normalize('NFKC'));
+  const first = chars.findIndex(isLetter);
+  let last = chars.length - 1;
+  while (last > first && !isLetter(chars[last])) last--;
+  let tail = chars.slice(last + 1).join('');
+  // La frase en inglés ya trae su signo final: no se duplica.
+  if (/[.?!]$/.test(english)) tail = tail.replace(/^[.?!¿¡]+/, '');
+  const head = chars.slice(0, first).join('').replace(/[¿¡]+$/, '');
+  return head + styled(english, letterStyle(line)) + tail;
+}
+
+function translateText(text) {
+  return String(text).split('\n').map(translateLine).join('\n');
+}
+
+function isPathPanelMessage(message) {
+  let found = false;
+  const visit = node => {
+    if (!node || typeof node !== 'object' || found) return;
+    const raw = typeof node.toJSON === 'function' ? node.toJSON() : node;
+    if (raw.custom_id && isPathComponent(raw.custom_id)) found = true;
+    for (const child of [...(raw.components || []), raw.accessory].filter(Boolean)) visit(child);
+  };
+  for (const component of message?.components || []) visit(component);
+  return found;
+}
+
+// Devuelve los componentes del mensaje con las frases en inglés y cuántas
+// cambiaron. No toca ids, emojis ni la estructura.
+function translatePanelComponents(components) {
+  let changed = 0;
+  const visit = node => {
+    if (Array.isArray(node)) return node.map(visit);
+    if (!node || typeof node !== 'object') return node;
+    const raw = typeof node.toJSON === 'function' ? node.toJSON() : node;
+    const copy = { ...raw };
+    for (const key of ['content', 'placeholder', 'label']) {
+      if (typeof copy[key] !== 'string') continue;
+      const next = translateText(copy[key]);
+      if (next !== copy[key]) { copy[key] = next; changed++; }
+    }
+    if (copy.components) copy.components = visit(copy.components);
+    if (copy.accessory) copy.accessory = visit(copy.accessory);
+    return copy;
+  };
+  const translated = visit(components || []);
+  return { components: translated, changed };
+}
+
 module.exports = {
   MODAL_ID, GROUPS, isPathComponent, panelEmojis, currentChoices, withClick,
-  buildPathModal, readSubmitted, roleChanges, openPathModal, savePath
+  buildPathModal, readSubmitted, roleChanges, openPathModal, savePath,
+  isPathPanelMessage, translatePanelComponents, translateText
 };

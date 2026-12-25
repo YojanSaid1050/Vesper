@@ -41,3 +41,35 @@ test('guardar quita lo desmarcado y añade lo nuevo', () => {
   assert.deepEqual(changes.add, [colorRoles.color_pink]);
   assert.deepEqual(changes.remove, [countryRoles.country_colombia]);
 });
+
+test('el panel ya publicado pasa al inglés sin perder adornos, estilo ni emojis', () => {
+  const italic = text => [...text].map(char => {
+    if (char === 'h') return '\u210E';
+    if (char >= 'a' && char <= 'z') return String.fromCodePoint(0x1D44E + char.charCodeAt(0) - 97);
+    if (char >= 'A' && char <= 'Z') return String.fromCodePoint(0x1D434 + char.charCodeAt(0) - 65);
+    return char;
+  }).join('');
+  const components = [{
+    type: 17,
+    components: [
+      { type: 10, content: '# ꧁ Choose Your Path ꧂' },
+      { type: 10, content: `*${italic('El vacío observa, pero las brasas recuerdan.')}*\n\n${italic('Antes de continuar tu travesía, revela aquello que te define.')}` },
+      { type: 10, content: '### ¿Qué llama guía tu camino?' },
+      { type: 1, components: [{ type: 3, custom_id: 'select_color', placeholder: 'Escoge un color', options: [{ label: 'Rojo', value: 'color_red', emoji: { id: '7', name: 'r' } }] }] },
+      { type: 1, components: [{ type: 2, custom_id: 'game_er', emoji: { id: '9', name: 'er' } }] }
+    ]
+  }];
+  assert.equal(PathPanel.isPathPanelMessage({ components }), true);
+  assert.equal(PathPanel.isPathPanelMessage({ components: [{ type: 1, components: [{ type: 2, custom_id: 'verify_void' }] }] }), false);
+  const { components: out, changed } = PathPanel.translatePanelComponents(components);
+  const parts = out[0].components;
+  assert.equal(changed, 3);
+  assert.equal(parts[0].content, '# ꧁ Choose Your Path ꧂');
+  assert.equal(parts[1].content, `*${italic('The void watches, but the embers remember.')}*\n\n${italic('Before you continue your journey, reveal what defines you.')}`);
+  assert.equal(parts[2].content, '### What flame guides your path?');
+  assert.equal(parts[3].components[0].placeholder, 'Choose a color');
+  assert.equal(parts[3].components[0].options[0].emoji.id, '7');
+  assert.equal(parts[4].components[0].custom_id, 'game_er');
+  // El original no se toca.
+  assert.equal(components[0].components[2].content, '### ¿Qué llama guía tu camino?');
+});
