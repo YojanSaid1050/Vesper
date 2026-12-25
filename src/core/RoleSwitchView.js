@@ -114,4 +114,30 @@ async function showView(interaction, view, fromView) {
   return interaction.reply(view);
 }
 
-module.exports = { NONE, VIEW_FLAGS, buildRoleView, wantedFromSelect, diffRoles, freshOwned, applyRoles, showView, cleanEmoji };
+
+// ── Botones directos en el panel ─────────────────────────────────────────────
+//
+// En los paneles de Embers Void y Ankerie Dimension los roles se cambian en el
+// propio panel: un toque da el rol y otro lo quita. El panel es igual para
+// todos, así que no puede cambiar de color por persona; un aviso privado de
+// unos segundos dice qué se puso o se quitó. Tras una lista se repinta el
+// panel con sus mismos componentes para que la lista vuelva a quedar vacía y
+// se pueda elegir lo mismo otra vez.
+const NOTICE_MS = 6_000;
+
+async function directNotice(interaction, content, { resetSelect = false } = {}) {
+  const payload = { content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } };
+  if (resetSelect && interaction.message && typeof interaction.update === 'function') {
+    await interaction.update({ components: interaction.message.components });
+    const notice = await interaction.followUp(payload);
+    const timer = setTimeout(() => interaction.webhook?.deleteMessage?.(notice).catch(() => null), NOTICE_MS);
+    timer.unref?.();
+    return notice;
+  }
+  await interaction.reply(payload);
+  const timer = setTimeout(() => interaction.deleteReply().catch(() => null), NOTICE_MS);
+  timer.unref?.();
+  return null;
+}
+
+module.exports = { NOTICE_MS, directNotice, NONE, VIEW_FLAGS, buildRoleView, wantedFromSelect, diffRoles, freshOwned, applyRoles, showView, cleanEmoji };
