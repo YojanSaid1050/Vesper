@@ -114,3 +114,44 @@ test('la portada y el panel cargan el selector de idioma', () => {
     assert.match(html, /\/panel\/assets\/i18n\.css/);
   }
 });
+
+test('los canales del equipo siguen en español aunque el servidor hable inglés', async () => {
+  const client = new EventEmitter();
+  const sent = [];
+  client.channels = { cache: new Map([['555', { guildId: '999' }], ['666', { guildId: '999' }], ['777', { guildId: '999' }]]) };
+  client.rest = {
+    request: async options => {
+      sent.push(options);
+      return options.fullRoute === '/channels/666/webhooks' ? [{ id: '42', channel_id: '666', guild_id: '999' }] : {};
+    }
+  };
+  const mongo = require('../src/database/mongoManager');
+  const original = mongo.getGuildConfig;
+  mongo.getGuildConfig = async () => ({
+    general: { language: 'en', logChannel: '666', botLogChannel: null },
+    alerts: { log_voice_join: { channelId: '777' } }
+  });
+  installLanguage(client);
+  try {
+    // Miembros: inglés.
+    await client.rest.request({ method: 'POST', fullRoute: '/channels/555/messages', body: { content: 'La cola está vacía.' } });
+    // Registros por la cuenta del bot, por su webhook y por un canal propio de un aviso de registro: español.
+    await client.rest.request({ method: 'POST', fullRoute: '/channels/666/messages', body: { content: 'La cola está vacía.' } });
+    await client.rest.request({ method: 'GET', fullRoute: '/channels/666/webhooks' });
+    await client.rest.request({ method: 'POST', fullRoute: '/webhooks/42/tok', body: { content: 'La cola está vacía.' } });
+    await client.rest.request({ method: 'POST', fullRoute: '/channels/777/messages', body: { content: 'La cola está vacía.' } });
+    assert.equal(sent[0].body.content, 'The queue is empty.');
+    assert.equal(sent[1].body.content, 'La cola está vacía.');
+    assert.equal(sent[3].body.content, 'La cola está vacía.');
+    assert.equal(sent[4].body.content, 'La cola está vacía.');
+  } finally {
+    mongo.getGuildConfig = original;
+  }
+});
+
+test('el panel enlaza sus archivos con una huella de su contenido', () => {
+  const { panelHtml } = require('../src/web/routes');
+  const html = panelHtml();
+  assert.match(html, /\/panel\/assets\/app\.js\?v=[0-9a-f]{10}"/);
+  assert.match(html, /\/panel\/assets\/styles\.css\?v=[0-9a-f]{10}"/);
+});

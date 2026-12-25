@@ -3038,7 +3038,7 @@ function renderPublicar() {
       description: 'Las que se enviaron desde aquí y siguen en Discord. Ábrelas para cambiarlas o bórralas.',
       ayuda: 'El panel no guarda el texto de las publicaciones: lo lee de Discord al abrirlas. Aparecen las enviadas en los últimos meses, mientras se conserva el historial de cambios.',
       actions: '<button class="button quiet sm" type="button" id="refresh-custom-sent">Actualizar</button>',
-      body: `<form id="custom-open-link" class="composer-row-main">
+      body: `<form id="custom-open-link" class="composer-row-main" data-no-dirty>
           <div class="field grow">
             <label for="custom-open-link-url">Abrir otra publicación de ${botLabel()}</label>
             <input id="custom-open-link-url" type="url" inputmode="url" placeholder="https://discord.com/channels/…" required>
@@ -3398,6 +3398,7 @@ function bindCustomSent(root) {
       await openCustomPost(link.channelId, link.messageId);
     } catch (error) {
       toast(error.message, 'bad');
+    } finally {
       if (button?.isConnected) button.disabled = false;
     }
   });
@@ -4820,7 +4821,9 @@ function markDirty(form) {
 }
 
 function watchDirty(root) {
-  root.querySelectorAll('form').forEach(form => {
+  // Los formularios que solo buscan o abren algo (data-no-dirty) no guardan
+  // nada, así que no cuentan como cambios sin guardar.
+  root.querySelectorAll('form:not([data-no-dirty])').forEach(form => {
     form.addEventListener('input', () => markDirty(form));
     form.addEventListener('change', () => markDirty(form));
   });
