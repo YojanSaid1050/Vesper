@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { CAPABILITIES } = require('../../core/PermissionService');
-const { createCase, caseIdentifier } = require('../../core/ModerationService');
+const { createCase } = require('../../core/ModerationService');
+const { doneQuietly } = require('../../utils/quietDone');
 const { getGuildConfig } = require('../../database/mongoManager');
 const { isModuleEnabledConfig } = require('../../config/guildPolicy');
 
@@ -20,7 +21,8 @@ module.exports = {
       return interaction.reply({ content: 'No puedes registrar esta advertencia contra ti mismo o contra un bot.', flags: 64 });
     }
     const reason = interaction.options.getString('motivo');
-    const record = await createCase({ guildId: interaction.guildId, userId: user.id, moderatorId: interaction.user.id, action: 'warning', reason });
-    await interaction.reply({ content: `Advertencia **#${caseIdentifier(record)}** registrada para ${user}: ${reason}`, allowedMentions: { parse: [] } });
+    await createCase({ guildId: interaction.guildId, userId: user.id, moderatorId: interaction.user.id, action: 'warning', reason });
+    // La advertencia queda en el historial (/caso, /historial): sin aviso aquí.
+    return doneQuietly(interaction);
   }
 };

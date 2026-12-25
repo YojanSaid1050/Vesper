@@ -25,6 +25,7 @@ const { isModuleEnabledConfig, guildTier } = require('../config/guildPolicy');
 const { themeLanguage } = require('./MessageThemes');
 const { buildMessage } = require('./EmbedCatalog');
 const { sendBrandedMessage, editBrandedMessage, deleteBrandedMessage } = require('../utils/webhookSender');
+const { doneQuietly, closeConfirmation } = require('../utils/quietDone');
 
 const createLocks = new Set();
 const deleteTimers = new Map();
@@ -195,7 +196,9 @@ async function ephemeral(interaction, content, extra = {}) {
 }
 
 // Respuesta a un menú efímero: se cambia el propio mensaje por el resultado.
+// Si todo salió bien (sin texto que contar), el menú se retira sin aviso.
 async function settleMenu(interaction, content) {
+  if (!content) return closeConfirmation(interaction);
   const payload = { content, components: [], allowedMentions: { parse: [] } };
   if (interaction.isMessageComponent?.() && !interaction.deferred && !interaction.replied) return interaction.update(payload);
   return ephemeral(interaction, content);
@@ -363,12 +366,6 @@ async function setPrivacy(interaction, channel, room, mode) {
   }
   await room.save();
   await refreshRoomControl(interaction.guild, channel, room);
-  return {
-    lock: '🔒 Sala cerrada: solo entran quienes tengan permiso. Los que ya están pueden quedarse.',
-    unlock: '🔓 Sala abierta para todos.',
-    hide: '🙈 Sala oculta para el resto del servidor.',
-    show: '👁️ Sala visible de nuevo.'
-  }[mode];
 }
 
 function infoText(channel, room) {
@@ -394,6 +391,7 @@ async function applyPick(interaction, action, channel, room) {
   }
   const done = [];
   const skipped = [];
+  const notes = [];
   for (const member of targets) {
     const id = member.id;
     const name = `<@${id}>`;
@@ -407,7 +405,8 @@ async function applyPick(interaction, action, channel, room) {
     } else if (action === 'invite') {
       await channel.permissionOverwrites.edit(id, { ViewChannel: true, Connect: true }, { reason: 'Invitado a la sala temporal' });
       const sent = await member.send?.({ content: `📨 ${interaction.user} te invita a su sala de voz **${channel.name}** en **${guild.name}**: ${channel.url}`, allowedMentions: { parse: [] } }).catch(() => null);
-      done.push(sent ? name : `${name} (tiene los mensajes privados cerrados, pero ya puede entrar)`);
+      done.push(name);
+      if (!sent) notes.push(`${name} tiene los mensajes privados cerrados, pero ya puede entrar.`);
     } else if (action === 'kick') {
       if (member.voice?.channelId === channel.id) {
         await member.voice.disconnect('Expulsado de la sala temporal');
@@ -423,12 +422,8 @@ async function applyPick(interaction, action, channel, room) {
       done.push(name);
     }
   }
-  const verbs = {
-    trust: 'Ahora pueden entrar', untrust: 'Ya no tienen permiso especial', invite: 'Invitaste a',
-    kick: 'Saqué de la sala a', block: 'Bloqueaste a', unblock: 'Desbloqueaste a', transfer: 'La sala ahora es de'
-  };
-  const lines = [];
-  if (done.length) lines.push(`✅ ${verbs[action]}: ${done.join(', ')}.`);
+  // Lo que salió bien ya se ve en la sala: solo se cuenta lo que no.
+  const lines = [...notes];
   if (skipped.length) {
     lines.push(action === 'kick'
       ? `No estaban en la sala: ${skipped.join(', ')}.`
@@ -436,7 +431,8 @@ async function applyPick(interaction, action, channel, room) {
         ? `${skipped.join(', ')} tiene que estar dentro de la sala (y no ser un bot).`
         : `Sin cambios para: ${skipped.join(', ')}.`);
   }
-  return lines.join('\n') || 'No elegiste a nadie.';
+  if (!done.length && !skipped.length) return 'No elegiste a nadie.';
+  return lines.join('\n');
 }
 
 function pickMenu(action) {
@@ -491,7 +487,7 @@ async function handleTempVoiceButton(interaction) {
       if (channel.members.has(room.ownerId)) return ephemeral(interaction, `<@${room.ownerId}> sigue en la sala; solo se puede reclamar cuando el dueño se va.`).then(() => true);
       if (interaction.member?.voice?.channelId !== channel.id) return ephemeral(interaction, 'Entra a la sala para reclamarla.').then(() => true);
       await transferOwnership(interaction.guild, channel, room, interaction.member, `Sala reclamada por ${interaction.user.tag}`);
-      await ephemeral(interaction, '👑 Ahora la sala es tuya.');
+      await doneQuietly(interaction);
       return true;
     }
     if (action === 'info') {
@@ -525,16 +521,17 @@ async function handleTempVoiceButton(interaction) {
       room.chatLocked = closed;
       await room.save();
       await refreshRoomControl(interaction.guild, channel, room);
-      await ephemeral(interaction, closed ? '💬 Chat cerrado: solo tú puedes escribir en la sala.' : '💬 Chat abierto para todos los de la sala.');
+      await doneQuietly(interaction);
       return true;
     }
     // Botones de las salas creadas antes de la interfaz nueva.
     if (['lock', 'unlock', 'hide', 'show'].includes(action)) {
-      await ephemeral(interaction, await setPrivacy(interaction, channel, room, action));
+      await setPrivacy(interaction, channel, room, action);
+      await doneQuietly(interaction);
       return true;
     }
     if (action === 'delete') {
-      await interaction.reply({ content: '🗑️ Cerrando la sala…', flags: MessageFlags.Ephemeral });
+      await interaction.deferUpdate();
       await TemporaryVoiceChannel.deleteOne({ channelId: channel.id });
       await channel.delete(`Sala temporal cerrada por ${interaction.user.tag}`);
       return true;
@@ -553,12 +550,12 @@ async function handleTempVoiceSelect(interaction) {
     const { room, channel } = await roomContext(interaction);
     const [, kind, action] = customId.split(':');
     if (kind === 'privacy') {
-      await settleMenu(interaction, await setPrivacy(interaction, channel, room, interaction.values[0]));
+      await setPrivacy(interaction, channel, room, interaction.values[0]);
+      await settleMenu(interaction, '');
     } else if (kind === 'region') {
       const value = interaction.values[0];
       await channel.setRTCRegion(value === 'auto' ? null : value, `Región cambiada por ${interaction.user.tag}`);
-      const label = REGIONS.find(([id]) => id === value)?.[1] || value;
-      await settleMenu(interaction, `🌐 Región: **${label}**.`);
+      await settleMenu(interaction, '');
     } else if (kind === 'pick' && PICKS[action]) {
       await settleMenu(interaction, await applyPick(interaction, action, channel, room));
     }
@@ -576,13 +573,13 @@ async function handleTempVoiceModal(interaction) {
     if (action === 'rename') {
       const name = cleanChannelName(interaction.fields.getTextInputValue('name'));
       await channel.setName(name, `Sala temporal renombrada por ${interaction.user.tag}`);
-      await ephemeral(interaction, `✏️ Sala renombrada a **${name}**. (Discord deja cambiar el nombre 2 veces cada 10 minutos.)`);
+      await doneQuietly(interaction);
     } else if (action === 'limit') {
       const raw = interaction.fields.getTextInputValue('limit').trim();
       const limit = Number(raw);
       if (!Number.isInteger(limit) || limit < 0 || limit > 99) throw notice('El límite debe ser un número entero entre 0 y 99.');
       await channel.setUserLimit(limit, `Límite temporal cambiado por ${interaction.user.tag}`);
-      await ephemeral(interaction, limit ? `👥 Límite ajustado a ${limit} personas.` : '👥 La sala quedó sin límite de personas.');
+      await doneQuietly(interaction);
     }
   } catch (error) {
     await ephemeral(interaction, failureText(error)).catch(() => null);
