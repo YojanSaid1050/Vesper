@@ -107,8 +107,8 @@ test('el clic aplica el rol y deja un aviso privado que dice qué cambió', asyn
   interaction.customId = 'anke_roles_color';
   interaction.values = ['none'];
   await AnkeriePanels.handleRolesClick(interaction);
-  assert.deepEqual(calls.map(c => c[0]), ['remove', 'update', 'followUp'], 'la lista se vacía para poder elegir lo mismo otra vez');
-  assert.match(calls[2][1].content, /Te quité tu color/);
+  assert.deepEqual(calls.map(c => c[0]), ['remove', 'reply'], 'el panel no se vuelve a dibujar: saldría «(editado)»');
+  assert.match(calls[1][1].content, /Te quité tu color/);
   assert.match(AnkeriePanels.describeChanges({ add: [], remove: [] }, 'anke_roles_color', ['anke_color_red']), /Tu color ya era 🔴 \*\*Rojo\*\*/);
   assert.match(AnkeriePanels.describeChanges({ add: [], remove: [] }, 'anke_roles_color', ['none']), /Ya estabas sin color/);
 });
