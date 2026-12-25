@@ -47,7 +47,7 @@ test('Documentos públicos identifican responsable, contacto y derechos', () => 
   for (const doc of ['privacy.html','terms.html','data-removal.html']) {
     const s=read(doc);
     assert.match(s, /Yojan Said Salazar Poveda/);
-    assert.match(s, /xvesper\.botx@gmail\.com/);
+    assert.match(s, /contacto\.aetheris@gmail\.com/);
     assert.match(s, /<html lang="es">/);
     assert.match(s, /vesper-logo\.webp/);
     assert.doesNotMatch(s,/\[PENDIENTE DE DEFINIR\]/i);
