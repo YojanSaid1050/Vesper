@@ -153,6 +153,11 @@ const CATALOG = Object.freeze({
     description: 'Cuando se retira un baneo.',
     variables: [...MEMBER_VARS, ...ACTOR_VARS], supports: FULL
   },
+  log_member_kick: {
+    group: 'Registro de moderación', label: 'Miembro expulsado',
+    description: 'Cuando un moderador expulsa a alguien. Sustituye al aviso de salida de esa persona.',
+    variables: [...MEMBER_VARS, ...ACTOR_VARS, ['{reason}', 'motivo de la expulsión']], supports: FULL
+  },
   automod_notice: {
     group: 'Registro de moderación', label: 'Aviso de moderación automática',
     description: 'El mensaje público que Vesper deja en el canal cuando retira un mensaje. Se borra solo a los 10 segundos.',
@@ -421,6 +426,13 @@ const FACTORY = Object.freeze({
     message: 'Retirado por: {executor}',
     footer: 'ID: {userId}',
     color: '#57F287'
+  },
+  log_member_kick: {
+    author: 'Miembro expulsado · {server}',
+    title: '{userTag}',
+    message: 'Expulsado por: {executor}\nMotivo: {reason}',
+    footer: 'ID: {userId}',
+    color: '#ED4245'
   },
   automod_notice: { message: '{user}, tu mensaje fue retirado: {reason}. Caso **#{case}**.' },
   automod_dm: { message: 'Recibiste una advertencia en **{server}**.\nMotivo: {reason}\nCaso: **#{case}**' },

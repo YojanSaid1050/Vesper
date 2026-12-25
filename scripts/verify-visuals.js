@@ -12,6 +12,8 @@ const crypto = require('crypto');
 // usuario; la estructura del panel es la misma. Los avisos de redes de Embers
 // Void (tiktok, twitch y youtube) solo cambiaron sus textos de reserva —«Sin
 // título», «Transmisión en vivo»…— al inglés, el idioma de ese servidor.
+// memberRemove cambió una tercera vez sin tocar la despedida: ahora mira si
+// la salida fue una expulsión para mandarla al registro de sanciones.
 const expected = {
   'src/dashboard/mainPanel.js': '00cd1da3ee2b1532910ea49725cf6a67bf2065c334209e5597a541b9cbe6308f',
   'src/dashboard/panels.js': '9bef1a4f2b59c8bde97d6ffc0aaafbaf86090528a5b61ef7ed2c9ac2f03249cd',
@@ -19,7 +21,7 @@ const expected = {
   'src/platforms/twitch/embeds.js': 'e6b800c59461737470776a7ce26cbff4643a77cbd4b1d2d3ab50ee33140f1431',
   'src/platforms/youtube/embeds.js': 'd587b9c3801e5abe516ebdf488f14f67658ed1e97997085fa258be009a05fe61',
   'src/events/guild/memberAdd.js': 'd8572e856947956abbfe05c1b647896971df1eade3799456d69128644ddae9de',
-  'src/events/guild/memberRemove.js': '9f0e512e43c95ec0ede9a3f006537f15f6429ad7ad02c4e769a7d82d9bf5a3dc'
+  'src/events/guild/memberRemove.js': '0277914a0918ed5ff1167249bf996d64f956ef1ba1296926f2922d0d665f289a'
 };
 
 let failed = false;

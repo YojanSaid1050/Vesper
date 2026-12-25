@@ -73,12 +73,16 @@ function press(guild, members, userId, customId, extra = {}) {
     followUp: async payload => { replies.push(payload); },
     update: async payload => { interaction.replied = true; replies.push(payload); },
     showModal: async modal => { replies.push({ modal: modal.toJSON() }); },
+    // Cuando sale bien no hay aviso: se cierra el clic (y el menú, si lo hay).
+    deferUpdate: async () => { interaction.deferred = true; replies.push({ quiet: true }); },
+    deleteReply: async () => { replies.push({ closed: true }); },
     ...extra
   };
   return { interaction, replies };
 }
 
 const text = payload => String(payload?.content || '');
+const quiet = replies => replies.length > 0 && replies.every(reply => reply.quiet || reply.closed);
 
 test('los 15 botones responden desde la interfaz fija sin errores', async t => {
   for (const [action] of BUTTONS.flat()) {
@@ -111,7 +115,8 @@ test('privacidad: cerrar la sala quita Conectar a @everyone', async t => {
   await handleTempVoiceSelect(interaction);
   assert.equal(room.locked, true);
   assert.deepEqual(log.overwrites.find(([target]) => target === 'everyone')[1], { Connect: false });
-  assert.match(text(replies[0]), /cerrada/);
+  assert.ok(quiet(replies), 'sin aviso de «hecho»');
+  assert.ok(replies.some(reply => reply.closed), 'el menú se retira');
 });
 
 test('permitir, expulsar, bloquear e invitar actúan sobre las personas elegidas', async t => {
@@ -119,15 +124,15 @@ test('permitir, expulsar, bloquear e invitar actúan sobre las personas elegidas
   const pick = async (action, ids) => {
     const { interaction, replies } = press(guild, members, OWNER, `tempvoice:pick:${action}`, { values: ids });
     await handleTempVoiceSelect(interaction);
-    return text(replies[0]);
+    return quiet(replies) ? 'QUIET' : text(replies[0]);
   };
-  assert.match(await pick('trust', [STRANGER]), /Ahora pueden entrar/);
+  assert.equal(await pick('trust', [STRANGER]), 'QUIET');
   assert.deepEqual(log.overwrites.at(-1), [STRANGER, { ViewChannel: true, Connect: true }]);
-  assert.match(await pick('kick', [GUEST, STRANGER]), /Saqué de la sala.*No estaban/s);
+  assert.match(await pick('kick', [GUEST, STRANGER]), /^No estaban/, 'solo se cuenta lo que no salió');
   assert.deepEqual(log.disconnected, [GUEST]);
-  assert.match(await pick('block', [GUEST]), /Bloqueaste/);
+  assert.equal(await pick('block', [GUEST]), 'QUIET');
   assert.deepEqual(log.overwrites.at(-1), [GUEST, { ViewChannel: false, Connect: false }]);
-  assert.match(await pick('invite', [STRANGER]), /Invitaste/);
+  assert.equal(await pick('invite', [STRANGER]), 'QUIET');
   assert.match(log.dms.at(-1)[1], /te invita a su sala de voz/);
   assert.match(await pick('block', [OWNER]), /Sin cambios/, 'el dueño no se bloquea a sí mismo');
 });
@@ -137,11 +142,11 @@ test('transferir pasa la sala a alguien de dentro; a alguien de fuera, no', asyn
   const transfer = async id => {
     const { interaction, replies } = press(guild, members, OWNER, 'tempvoice:pick:transfer', { values: [id] });
     await handleTempVoiceSelect(interaction);
-    return text(replies[0]);
+    return quiet(replies) ? 'QUIET' : text(replies[0]);
   };
   assert.match(await transfer(STRANGER), /tiene que estar dentro/);
   assert.equal(room.ownerId, OWNER);
-  assert.match(await transfer(GUEST), /ahora es de/);
+  assert.equal(await transfer(GUEST), 'QUIET');
   assert.equal(room.ownerId, GUEST);
 });
 
@@ -155,7 +160,7 @@ test('reclamar solo funciona cuando el dueño se fue', async t => {
   pressed = press(sinDueño.guild, sinDueño.members, GUEST, 'tempvoice:claim');
   await handleTempVoiceButton(pressed.interaction);
   assert.equal(sinDueño.room.ownerId, GUEST);
-  assert.match(text(pressed.replies[0]), /es tuya/);
+  assert.ok(quiet(pressed.replies), 'sin aviso: la sala ya es suya');
 });
 
 test('quien no es el dueño no puede cambiar la sala', async t => {
@@ -171,7 +176,7 @@ test('región automática y chat cerrado', async t => {
   let pressed = press(guild, members, OWNER, 'tempvoice:region', { values: ['auto'] });
   await handleTempVoiceSelect(pressed.interaction);
   assert.equal(log.region, null);
-  assert.match(text(pressed.replies[0]), /Automática/);
+  assert.ok(quiet(pressed.replies));
 
   pressed = press(guild, members, OWNER, 'tempvoice:chat');
   await handleTempVoiceButton(pressed.interaction);

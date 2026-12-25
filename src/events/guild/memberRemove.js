@@ -1,10 +1,24 @@
-const { Events } = require('discord.js');
+const { Events, AuditLogEvent } = require('discord.js');
 const { getGuildConfig } = require('../../database/mongoManager'); // Cambiado a mongoManager
 const { sendBrandedMessage } = require('../../utils/webhookSender');
 const { resolveEmbedTemplate } = require('../../core/EmbedTemplateService');
 const { classicFromTemplate } = require('../../core/EmbedLayouts');
 const { memberVars } = require('../../core/EmbedCatalog');
 const { publishAlert, resolveChannel, alertSettings } = require('../../core/AlertRouter');
+const { findRecentAuditEntry, resolveAuditExecutor } = require('../../utils/auditLog');
+
+// Pocos intentos y cortos: casi todas las salidas son salidas normales y su
+// aviso no debe esperar ocho segundos.
+const KICK_ATTEMPTS_MS = [0, 1_000, 2_500];
+
+// Discord no avisa de las expulsiones: llegan como una salida más. Solo el
+// registro de auditoría dice si alguien la expulsó, y quién.
+async function findKick(member) {
+  if (member.user?.bot) return null;
+  const entry = await findRecentAuditEntry(member.guild, AuditLogEvent.MemberKick, member.id, { maxAgeMs: 30_000, attemptDelaysMs: KICK_ATTEMPTS_MS }).catch(() => null);
+  if (!entry) return null;
+  return { executor: await resolveAuditExecutor(member.guild, entry), reason: entry.reason || 'Sin motivo' };
+}
 
 // Mismo criterio que en memberAdd: la estructura del diseño es intocable y
 // solo los textos, el color de acento y la imagen salen a la configuración.
@@ -71,13 +85,17 @@ module.exports = {
 
     // Igual que en la entrada: este registro se construía a mano y era el
     // único que no se podía editar ni apagar desde el panel.
-    await publishAlert(member.guild, guildConfig, member.user.bot ? 'log_bot_leave' : 'log_member_leave', {
-      vars: memberVars(member),
+    // Una expulsión va al registro de moderación en vez de a las salidas.
+    const kick = await findKick(member);
+    const kind = kick ? 'log_member_kick' : member.user.bot ? 'log_bot_leave' : 'log_member_leave';
+    await publishAlert(member.guild, guildConfig, kind, {
+      vars: memberVars(member, kick || undefined),
       defaults: { authorIconUrl: member.user.displayAvatarURL() }
     });
   },
   sendGoodbye,
   buildGoodbyePayload,
+  findKick,
   GOODBYE_DEFAULT_TITLE,
   GOODBYE_DEFAULT_IMAGE,
   GOODBYE_DEFAULT_COLOR,
