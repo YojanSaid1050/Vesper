@@ -2965,7 +2965,9 @@ function customFieldMarkup(field = {}, index = 0) {
 }
 
 function customButtonMarkup(button = {}, index = 0) {
-  const type = ['link', 'channel', 'role', 'ticket'].includes(button.type) ? button.type : 'link';
+  const canVerify = state.data?.guild?.tier === 'primary_main';
+  const types = ['link', 'channel', 'role', 'ticket', ...(canVerify || button.type === 'verify' ? ['verify'] : [])];
+  const type = types.includes(button.type) ? button.type : 'link';
   const channels = state.data?.channels || [];
   const roles = state.data?.assignableRoles || [];
   return `
@@ -2978,6 +2980,7 @@ function customButtonMarkup(button = {}, index = 0) {
             <option value="channel"${type === 'channel' ? ' selected' : ''}>Ir a un canal</option>
             <option value="role"${type === 'role' ? ' selected' : ''}>Dar o quitar rol</option>
             <option value="ticket"${type === 'ticket' ? ' selected' : ''}>Abrir ticket</option>
+            ${types.includes('verify') ? `<option value="verify"${type === 'verify' ? ' selected' : ''}>Verificar (entrar al servidor)</option>` : ''}
           </select>
         </div>
         <div class="field">
@@ -3011,6 +3014,7 @@ function customButtonMarkup(button = {}, index = 0) {
           </select>
         </div>
         <span class="hint" data-button-ticket-hint>Usa la configuración actual de Tickets.</span>
+        <span class="hint" data-button-verify-hint>Da el rol de verificación de Embers Void, sin dejar mensaje.</span>
         <button class="button ghost sm" type="button" data-remove-custom-button aria-label="Quitar botón">Quitar</button>
       </div>
     </div>`;
@@ -3034,7 +3038,15 @@ function renderPublicar() {
       description: 'Las que se enviaron desde aquí y siguen en Discord. Ábrelas para cambiarlas o bórralas.',
       ayuda: 'El panel no guarda el texto de las publicaciones: lo lee de Discord al abrirlas. Aparecen las enviadas en los últimos meses, mientras se conserva el historial de cambios.',
       actions: '<button class="button quiet sm" type="button" id="refresh-custom-sent">Actualizar</button>',
-      body: '<div id="custom-sent-list" class="composer-list" aria-live="polite"><p class="hint">Cargando publicaciones…</p></div>'
+      body: `<form id="custom-open-link" class="composer-row-main">
+          <div class="field grow">
+            <label for="custom-open-link-url">Abrir otra publicación de ${botLabel()}</label>
+            <input id="custom-open-link-url" type="url" inputmode="url" placeholder="https://discord.com/channels/…" required>
+            <span class="hint">En Discord: clic derecho sobre el mensaje › Copiar enlace del mensaje. Sirve para las que ${botLabel()} publicó antes de que el panel las registrara.</span>
+          </div>
+          <div class="field"><label>&nbsp;</label><button class="button quiet sm" type="submit">Abrir para editar</button></div>
+        </form>
+        <div id="custom-sent-list" class="composer-list" aria-live="polite"><p class="hint">Cargando publicaciones…</p></div>`
     })}
     ${noChannels ? `<div class="callout danger"><strong>No hay canales disponibles.</strong><span>${botLabel()} necesita Ver canal, Enviar mensajes e Insertar enlaces en al menos un canal de texto.</span></div>` : ''}
     ${card({
@@ -3255,7 +3267,7 @@ function refreshCustomPreview() {
     showThumb: Boolean(draft.embed.thumbnail),
     timestamp: draft.embed.timestamp
   };
-  const actionIcon = { link: '↗', channel: '#', role: '✓', ticket: '🎫' };
+  const actionIcon = { link: '↗', channel: '#', role: '✓', ticket: '🎫', verify: '✓' };
   const buttons = draft.buttons.length
     ? `<div class="discord-components">${draft.buttons.map(button => `<span class="discord-button ${escapeHtml(button.style || 'secondary')}">${button.emoji ? `${escapeHtml(button.emoji)} ` : ''}${escapeHtml(button.label || 'Botón')} <span aria-hidden="true">${actionIcon[button.type] || '↗'}</span></span>`).join('')}</div>`
     : '';
@@ -3312,6 +3324,8 @@ function syncCustomButtonRow(row) {
   if (style) style.hidden = ['link', 'channel'].includes(type);
   const ticketHint = row.querySelector('[data-button-ticket-hint]');
   if (ticketHint) ticketHint.hidden = type !== 'ticket';
+  const verifyHint = row.querySelector('[data-button-verify-hint]');
+  if (verifyHint) verifyHint.hidden = type !== 'verify';
 }
 
 function customSentMarkup(posts) {
@@ -3346,27 +3360,61 @@ async function loadCustomSent(root) {
   }
 }
 
+async function openCustomPost(channelId, messageId) {
+  const result = await api(`/guilds/${state.guildId}/custom-embeds/${channelId}/${messageId}`);
+  if (result.pathPanel) {
+    if (!await confirmDialog({
+      title: 'Choose Your Path',
+      message: 'Este es el panel de roles. Puedo pasar sus textos al inglés en el mismo mensaje, sin tocar sus emojis ni sus botones.',
+      confirmLabel: 'Pasar al inglés'
+    })) return;
+    const done = await api(`/guilds/${state.guildId}/path-panel/translate`, { method: 'POST', body: JSON.stringify({ channelId, messageId }) });
+    toast(done.changed ? 'Choose Your Path ya está en inglés.' : 'Choose Your Path ya estaba en inglés.', 'ok');
+    return;
+  }
+  state.customEdit = { guildId: state.guildId, channelId, messageId, url: result.url, draft: result.draft };
+  renderView();
+  document.querySelector('#form-custom-embed')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// https://discord.com/channels/<servidor>/<canal>/<mensaje> (también ptb. y canary.)
+function parseMessageLink(value, guildId) {
+  const match = String(value || '').trim().match(/^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/channels\/(\d{16,22})\/(\d{16,22})\/(\d{16,22})\/?$/);
+  if (!match) return { error: 'Pega el enlace de un mensaje de Discord (Copiar enlace del mensaje).' };
+  if (match[1] !== String(guildId)) return { error: 'Ese mensaje es de otro servidor.' };
+  return { channelId: match[2], messageId: match[3] };
+}
+
 function bindCustomSent(root) {
   root.querySelector('#refresh-custom-sent')?.addEventListener('click', () => loadCustomSent(root));
+  root.querySelector('#custom-open-link')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const input = root.querySelector('#custom-open-link-url');
+    const link = parseMessageLink(input?.value, state.guildId);
+    if (link.error) return toast(link.error, 'bad');
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    try {
+      await openCustomPost(link.channelId, link.messageId);
+    } catch (error) {
+      toast(error.message, 'bad');
+      if (button?.isConnected) button.disabled = false;
+    }
+  });
   root.querySelector('#custom-sent-list')?.addEventListener('click', async event => {
     const edit = event.target.closest('[data-edit-post]');
     const remove = event.target.closest('[data-delete-post]');
     if (edit) {
       edit.disabled = true;
       try {
-        const { channelId } = edit.dataset;
-        const messageId = edit.dataset.editPost;
-        const result = await api(`/guilds/${state.guildId}/custom-embeds/${channelId}/${messageId}`);
-        state.customEdit = { guildId: state.guildId, channelId, messageId, url: result.url, draft: result.draft };
-        renderView();
-        document.querySelector('#form-custom-embed')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        await openCustomPost(edit.dataset.postChannel, edit.dataset.editPost);
       } catch (error) {
         toast(error.message, 'bad');
         edit.disabled = false;
       }
     }
     if (remove) {
-      const { channelId, postTitle } = remove.dataset;
+      const { postChannel: channelId, postTitle } = remove.dataset;
       const messageId = remove.dataset.deletePost;
       if (!await confirmDialog({
         title: 'Borrar la publicación',
