@@ -577,11 +577,14 @@ body[data-mode="light"] .preview-shell { background: #f2f3f5; color: #2e3338; --
 .discord-body { min-width: 0; flex: 1; }
 .discord-author { display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; margin-bottom: .15rem; }
 .discord-author strong { color: var(--preview-ink); font-size: .93rem; font-weight: 600; }
+/* Etiqueta de app verificada, como la muestra Discord: «✓ APP» sobre azul Discord. */
 .discord-tag {
-  padding: .05rem .3rem; border-radius: .2rem;
-  background: var(--accent); color: var(--accent-ink);
-  font-size: .62rem; font-weight: 700; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: .15rem; align-self: center;
+  height: .95rem; padding: 0 .28rem; border-radius: .2rem;
+  background: #5865F2; color: #fff;
+  font-size: .62rem; font-weight: 600; line-height: 1; letter-spacing: .01em;
 }
+.discord-tag svg { width: .7rem; height: .7rem; flex: none; }
 .discord-time { color: var(--preview-muted); font-size: .72rem; }
 
 .embed-preview {
