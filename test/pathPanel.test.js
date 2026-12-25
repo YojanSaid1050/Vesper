@@ -3,54 +3,44 @@ const assert = require('node:assert/strict');
 const PathPanel = require('../src/core/PathPanel');
 const { colorRoles, countryRoles, gameRoles } = require('../src/config/mainGuild');
 
-test('cualquier componente del panel abre la ventana', () => {
+test('los botones y listas del panel cambian roles directamente', () => {
   for (const id of ['select_color', 'select_country', 'color_red', 'color_remove', 'country_peru', 'game_er', 'platform_pc']) {
     assert.equal(PathPanel.isPathComponent(id), true, id);
   }
   assert.equal(PathPanel.isPathComponent('verify_void'), false);
   assert.equal(PathPanel.isPathComponent('constructor'), false);
+  assert.equal(PathPanel.isPathComponent('path_sw:game_er'), false);
 });
 
-test('la vista privada enciende lo que la persona tiene, con el clic ya aplicado', () => {
-  const owned = new Set([gameRoles.game_hk, colorRoles.color_red]);
-  const wanted = PathPanel.wantedAfterClick(owned, { customId: 'game_er' });
-  assert.equal(wanted.has(gameRoles.game_er), true);
-  const interaction = {
-    guild: { roles: { cache: new Map() } },
-    message: { components: [{ type: 1, components: [{ type: 2, custom_id: 'game_hk', emoji: { id: '42', name: 'hk' } }] }] }
-  };
-  const view = PathPanel.buildPathView(interaction, wanted);
-  const json = JSON.stringify(view.components.map(component => component.toJSON()));
-  const buttons = [...json.matchAll(/"custom_id":"path_sw:(\w+)"[^}]*?"style":(\d)|"style":(\d)[^}]*?"custom_id":"path_sw:(\w+)"/g)]
-    .map(match => [match[1] || match[4], Number(match[2] || match[3])]);
-  const style = Object.fromEntries(buttons);
-  assert.equal(style.game_er, 3, 'encendido');
-  assert.equal(style.game_hk, 3);
-  assert.equal(style.game_ds1, 2, 'apagado');
-  assert.match(json, /"id":"42"/);
-  assert.equal(view.flags & 64, 64, 'solo la ve quien pulsa');
-});
-
-test('pulsar otra vez un juego encendido lo quita', () => {
+test('un toque pone el juego y otro lo quita', () => {
   const owned = new Set([gameRoles.game_er]);
-  assert.equal(PathPanel.wantedAfterClick(owned, { customId: 'path_sw:game_er' }).has(gameRoles.game_er), false);
+  assert.equal(PathPanel.wantedAfterClick(owned, { customId: 'game_er' }).has(gameRoles.game_er), false);
+  assert.equal(PathPanel.wantedAfterClick(owned, { customId: 'game_hk' }).has(gameRoles.game_hk), true);
 });
 
-test('las listas de color y país llevan «sin opción» y la vacían', () => {
+test('las listas cambian el color o el país y «No realm» lo quita', () => {
   const owned = new Set([countryRoles.country_colombia]);
-  const none = PathPanel.wantedAfterClick(owned, { customId: 'path_pick:country', values: ['none'] });
-  assert.equal(none.has(countryRoles.country_colombia), false);
-  const chile = PathPanel.wantedAfterClick(owned, { customId: 'path_pick:country', values: ['country_chile'] });
+  assert.equal(PathPanel.wantedAfterClick(owned, { customId: 'select_country', values: ['none'] }).has(countryRoles.country_colombia), false);
+  const chile = PathPanel.wantedAfterClick(owned, { customId: 'select_country', values: ['country_chile'] });
   assert.equal(chile.has(countryRoles.country_chile), true);
   assert.equal(chile.has(countryRoles.country_colombia), false);
   assert.equal(PathPanel.wantedAfterClick(new Set([colorRoles.color_red]), { customId: 'color_remove' }).has(colorRoles.color_red), false);
-  const view = PathPanel.buildPathView({ guild: { roles: { cache: new Map() } } }, owned);
-  const json = JSON.stringify(view.components.map(component => component.toJSON()));
-  assert.match(json, /"label":"No realm","value":"none","default":false/);
-  assert.match(json, /"label":"No color","value":"none","default":true/);
 });
 
-test('cada pulsación pone o quita el rol y actualiza la misma vista', async () => {
+test('al volver a publicar, las listas ganan «No color» / «No realm» una sola vez', () => {
+  const components = [{ type: 17, components: [
+    { type: 1, components: [{ type: 3, custom_id: 'select_color', options: [{ label: 'Red', value: 'color_red' }] }] },
+    { type: 1, components: [{ type: 3, custom_id: 'select_country', options: [{ label: 'Chile', value: 'country_chile' }] }] }
+  ] }];
+  const once = PathPanel.addNoneOptions(components);
+  const twice = PathPanel.addNoneOptions(once);
+  const selects = twice[0].components.map(row => row.components[0]);
+  assert.deepEqual(selects.map(s => s.options[0].label), ['No color', 'No realm']);
+  assert.deepEqual(selects.map(s => s.options.length), [2, 2]);
+  assert.equal(components[0].components[0].components[0].options.length, 1, 'el original no se toca');
+});
+
+test('cada toque pone o quita el rol con un aviso privado en inglés', async () => {
   const roles = new Set([gameRoles.game_er]);
   const calls = [];
   const memberMock = {
@@ -61,18 +51,24 @@ test('cada pulsación pone o quita el rol y actualiza la misma vista', async () 
     }
   };
   const interaction = {
-    customId: 'path_sw:game_er', user: { id: '1' },
-    guild: { roles: { cache: new Map() }, members: { fetch: async () => memberMock } },
+    customId: 'game_er', user: { id: '1' },
+    guild: { roles: { cache: new Map([[gameRoles.game_er, { name: 'Elden Ring' }]]) }, members: { fetch: async () => memberMock } },
+    message: { components: [] },
     update: async payload => calls.push(['update', payload]),
-    reply: async payload => calls.push(['reply', payload])
+    reply: async payload => calls.push(['reply', payload]),
+    followUp: async payload => calls.push(['followUp', payload]),
+    deleteReply: async () => null
   };
   await PathPanel.handlePathClick(interaction);
-  assert.deepEqual(calls.map(call => call[0]), ['remove', 'update']);
-  assert.equal(roles.has(gameRoles.game_er), false);
-  interaction.customId = 'game_er';
+  assert.deepEqual(calls.map(call => call[0]), ['remove', 'reply']);
+  assert.equal(calls[1][1].content, '✦ Removed **Elden Ring** from your path.');
+  assert.equal(calls[1][1].flags, 64);
   calls.length = 0;
+  interaction.customId = 'select_color';
+  interaction.values = ['color_red'];
   await PathPanel.handlePathClick(interaction);
-  assert.deepEqual(calls.map(call => call[0]), ['add', 'reply'], 'desde el panel público se abre la vista');
+  assert.deepEqual(calls.map(call => call[0]), ['add', 'update', 'followUp']);
+  assert.match(calls[2][1].content, /^✦ Your flame is now/);
 });
 
 test('el panel ya publicado pasa al inglés sin perder adornos, estilo ni emojis', () => {

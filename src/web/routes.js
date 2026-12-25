@@ -940,6 +940,7 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       const panel = PathPanel.mainPanelKind(message);
       if (!panel) throw httpError(400, 'Ese mensaje no es el panel Choose Your Path ni el de reglas.');
       let { components } = PathPanel.translatePanelComponents(message.components);
+      if (panel === 'path') components = PathPanel.addNoneOptions(components);
       if (panel === 'rules') {
         const emoji = channel.guild?.emojis?.cache?.find(item => item.name === PathPanel.VERIFY_EMOJI_NAME);
         components = PathPanel.refreshVerifyEmoji(components, emoji, new Set(context.client.emojis.cache.keys()));
@@ -977,7 +978,11 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       const previous = /^\d{16,22}$/.test(replaceId) ? await channel.messages.fetch(replaceId).catch(() => null) : null;
       if (replaceId && !previous) return res.status(404).json({ error: 'El mensaje que quieres reemplazar ya no existe.' });
       if (previous && !postedByVesper(previous, context.client)) return res.status(400).json({ error: 'Solo reemplazo mensajes que haya escrito Vesper.' });
-      const created = await channel.send(payload);
+      // Sale por el webhook del propio bot, con el nombre y el logo de AnkeBot,
+      // igual que la bienvenida o los boosts. Al ser de la aplicación, Discord
+      // le manda los clics de los botones y las listas.
+      const created = await sendBrandedMessage(channel, payload, { interactive: true, allowedMentions: { parse: [] }, throwOnFailure: true });
+      if (!created?.id) throw httpError(502, 'Discord no aceptó el panel.');
       const removed = previous
         ? (previous.webhookId ? await deleteBrandedMessage(channel, previous.id).catch(() => false) : await previous.delete().then(() => true).catch(() => false))
         : false;
