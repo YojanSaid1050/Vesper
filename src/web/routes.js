@@ -57,6 +57,7 @@ const { selfAssignableRoleIssue } = require('../core/RoleSafetyService');
 const { sendBrandedMessage, editBrandedMessage, deleteBrandedMessage } = require('../utils/webhookSender');
 
 const publicDir = path.join(__dirname, 'public');
+const i18nDir = path.join(__dirname, '..', 'i18n');
 const authLimiter = createRateLimiter({ windowMs: 5 * 60 * 1000, max: 20 });
 const apiLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120 });
 const customPublishLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 10 });
@@ -417,6 +418,8 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
   const trustProxy = proxyValue === 'false' || proxyValue === '0' ? false : proxyValue === 'true' ? 1 : Number(proxyValue);
   app.set('trust proxy', Number.isNaN(trustProxy) ? 1 : trustProxy);
   app.use(securityHeaders);
+  // El traductor y los diccionarios viven junto al bot, que también los usa.
+  app.use('/panel/assets/i18n', express.static(i18nDir, { maxAge: '1h', index: false, dotfiles: 'deny' }));
   app.use('/panel/assets', express.static(publicDir, { maxAge: '1h', index: false, dotfiles: 'deny' }));
   app.get('/panel', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 

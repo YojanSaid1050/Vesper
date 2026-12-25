@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { REST, Routes } = require('discord.js');
 const { commandVisible, webAdminMode } = require('../src/core/CommandVisibilityService');
+const { localizeCommand } = require('../src/core/LanguageService');
 
 // Configuración
 const CLIENT_ID = process.env.CLIENT_ID;
@@ -103,7 +104,7 @@ for (const filePath of commandFiles) {
         console.log(`🌐 Comando administrado desde la web: ${command.data.name}`);
         continue;
       }
-      const jsonCommand = command.data.toJSON();
+      const jsonCommand = localizeCommand(command.data.toJSON());
       const cleanedCommand = cleanCommand(jsonCommand);
       if (command.scope === 'main') mainOnlyCommands.push(cleanedCommand);
       else commands.push(cleanedCommand);

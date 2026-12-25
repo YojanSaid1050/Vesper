@@ -283,6 +283,12 @@ function sanitizeGuildPatch(input, guild, config = null) {
       : roleValue(guild, input[platform].pingRole, `${platform}.pingRole`);
   }
 
+  if (input.general?.language !== undefined) {
+    if (!['es', 'en'].includes(input.general.language)) throw new ValidationError('general.language debe ser «es» o «en».');
+    updates.general ||= {};
+    updates.general.language = input.general.language;
+  }
+
   if (input.general?.botRole !== undefined) {
     updates.general ||= {};
     if (input.general.botRole === null || input.general.botRole === '') updates.general.botRole = null;

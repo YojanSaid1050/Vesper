@@ -50,10 +50,13 @@ function escapeHtml(value) {
     .replaceAll("'", '&#039;');
 }
 
+// Fechas y números en el idioma que eligió la persona (i18n.js lo deja en <html lang>).
+const LOCALE = document.documentElement.lang === 'en' ? 'en-US' : 'es-CO';
+
 function formatDate(value) {
   if (!value) return '—';
   try {
-    return new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+    return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
   } catch {
     return '—';
   }
@@ -61,7 +64,7 @@ function formatDate(value) {
 
 function formatNumber(value) {
   const number = Number(value);
-  return Number.isFinite(number) ? number.toLocaleString('es-CO') : '—';
+  return Number.isFinite(number) ? number.toLocaleString(LOCALE) : '—';
 }
 
 function toast(message, kind = 'ok') {
@@ -377,7 +380,7 @@ function musicSourcesCallout(sources) {
   const order = (sources.order || []).map(key => SOURCE_NAMES[key] || key).join(' → ');
   const extras = [sources.cookies ? 'cookies de YouTube' : null, sources.proxy ? 'proxy' : null].filter(Boolean);
   const blocked = sources.youtubeBlocked
-    ? ` YouTube no responde ahora mismo: hasta las ${new Date(sources.youtubeBlockedUntil).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: false })} las canciones salen de la siguiente fuente.`
+    ? ` YouTube no responde ahora mismo: hasta las ${new Date(sources.youtubeBlockedUntil).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: false })} las canciones salen de la siguiente fuente.`
     : '';
   return `
     <div class="callout ${sources.youtubeBlocked ? 'warn' : 'info'}">
@@ -1432,7 +1435,7 @@ function renderMemberHome() {
 // Inicio de quien administra: un tablero. Arriba, cuatro cifras; en medio,
 // la actividad de la semana, el estado del bot y lo pendiente; abajo, la
 // preparación y la rejilla de funciones con sus interruptores.
-const DIAS_CORTOS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+const DIAS_CORTOS = LOCALE === 'en-US' ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'] : ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 const DAY_MS = 86_400_000;
 
 function sectionReachable(id) {
@@ -1486,7 +1489,7 @@ function activityCard() {
     const height = day.total ? Math.max(28, Math.round((day.total / max) * 100)) : 56;
     // Con prefijo is-: .empty ya es la caja punteada de «no hay nada».
     const kind = !day.total ? 'is-empty' : index === peak ? 'is-peak' : index === 6 ? 'is-today' : '';
-    const fecha = day.date.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+    const fecha = day.date.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
     const detalle = `${fecha}: ${day.cases} ${day.cases === 1 ? 'caso' : 'casos'} y ${day.suggestions} ${day.suggestions === 1 ? 'sugerencia' : 'sugerencias'}`;
     return `
       <li class="dash-bar ${kind}" title="${escapeHtml(detalle)}">
@@ -3278,7 +3281,7 @@ function refreshCustomPreview() {
     .reduce((sum, text) => sum + text.length, 0);
   const usage = document.querySelector('#custom-embed-usage');
   if (usage) {
-    usage.textContent = `${total.toLocaleString('es-CO')} / 6.000 caracteres del embed · ${draft.embed.fields.length}/25 campos · ${draft.buttons.length}/20 botones · ${draft.roleMenu.enabled ? `${draft.roleMenu.roles.length}/25 roles` : 'sin menú de roles'}`;
+    usage.textContent = `${total.toLocaleString(LOCALE)} / 6.000 caracteres del embed · ${draft.embed.fields.length}/25 campos · ${draft.buttons.length}/20 botones · ${draft.roleMenu.enabled ? `${draft.roleMenu.roles.length}/25 roles` : 'sin menú de roles'}`;
     usage.classList.toggle('danger', total > 6000);
   }
 }
@@ -4280,8 +4283,31 @@ function renderModulos() {
         <p class="hint">Solo tú ves este botón: el plan decide cuánto trabaja el bot por este servidor.</p>` : ''}`
   });
 
+  // El idioma del bot en Discord. Es distinto del idioma de esta página, que
+  // cada persona elige arriba con ES · EN.
+  const language = config.general?.language === 'en' ? 'en' : 'es';
+  const languageCard = card({
+    eyebrow: 'Idioma',
+    title: 'Idioma del bot en este servidor',
+    description: `En qué idioma habla ${botLabel()} en Discord: respuestas, botones, avisos, bienvenidas y registros. Lo que hayas escrito tú en los mensajes no se traduce.`,
+    body: `
+      <form id="form-language" class="form">
+        <div class="field">
+          <label for="general-language">Idioma del bot</label>
+          <select id="general-language" data-no-i18n>
+            <option value="es"${language === 'es' ? ' selected' : ''}>Español</option>
+            <option value="en"${language === 'en' ? ' selected' : ''}>English</option>
+          </select>
+          <span class="hint">Los comandos aparecen en inglés a quien usa Discord en inglés, sea cual sea este ajuste.</span>
+        </div>
+        ${formActions('Guardar idioma')}
+      </form>`
+  });
+
   return `
     ${planCard}
+
+    ${languageCard}
 
     ${card({
       eyebrow: 'Módulos',
@@ -5217,6 +5243,11 @@ function bindModulos(root) {
       moderatorRoles: selectedValues($('#roles-moderator')),
       musicDjRoles: selectedValues($('#roles-dj'))
     } }, 'Permisos actualizados.', event.submitter);
+  });
+
+  root.querySelector('#form-language')?.addEventListener('submit', event => {
+    event.preventDefault();
+    saveConfig({ general: { language: $('#general-language').value === 'en' ? 'en' : 'es' } }, 'Idioma guardado.', event.submitter);
   });
 
   root.querySelector('#form-general')?.addEventListener('submit', event => {
