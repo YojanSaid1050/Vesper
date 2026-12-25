@@ -63,6 +63,7 @@ const APORTA = {
   log_timeout_off: { ...MIEMBRO, executor: 'Moderador' },
   log_ban_added: { ...MIEMBRO, executor: 'Moderador', reason: 'spam' },
   log_ban_removed: { ...MIEMBRO, executor: 'Moderador' },
+  log_member_kick: { ...MIEMBRO, executor: 'Moderador', reason: 'spam' },
   automod_notice: { ...MIEMBRO, reason: 'enlace', case: 'A1B2' },
   automod_dm: { ...MIEMBRO, reason: 'enlace', case: 'A1B2' },
   log_message_deleted: { ...MIEMBRO, executor: 'Moderador', channel: '<#333>', channelName: 'general', content: 'hola' },

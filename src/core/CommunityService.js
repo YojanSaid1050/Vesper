@@ -18,6 +18,7 @@ const { getGuildConfig } = require('../database/mongoManager');
 const { isApprovedGuild, isModuleEnabledConfig } = require('../config/guildPolicy');
 const { selfAssignableRoleIssue } = require('./RoleSafetyService');
 const { sendBrandedMessage, editBrandedMessage, deleteBrandedMessage } = require('../utils/webhookSender');
+const { doneQuietly } = require('../utils/quietDone');
 
 const ticketLocks = new Set();
 const ticketCloseLocks = new Set();
@@ -137,7 +138,8 @@ async function createTicket(interaction, subject) {
       )],
       allowedMentions: { users: [interaction.user.id], roles: [] }
     }, { interactive: true });
-    return interaction.editReply({ content: `✅ Ticket creado: ${channel}` });
+    // El enlace es el resultado: dice dónde está el ticket nuevo.
+    return interaction.editReply({ content: `Tu ticket: ${channel}` });
   } finally {
     ticketLocks.delete(lockKey);
   }
@@ -214,7 +216,7 @@ async function closeTicket(interaction, ticketId, reason = '') {
     });
     await channel.setName(`cerrado-${safeChannelName(ticket.ticketId)}`).catch(() => null);
     await sendBrandedMessage(channel, { embeds: [new EmbedBuilder().setTitle('☾ Ticket cerrado').setDescription(String(reason || 'Sin motivo indicado').slice(0, 500)).setColor(0x6B7280).setTimestamp()], allowedMentions: { parse: [] } }).catch(() => null);
-    return interaction.editReply({ content: `✅ Ticket **${ticket.ticketId}** cerrado y transcripción generada.` });
+    return doneQuietly(interaction);
   } finally {
     ticketCloseLocks.delete(lockKey);
   }
@@ -262,7 +264,9 @@ async function handleSelfRoles(interaction) {
   if (add.length) await interaction.member.roles.add(add, 'Autorroles de Vesper');
   if (remove.length) await interaction.member.roles.remove(remove, 'Autorroles de Vesper');
   const skipped = allowedIds.size - manageable.length;
-  return interaction.editReply({ content: `✅ Roles actualizados: ${add.length} añadido(s), ${remove.length} retirado(s).${skipped ? ` ${skipped} rol(es) no eran administrables.` : ''}` });
+  // Los roles ya se ven en el perfil: solo se avisa de los que no se pudieron tocar.
+  if (!skipped) return doneQuietly(interaction);
+  return interaction.editReply({ content: `${skipped === 1 ? 'Un rol no se pudo cambiar' : `${skipped} roles no se pudieron cambiar`}: están por encima del de Vesper o los gestiona otra app.` });
 }
 
 async function createSuggestion(interaction, text) {
@@ -292,7 +296,8 @@ async function createSuggestion(interaction, text) {
   }
   suggestionCooldowns.set(cooldownKey, Date.now() + 60_000);
   setTimeout(() => suggestionCooldowns.delete(cooldownKey), 60_000).unref?.();
-  return interaction.editReply({ content: `✅ Sugerencia publicada: https://discord.com/channels/${interaction.guildId}/${channel.id}/${message.id}` });
+  // La sugerencia ya se ve en su canal.
+  return doneQuietly(interaction);
 }
 
 async function reviewSuggestion(guild, messageId, status, reviewerId, note) {
