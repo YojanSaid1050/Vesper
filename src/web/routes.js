@@ -903,7 +903,8 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       const { message } = await fetchSentPost(context, req.params.channelId, req.params.messageId);
       // El panel Choose Your Path no es una publicación del compositor: el
       // navegador ofrece pasarlo al inglés en su sitio.
-      if (isMainGuild(req.params.guildId) && PathPanel.isPathPanelMessage(message)) return res.json({ pathPanel: true, url: message.url });
+      const panel = isMainGuild(req.params.guildId) ? PathPanel.mainPanelKind(message) : null;
+      if (panel) return res.json({ pathPanel: true, panel, url: message.url });
       return res.json({ draft: draftFromMessage(message, { guildId: req.params.guildId }), url: message.url });
     } catch (error) { return next(error); }
   });
@@ -935,8 +936,13 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para publicar.' });
       if (!isMainGuild(req.params.guildId)) return res.status(404).json({ error: 'Choose Your Path solo existe en Embers Void.' });
       const { channel, message } = await fetchSentPost(context, String(req.body?.channelId || ''), String(req.body?.messageId || ''));
-      if (!PathPanel.isPathPanelMessage(message)) throw httpError(400, 'Ese mensaje no es el panel Choose Your Path.');
-      const { components } = PathPanel.translatePanelComponents(message.components);
+      const panel = PathPanel.mainPanelKind(message);
+      if (!panel) throw httpError(400, 'Ese mensaje no es el panel Choose Your Path ni el de reglas.');
+      let { components } = PathPanel.translatePanelComponents(message.components);
+      if (panel === 'rules') {
+        const emoji = channel.guild?.emojis?.cache?.find(item => item.name === PathPanel.VERIFY_EMOJI_NAME);
+        components = PathPanel.refreshVerifyEmoji(components, emoji, new Set(context.client.emojis.cache.keys()));
+      }
       // Primero el nuevo: si Discord lo rechaza, el viejo sigue en su sitio.
       const created = await context.client.rest.post(Routes.channelMessages(channel.id), {
         body: { components, flags: MessageFlags.IsComponentsV2, allowed_mentions: { parse: [] } }
@@ -944,7 +950,7 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       const removed = message.webhookId
         ? await deleteBrandedMessage(channel, message.id).catch(() => false)
         : await message.delete().then(() => true).catch(() => false);
-      await recordAudit(req, req.params.guildId, 'pathPanel.republish', created.id, { channelId: channel.id, previous: message.id, removed: Boolean(removed) })
+      await recordAudit(req, req.params.guildId, 'pathPanel.republish', created.id, { channelId: channel.id, panel, previous: message.id, removed: Boolean(removed) })
         .catch(error => console.error('❌ No se pudo auditar pathPanel.republish:', error));
       return res.json({ ok: true, removed: Boolean(removed), url: `https://discord.com/channels/${req.params.guildId}/${channel.id}/${created.id}` });
     } catch (error) { return next(error); }

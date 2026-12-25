@@ -3363,13 +3363,17 @@ async function loadCustomSent(root) {
 async function openCustomPost(channelId, messageId) {
   const result = await api(`/guilds/${state.guildId}/custom-embeds/${channelId}/${messageId}`);
   if (result.pathPanel) {
+    const rules = result.panel === 'rules';
+    const title = rules ? 'Reglas' : 'Choose Your Path';
     if (!await confirmDialog({
-      title: 'Choose Your Path',
-      message: 'Este es el panel de roles. Lo publico de nuevo en el mismo canal, con los textos en inglés y los mismos emojis y botones, y borro el anterior. Así no queda la marca «(editado)».',
+      title,
+      message: rules
+        ? 'Este es el panel de reglas. Lo publico de nuevo en el mismo canal con el título en inglés, las reglas en español, el emoji EmbraceTheVoid del servidor en el botón, y borro el anterior. Así no queda la marca «(editado)».'
+        : 'Este es el panel de roles. Lo publico de nuevo en el mismo canal, con los textos en inglés y los mismos emojis y botones, y borro el anterior. Así no queda la marca «(editado)».',
       confirmLabel: 'Publicar de nuevo'
     })) return;
     const done = await api(`/guilds/${state.guildId}/path-panel/republish`, { method: 'POST', body: JSON.stringify({ channelId, messageId }) });
-    toast(done.removed ? 'Choose Your Path publicado de nuevo.' : 'Publiqué el nuevo, pero no pude borrar el anterior: bórralo en Discord.', done.removed ? 'ok' : 'bad');
+    toast(done.removed ? `${title}: publicado de nuevo.` : 'Publiqué el nuevo, pero no pude borrar el anterior: bórralo en Discord.', done.removed ? 'ok' : 'bad');
     return;
   }
   state.customEdit = { guildId: state.guildId, channelId, messageId, url: result.url, draft: result.draft };
