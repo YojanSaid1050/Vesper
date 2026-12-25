@@ -2604,9 +2604,7 @@
  "❌ **{0}** · YouTube no deja usarlo ahora mismo": "❌ **{0}** · YouTube won't allow it right now",
  "❌ Acción cancelada.": "❌ Action cancelled.",
  "❌ Ahora mismo no se puede sacar música de ningún sitio. Inténtalo en unos minutos.": "❌ Music can't be fetched from anywhere right now. Try again in a few minutes.",
- "❌ El canal **{0}** no está entre las cuentas que sigue el bot.\n\nUsa /twitch-list para ver los canales que sigue.": "❌ Channel **{0}** isn't among the accounts the bot follows.\n\nUse /twitch-list to see the channels it follows.",
  "❌ El canal `{0}` no está entre las cuentas que sigue el bot.\n\nUsa `/twitch-list` para ver los canales que sigue.": "❌ Channel `{0}` isn't among the accounts the bot follows.\n\nUse `/twitch-list` to see the channels it follows.",
- "❌ El usuario **@{0}** no está entre las cuentas que sigue el bot.\n\nUsa /tiktok-list para ver los cuentas que sigue.": "❌ User **@{0}** isn't among the accounts the bot follows.\n\nUse /tiktok-list to see the accounts it follows.",
  "❌ El usuario `{0}` no está entre las cuentas que sigue el bot.\n\nUsa `/tiktok-list` para ver los cuentas que sigue.": "❌ User `{0}` isn't among the accounts the bot follows.\n\nUse `/tiktok-list` to see the accounts it follows.",
  "❌ Ese enlace no lleva a una imagen. Copia el enlace de una imagen (JPG, PNG, GIF o WEBP) que se pueda abrir sin iniciar sesión.": "❌ That link doesn't lead to an image. Copy the link of an image (JPG, PNG, GIF or WEBP) that opens without signing in.",
  "❌ Este comando solo puede usarse en un servidor.": "❌ This command can only be used on a server.",
@@ -2623,7 +2621,6 @@
  "❌ No pude restablecer la configuración. {0}": "❌ I couldn't reset the settings. {0}",
  "❌ No se encontró el canal **{0}** en Twitch.\n\nVerifica que el nombre sea correcto.": "❌ Channel **{0}** wasn't found on Twitch.\n\nMake sure the name is correct.",
  "❌ No se encontró el canal **{0}** en YouTube.\n\nVerifica que el nombre, handle o URL sea correcto.": "❌ Channel **{0}** wasn't found on YouTube.\n\nMake sure the name, handle or URL is correct.",
- "❌ No se encontró el canal **{0}** entre las cuentas que sigue el bot.\n\nUsa /youtube-list para ver los canales que sigue.": "❌ Channel **{0}** wasn't found among the accounts the bot follows.\n\nUse /youtube-list to see the channels it follows.",
  "❌ No se encontró el canal `{0}` en Twitch.": "❌ Channel `{0}` wasn't found on Twitch.",
  "❌ No se encontró el canal `{0}` en YouTube.\n\nRevisa el nombre o pega el enlace del canal.": "❌ Channel `{0}` wasn't found on YouTube.\n\nCheck the name or paste the channel link.",
  "❌ No se encontró el canal `{0}` entre las cuentas que sigue el bot.\n\nUsa `/youtube-list` para ver los canales que sigue.": "❌ Channel `{0}` wasn't found among the accounts the bot follows.\n\nUse `/youtube-list` to see the channels it follows.",
@@ -2729,5 +2726,14 @@
  "🛡️ ¿Cómo quieres la sala?": "🛡️ How do you want the room?",
  "🧩 Módulos": "🧩 Modules",
  "🧪 COMANDOS DE PRUEBA": "🧪 TEST COMMANDS",
- "🧭 Lector de videos: {0}.": "🧭 Video reader: {0}."
+ "🧭 Lector de videos: {0}.": "🧭 Video reader: {0}.",
+ "❌ El canal **{0}** no está entre las cuentas que sigue el bot.\n\nLos canales que sigue están en «Avisos de redes» del panel (/panel).": "❌ Channel **{0}** isn't among the accounts the bot follows.\n\nThe channels it follows are under “Social alerts” in the panel (/panel).",
+ "❌ El usuario **@{0}** no está entre las cuentas que sigue el bot.\n\nLas cuentas que sigue están en «Avisos de redes» del panel (/panel).": "❌ User **@{0}** isn't among the accounts the bot follows.\n\nThe accounts it follows are under “Social alerts” in the panel (/panel).",
+ "❌ No se encontró el canal **{0}** entre las cuentas que sigue el bot.\n\nLos canales que sigue están en «Avisos de redes» del panel (/panel).": "❌ Channel **{0}** wasn't found among the accounts the bot follows.\n\nThe channels it follows are under “Social alerts” in the panel (/panel).",
+ "⚙️ Se configura en el panel web: usa **/panel** y entra en **Avisos de redes**.": "⚙️ This is set up in the web panel: use **/panel** and open **Social alerts**.",
+ "⚙️ Se configura en el panel web: usa **/panel** y entra en **Apariencia**.": "⚙️ This is set up in the web panel: use **/panel** and open **Appearance**.",
+ "🎭 **Whispers - TikTok**": "🎭 **Whispers - TikTok**",
+ "Usuario consultado": "User to look up",
+ "Usuario advertido": "User to warn",
+ "🧪 En el panel web ves cómo queda cada aviso y mensaje antes de publicarlo: usa **/panel**.": "🧪 In the web panel you can see how each alert and message looks before posting it: use **/panel**."
 }

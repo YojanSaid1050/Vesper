@@ -9,6 +9,17 @@ de abajo (hasta la 3.9.9) son el historial de desarrollo previo.
   funciones separadas en Gratis y Premium, iconos dibujados, pasos 01 · 02 · 03
   y textos nuevos en Planes.
 
+### Menú de comandos más corto
+
+- **De 54 comandos a 11:** se quitaron los 43 que hacían lo mismo que el panel
+  web (canales, avisos de redes, nombre y logo, módulos, música, salas,
+  comunidad). Quedan `/panel`, `/musica`, `/ticket`, `/sugerir`, `/caso`,
+  `/clear`, `/advertir`, `/aislar`, `/sanciones`, `/vesper-control` y
+  `/vesper-datos`. La lista y dónde se hace ahora cada cosa está en COMANDOS.md.
+- `/resetconfig` y `/resetalldb` ya no existen: borraban toda la configuración
+  de golpe y no se podía deshacer.
+- `/vesper-datos` ya solo aparece en Embers Void, que es donde funciona.
+
 ### Embers Void: la comunidad en inglés, el equipo en español
 
 - **Nombres de fábrica:** Embers Void trae «Vesper» como nombre visible y

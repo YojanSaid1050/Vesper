@@ -3,7 +3,7 @@
 // El idioma del bot en cada servidor.
 //
 // Vesper se escribe en español. Cuando un servidor elige inglés (en el panel
-// o con /idioma), lo que el bot manda a Discord —respuestas a comandos,
+// web), lo que el bot manda a Discord —respuestas a comandos,
 // botones, ventanas, avisos de redes, bienvenidas, registros…— pasa por el
 // diccionario justo antes de salir. Se engancha en un solo sitio, la conexión
 // del bot con Discord, para no tener que tocar cada comando y para que lo que

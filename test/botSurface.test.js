@@ -399,7 +399,7 @@ function isProgrammingError(error) {
 /* ---------------------------------------------------------------- */
 
 test('todos los comandos se cargan y declaran una forma válida', () => {
-  assert.ok(commandFiles.length >= 40, `se esperaban al menos 40 comandos, hay ${commandFiles.length}`);
+  assert.ok(commandFiles.length >= 10, `se esperaban al menos 10 comandos, hay ${commandFiles.length}`);
   const names = new Map();
 
   for (const file of commandFiles) {
@@ -571,7 +571,7 @@ test('el catálogo de comandos encaja con los límites de registro de Discord', 
   const { commandAvailable } = require('../src/config/guildPolicy');
 
   const commands = commandFiles.map(file => require(file));
-  const globals = commands.filter(command => command.scope !== 'main' && commandVisible(command));
+  const globals = commands.filter(command => !['main', 'primary_main'].includes(command.scope) && commandVisible(command));
   const mains = commands.filter(command => command.scope === 'main' && commandVisible(command));
 
   assert.ok(globals.length <= 100, 'Discord no admite más de 100 comandos globales');
