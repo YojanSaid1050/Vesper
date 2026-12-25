@@ -6,6 +6,7 @@ const {
   StringSelectMenuBuilder
 } = require('discord.js');
 const { isPrivateHostname } = require('../utils/imageUrlValidator');
+const { isMainGuild } = require('../config/guildPolicy');
 
 class CustomEmbedError extends Error {
   constructor(message) {
@@ -22,7 +23,10 @@ const LIMITS = Object.freeze({
   roleMenuPlaceholder: 150, componentRows: 5, url: 500, embedTotal: 6000
 });
 
-const BUTTON_TYPES = new Set(['link', 'channel', 'role', 'ticket']);
+// «verify» es el botón de entrada de Embers Void (Embrace the Void): da el rol
+// de verificación sin dejar mensaje. Solo se puede publicar en ese servidor.
+const BUTTON_TYPES = new Set(['link', 'channel', 'role', 'ticket', 'verify']);
+const VERIFY_CUSTOM_ID = 'verify_void';
 const ROLE_ACTIONS = new Set(['toggle', 'add', 'remove']);
 const ROLE_MENU_MODES = new Set(['toggle', 'add', 'remove', 'exclusive']);
 const BUTTON_STYLES = Object.freeze({
@@ -189,6 +193,9 @@ function sanitizeCustomEmbed(input) {
   if (result.buttons.filter(button => button.type === 'ticket').length > 1) {
     throw new CustomEmbedError('Añade un solo botón para abrir tickets en cada publicación.');
   }
+  if (result.buttons.filter(button => button.type === 'verify').length > 1) {
+    throw new CustomEmbedError('Añade un solo botón de verificación en cada publicación.');
+  }
   if (result.embed.url && !result.embed.title) throw new CustomEmbedError('Escribe un título antes de añadirle un enlace.');
   if ((result.embed.author.url || result.embed.author.iconUrl) && !result.embed.author.name) throw new CustomEmbedError('Escribe el nombre del autor antes de añadir su enlace o icono.');
   if (result.embed.footer.iconUrl && !result.embed.footer.text) throw new CustomEmbedError('Escribe el pie antes de añadirle un icono.');
@@ -204,6 +211,9 @@ function sanitizeCustomEmbed(input) {
 
 function buildCustomEmbedPayload(input, { guildId } = {}) {
   const safe = sanitizeCustomEmbed(input);
+  if (safe.buttons.some(button => button.type === 'verify') && !isMainGuild(guildId)) {
+    throw new CustomEmbedError('El botón de verificación solo existe en Embers Void.');
+  }
   const embed = new EmbedBuilder().setColor(safe.embed.color);
   if (safe.embed.author.name) embed.setAuthor({ name: safe.embed.author.name, ...(safe.embed.author.url ? { url: safe.embed.author.url } : {}), ...(safe.embed.author.iconUrl ? { iconURL: safe.embed.author.iconUrl } : {}) });
   if (safe.embed.title) embed.setTitle(safe.embed.title);
@@ -233,6 +243,8 @@ function buildCustomEmbedPayload(input, { guildId } = {}) {
         component.setStyle(ButtonStyle.Link).setURL(`https://discord.com/channels/${guildId}/${button.channelId}`);
       } else if (button.type === 'role') {
         component.setStyle(BUTTON_STYLES[button.style]).setCustomId(`vesper_role:${button.roleAction}:${button.roleId}:${offset + rowIndex}`);
+      } else if (button.type === 'verify') {
+        component.setStyle(BUTTON_STYLES[button.style]).setCustomId(VERIFY_CUSTOM_ID);
       } else component.setStyle(BUTTON_STYLES[button.style]).setCustomId('community_ticket_open');
       return component;
     }));
@@ -250,7 +262,7 @@ function buildCustomEmbedPayload(input, { guildId } = {}) {
   if (rows.length) payload.components = rows;
 
   const assignableRoleIds = [...new Set([...safe.buttons.filter(button => button.type === 'role').map(button => button.roleId), ...(safe.roleMenu?.roles || []).map(role => role.roleId)])];
-  const interactive = safe.buttons.some(button => ['role', 'ticket'].includes(button.type)) || Boolean(safe.roleMenu);
+  const interactive = safe.buttons.some(button => ['role', 'ticket', 'verify'].includes(button.type)) || Boolean(safe.roleMenu);
   return {
     channelId: safe.channelId,
     payload,
@@ -312,6 +324,7 @@ function draftFromMessage(message, { guildId } = {}) {
         else if (data.url) buttons.push({ ...base, type: 'link', url: data.url });
         else if (roleButton) buttons.push({ ...base, type: 'role', roleAction: roleButton[1], roleId: roleButton[2] });
         else if (data.custom_id === 'community_ticket_open') buttons.push({ ...base, type: 'ticket' });
+        else if (data.custom_id === VERIFY_CUSTOM_ID) buttons.push({ ...base, type: 'verify' });
       } else if (data.type === 3) {
         const mode = String(data.custom_id || '').match(/^vesper_roles:(toggle|add|remove|exclusive)$/);
         if (!mode) continue;

@@ -162,3 +162,41 @@ test('una publicación enviada se puede abrir de nuevo en el compositor', () => 
   assert.deepEqual(rebuilt.payload.components.map(row => row.toJSON()), message.components);
   assert.deepEqual(rebuilt.payload.embeds[0].toJSON(), message.embeds[0]);
 });
+
+test('el botón de verificación de Embers Void se conserva al editar y solo vale allí', () => {
+  const previous = process.env.MAIN_GUILD_ID;
+  process.env.MAIN_GUILD_ID = '111111111111111111';
+  try {
+    const input = {
+      channelId: '123456789012345678',
+      embed: { title: 'Rules Of The Realm', description: 'I. Respeto ante todo' },
+      buttons: [{ type: 'verify', label: 'Embrace the Void', emoji: '<:embrace_the_void:623456789012345678>', style: 'secondary' }]
+    };
+    const built = buildCustomEmbedPayload(input, { guildId: '111111111111111111' });
+    const [button] = built.payload.components[0].toJSON().components;
+    assert.equal(button.custom_id, 'verify_void');
+    assert.equal(button.emoji.id, '623456789012345678');
+    assert.equal(built.hasInteractiveComponents, true);
+
+    // Un mensaje viejo publicado con un script trae el mismo custom_id.
+    const { draftFromMessage } = require('../src/core/CustomEmbedService');
+    const draft = draftFromMessage({ embeds: built.payload.embeds.map(e => e.toJSON()), components: built.payload.components.map(r => r.toJSON()) }, { guildId: '111111111111111111' });
+    assert.equal(draft.buttons[0].type, 'verify');
+    assert.equal(draft.buttons[0].label, 'Embrace the Void');
+
+    assert.throws(() => buildCustomEmbedPayload(input, { guildId: '999999999999999999' }), /solo existe en Embers Void/);
+    assert.throws(() => buildCustomEmbedPayload({ ...input, buttons: [input.buttons[0], input.buttons[0]] }, { guildId: '111111111111111111' }), /un solo botón de verificación/);
+  } finally {
+    if (previous === undefined) delete process.env.MAIN_GUILD_ID;
+    else process.env.MAIN_GUILD_ID = previous;
+  }
+});
+
+test('el panel solo abre por enlace mensajes escritos por Vesper', () => {
+  const { postedByVesper } = require('../src/web/routes');
+  const client = { user: { id: '700000000000000001' } };
+  assert.equal(postedByVesper({ author: { id: '700000000000000001' } }, client), true);
+  assert.equal(postedByVesper({ author: { id: '800000000000000002' }, webhookId: '9', applicationId: '700000000000000001' }, client), true);
+  assert.equal(postedByVesper({ author: { id: '800000000000000002' }, webhookId: '9', applicationId: null }, client), false);
+  assert.equal(postedByVesper({ author: { id: '800000000000000002' } }, client), false);
+});
