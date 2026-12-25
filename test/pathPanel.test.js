@@ -67,8 +67,8 @@ test('cada toque pone o quita el rol con un aviso privado en inglés', async () 
   interaction.customId = 'select_color';
   interaction.values = ['color_red'];
   await PathPanel.handlePathClick(interaction);
-  assert.deepEqual(calls.map(call => call[0]), ['add', 'update', 'followUp']);
-  assert.match(calls[2][1].content, /^✦ Your flame is now/);
+  assert.deepEqual(calls.map(call => call[0]), ['add', 'reply'], 'el panel no se vuelve a dibujar');
+  assert.match(calls[1][1].content, /^✦ Your flame is now/);
   assert.equal(PathPanel.describeChanges({ add: [], remove: [] }, 'select_color', new Map([[colorRoles.color_red, { name: 'Crimson' }]]), ['color_red']), '✦ Your flame is already **Crimson**.');
 });
 
