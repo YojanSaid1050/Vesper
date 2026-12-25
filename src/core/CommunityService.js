@@ -239,7 +239,7 @@ async function publishSelfRolePanel(guild, channel, roles) {
     menu.addOptions(option);
   }
   return sendBrandedMessage(channel, {
-    embeds: [new EmbedBuilder().setTitle('✦ Elige tus roles').setDescription('Elige uno o varios roles. Si ya tienes uno, te lo quito; si no, te lo doy.').setColor(0x7C3AED)],
+    embeds: [new EmbedBuilder().setTitle('✦ Elige tus roles').setDescription('Elige uno o varios roles. Se abrirá una vista solo para ti con los que ya tienes.').setColor(0x7C3AED)],
     components: [new ActionRowBuilder().addComponents(menu)],
     allowedMentions: { parse: [] }
   }, { interactive: true, throwOnFailure: true });
@@ -249,24 +249,9 @@ async function handleSelfRoles(interaction) {
   if (!isApprovedGuild(interaction.guildId)) return interaction.reply({ content: 'Esta función no está disponible en este servidor.', flags: 64 });
   const config = await getGuildConfig(interaction.guildId);
   if (!isModuleEnabledConfig(config, 'selfroles')) return interaction.reply({ content: 'Los autorroles están desactivados.', flags: 64 });
-  const configured = config.community?.selfRoles?.roles || [];
-  const allowedIds = new Set(configured.map(item => String(item.roleId)));
-  const selected = new Set(interaction.values.filter(id => allowedIds.has(id)));
-  const me = interaction.guild.members.me;
-  if (!me?.permissions?.has(PermissionFlagsBits.ManageRoles)) return interaction.reply({ content: 'No puedo gestionar roles.', flags: 64 });
-  const manageable = [...allowedIds].filter(id => {
-    const role = interaction.guild.roles.cache.get(id);
-    return !selfAssignableRoleIssue(role, interaction.guild, me);
-  });
-  const add = manageable.filter(id => selected.has(id) && !interaction.member.roles.cache.has(id));
-  const remove = manageable.filter(id => selected.has(id) && interaction.member.roles.cache.has(id));
-  await interaction.deferReply({ flags: 64 });
-  if (add.length) await interaction.member.roles.add(add, 'Autorroles de Vesper');
-  if (remove.length) await interaction.member.roles.remove(remove, 'Autorroles de Vesper');
-  const skipped = allowedIds.size - manageable.length;
-  // Los roles ya se ven en el perfil: solo se avisa de los que no se pudieron tocar.
-  if (!skipped) return doneQuietly(interaction);
-  return interaction.editReply({ content: `${skipped === 1 ? 'Un rol no se pudo cambiar' : `${skipped} roles no se pudieron cambiar`}: están por encima del de Vesper o los gestiona otra app.` });
+  // Se aplica el clic y se abre la vista privada con lo que la persona tiene.
+  const { handleCustomRoleMenu } = require('./CustomComponentService');
+  return handleCustomRoleMenu(interaction, { mode: 'toggle' });
 }
 
 async function createSuggestion(interaction, text) {

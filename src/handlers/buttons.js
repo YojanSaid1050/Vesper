@@ -66,7 +66,7 @@ async function handleButton(interaction, client) {
     if (await handleTempVoiceButton(interaction)) return;
   }
 
-  if (customId.startsWith('vesper_role:')) {
+  if (customId.startsWith('vesper_role:') || customId.startsWith('vesper_rsw:')) {
     const { handleCustomRoleButton } = require('../core/CustomComponentService');
     if (await handleCustomRoleButton(interaction)) return;
   }
