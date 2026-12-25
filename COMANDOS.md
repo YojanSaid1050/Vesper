@@ -1,96 +1,59 @@
-# Comandos de Vesper: quién los ve y cuáles ya sobran
+# Comandos de Vesper
 
-Referencia de los 51 comandos registrados, con quién puede verlos en Discord y
-cuáles quedan cubiertos por el panel web.
+En Discord quedan solo los comandos de uso diario. Todo lo de configurar
+(canales, avisos de redes, nombre y logo, módulos, música, salas, comunidad)
+se hace en el panel web, que se abre con `/panel`.
 
-## Cómo decide Discord quién ve cada comando
+Cada comando tiene su nombre en español y en inglés. Discord enseña uno u otro
+según el idioma de la aplicación de cada persona.
 
-Hay dos filtros encadenados, y conviene no confundirlos:
+## Para todos
 
-1. **`setDefaultMemberPermissions`** — lo aplica **Discord**. Un comando marcado
-   con `Administrator` sencillamente *no aparece* en el menú de quien no es
-   administrador. Es el filtro visual.
-2. **`capability`** — lo aplica **Vesper** al ejecutarse. Aunque alguien
-   consiga invocar el comando, se comprueba el permiso otra vez contra los roles
-   configurados. Es el filtro real.
-
-Un comando sin `setDefaultMemberPermissions` lo ve todo el mundo, aunque luego
-la ejecución falle por falta de permisos. `advertir`, `aislar` y `sanciones`
-estaban así: aparecían en el menú de cualquier miembro y solo fallaban al
-usarlos. **Corregido**: ahora declaran `ModerateMembers`, así que Discord los
-oculta a quien no modera, y el permiso real se sigue comprobando al ejecutar.
-
-## Lo que ve un usuario normal
-
-Solo estos cinco. Todo lo demás está oculto por permisos de Discord:
-
-| Comando | Para qué sirve |
-| --- | --- |
-| `/panel` | Abre el panel de control (el enlace al panel web). |
-| `/musica` | Reproductor: poner, saltar, cola, volumen. Con `/musica controlador` (Gestionar servidor) se publica el controlador con botones. |
-| `/ticket` | Abre un ticket de soporte. |
-| `/sugerir` | Envía una sugerencia al buzón. |
-| `/caso` | Consulta un caso de moderación por su identificador (`/caso ver`). |
-
-Antes también veía `/advertir`, `/aislar` y `/sanciones`; ya no.
-
-## Lo que ve un moderador
-
-Los cinco anteriores más `/clear` (requiere Gestionar mensajes) y los tres de
-moderación, que en su caso sí funcionan gracias a `capability: MODERATE` o al
-rol configurado en `permissions.moderatorRoles` desde el panel.
-
-## Lo que ve un administrador
-
-Todo lo anterior más los 40 comandos de configuración y `/tiktok-test`. Aquí
-está el punto importante: **esos 40 ya están cubiertos por el panel web.**
-
-## Los 40 comandos que el panel ya reemplaza
-
-Vesper trae un interruptor para ocultarlos: `WEB_ADMIN_MODE=true`. Con eso
-puesto, en el siguiente despliegue de comandos desaparecen del menú de Discord
-y la administración pasa a hacerse solo desde el panel.
-
-| Grupo | Comandos | Dónde se hace ahora |
+| Comando | En inglés | Para qué sirve |
 | --- | --- | --- |
-| Canales y registros | `setwelcome`, `setgoodbye`, `setlog`, `setbotlog`, `setbotrole` | Configuración → Portales y notificaciones |
-| Identidad del bot | `setbotname`, `setbotavatar`, `branding`, `resetbranding`, `testbranding` | Configuración → Identidad del bot |
-| TikTok | `tiktok-add`, `tiktok-remove`, `tiktok-list`, `tiktok-clear`, `tiktok-setchannel`, `tiktok-setpingrole` | Configuración → Cuentas monitoreadas |
-| Twitch | `twitch-add`, `twitch-remove`, `twitch-list`, `twitch-clear`, `twitch-setchannel`, `twitch-setpingrole` | Configuración → Cuentas monitoreadas |
-| YouTube | `youtube-add`, `youtube-remove`, `youtube-list`, `youtube-clear`, `youtube-setchannel`, `youtube-setpingrole` | Configuración → Cuentas monitoreadas |
-| Configuración general | `vesper-setup`, `serverconfig`, `resetconfig`, `config-dashboard`, `vesper-modulo` | Configuración → Módulos y resumen |
-| Moderación y música | `vesper-mod-config`, `vesper-musica-config` | Configuración → Automod / Música |
-| Salas de voz | `salas` | Salas temporales → Interfaz de salas |
-| Comunidad | `vesper-comunidad` | Configuración → Tickets, sugerencias y destacados |
-| Mantenimiento | `cache`, `forcecheck`, `resetalldb`, `vesper-historial` | Panel → Resumen y Auditoría |
+| `/panel` | `/panel` | Abre el panel web de Vesper. |
+| `/musica` | `/music` | Pone música en tu canal de voz: reproducir, pausar, saltar, cola, volumen. |
+| `/ticket` | `/ticket` | Abre un ticket privado con el equipo, mira los tuyos o cierra el del canal. |
+| `/sugerir` | `/suggest` | Manda una idea al canal de sugerencias. |
+| `/caso` | `/case` | Muestra un caso de moderación por su número. El equipo también lo usa para resolverlo, revocarlo o añadir notas. |
 
-**Antes de activar `WEB_ADMIN_MODE=true`**, comprueba que el panel abre y que
-inicias sesión con Discord. Vesper tiene una protección para esto: si falta
-`WEB_BASE_URL`, `WEB_SESSION_SECRET` o `DISCORD_OAUTH_CLIENT_SECRET`, ignora el
-interruptor y deja los comandos visibles, para que un error de variables no te
-deje sin forma de administrar el bot.
+## Para el equipo de moderación
 
-## Comandos que no se ocultan nunca
+Discord los oculta a quien no tiene permiso para moderar.
 
-`panel`, `musica`, `ticket`, `sugerir`, `caso`, `clear`, `advertir`, `aislar`,
-`sanciones`, `vesper-control` y `tiktok-test`. Los nueve primeros son de uso
-diario y no tienen equivalente en el panel; `vesper-control` es el centro de
-control dentro de Discord y sirve de respaldo si el panel se cae, y
-`tiktok-test` es una herramienta de diagnóstico para administradores.
+| Comando | En inglés | Para qué sirve |
+| --- | --- | --- |
+| `/clear` | `/clear` | Borra los últimos mensajes del canal. |
+| `/advertir` | `/warn` | Deja una advertencia a un miembro. |
+| `/aislar` | `/timeout` | Silencia a un miembro durante un tiempo. |
+| `/sanciones` | `/sanctions` | Muestra el historial de sanciones de un miembro. |
 
-## Dónde se registra cada comando
+## Solo en los servidores principales
 
-- **Globales**: se publican en todos los servidores donde esté Vesper.
-- **De Main** (`scope: 'main'`): se publican en Embers Void **y** en Ankerie
-  Dimension. Antes solo llegaban a Embers Void, lo que dejaba a Ankerie sin
-  `/vesper-control`, `/vesper-modulo`, `/vesper-historial`, `/vesper-mod-config`
-  ni `/vesper-musica-config`.
-- **De Main principal** (`scope: 'primary_main'`): reservado para lo que solo
-  tiene sentido en Embers Void. Ahora mismo no lo usa ningún comando.
+| Comando | Dónde | Para qué sirve |
+| --- | --- | --- |
+| `/vesper-control` | Embers Void y Ankerie Dimension | Centro de control dentro de Discord. Sirve de respaldo si el panel web no abre. |
+| `/vesper-datos` | Solo Embers Void | Consulta o borra los datos que Vesper guarda de una persona, para atender solicitudes de privacidad. |
 
-## Resumen de lo que puedes retirar
+## Comandos que se quitaron y dónde se hace ahora
 
-Si el panel ya te funciona, pon `WEB_ADMIN_MODE=true` y vuelve a desplegar
-comandos (`npm run deploy`). Pasas de 52 comandos a 11, que es un menú que un
-miembro puede leer de un vistazo. Y de esos 11, un miembro sin permisos solo
-ve cinco: `/panel`, `/musica`, `/ticket`, `/sugerir` y `/caso`.
+Hacían lo mismo que el panel web. Se quitaron para que el menú de Discord se
+pueda leer de un vistazo.
+
+| Comandos quitados | Dónde se hace ahora en el panel |
+| --- | --- |
+| `setwelcome`, `setgoodbye` | Entradas y salidas |
+| `setlog`, `setbotlog` | Registros |
+| `idioma`, `setbotrole`, `vesper-setup`, `vesper-modulo`, `serverconfig` | Configuración |
+| `branding`, `setbotname`, `setbotavatar`, `resetbranding` | Apariencia |
+| `testbranding` | Vista previa de cada mensaje en el panel |
+| `twitch-*`, `tiktok-*`, `youtube-*` (19 en total, `tiktok-test` incluido) | Avisos de redes |
+| `forcecheck` | Ya no hace falta: Vesper revisa solo cada pocos minutos (Twitch cada 2, YouTube cada 5 o 10, TikTok cada 10 o 60) |
+| `cache` | Avisos de redes, que enseña las cuentas seguidas |
+| `vesper-mod-config` | Moderación |
+| `vesper-musica-config` | Música |
+| `salas` | Salas temporales |
+| `vesper-comunidad` | Comunidad |
+| `vesper-historial` | Historial |
+| `config-dashboard` | El panel web sustituye al panel dentro de Discord |
+| `resetconfig`, `resetalldb` | Ya no existen. Borraban de golpe toda la configuración de un servidor o de todos, y no se podía deshacer |

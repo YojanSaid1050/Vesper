@@ -66,8 +66,8 @@ la configuración, diagnóstico, módulos e historial sin mostrar credenciales.
 
 ## Configuración guiada
 
-Ejecuta `/vesper-setup estado` dentro de cualquier servidor aprobado para ver
-su progreso. El asistente permite:
+Toda la configuración se hace en el panel web, que se abre con `/panel`. Desde
+ahí se puede:
 
 - Asignar canales generales y de TikTok, Twitch y YouTube.
 - Definir el canal de solicitudes musicales y el rol automático de bots.
@@ -131,13 +131,9 @@ Además incluye:
 - Selección por nombre de categorías, canales de texto, canales de voz y roles.
 - Altas y bajas verificadas de cuentas TikTok, Twitch y YouTube.
 
-Con `WEB_ADMIN_MODE=true`, 40 comandos administrativos y de configuración dejan
-de registrarse en Discord. El código se conserva como recuperación: basta volver
-a `false` y registrar los comandos. Permanecen los comandos de uso cotidiano,
-moderación rápida, música, tickets, sugerencias, diagnóstico TikTok y `/panel`.
-El modo reducido solo se activa si el panel y Discord OAuth tienen una
-configuración válida; si falta una variable crítica, conserva automáticamente
-los comandos de recuperación.
+En Discord solo quedan los comandos de uso diario: música, tickets,
+sugerencias, moderación rápida y `/panel`. Todo lo de configurar está en el
+panel web. La lista completa está en [COMANDOS.md](COMANDOS.md).
 
 Discord es la identidad principal: Vesper vuelve a consultar la membresía,
 permisos y roles del usuario al abrir cada servidor. Google es opcional y sirve
@@ -377,8 +373,7 @@ chat de la sala la interfaz con sus botones.
 La **interfaz de salas** es un mensaje fijo con 15 botones metidos dentro del
 bloque (Components V2), al estilo de TempVoice pero con nombre propio en cada
 servidor: *Chambers of the Void* en Embers Void, *Equipos Limón* en Ankerie
-Dimension y *Salas de voz* en los demás. Se publica desde el panel o con
-`/salas interfaz`, y los botones actúan sobre la sala en la que esté quien los
+Dimension y *Salas de voz* en los demás. Se publica desde el panel, y los botones actúan sobre la sala en la que esté quien los
 pulsa:
 
 | Fila | Botones |

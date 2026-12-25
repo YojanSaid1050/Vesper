@@ -5,7 +5,11 @@ const BotClient = require('../src/core/BotClient');
 test('todos los comandos se cargan, serializan y tienen nombres únicos', async () => {
   const client = new BotClient();
   await client.loadCommands();
-  assert.ok(client.commands.size >= 40);
+  // El menú se queda en lo de uso diario: lo de configurar está en el panel web.
+  assert.deepEqual([...client.commands.keys()].sort(), [
+    'advertir', 'aislar', 'caso', 'clear', 'musica', 'panel', 'sanciones',
+    'sugerir', 'ticket', 'vesper-control', 'vesper-datos'
+  ]);
   const names = new Set();
   for (const command of client.commands.values()) {
     const json = command.data.toJSON();
@@ -15,5 +19,6 @@ test('todos los comandos se cargan, serializan y tienen nombres únicos', async 
   }
   assert.equal(client.commands.get('vesper-control').scope, 'main');
   assert.equal(client.commands.get('musica').scope, undefined);
+  assert.equal(client.commands.get('vesper-datos').scope, 'primary_main');
   client.destroy();
 });
