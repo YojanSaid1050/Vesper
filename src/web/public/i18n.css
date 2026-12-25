@@ -1,0 +1,22 @@
+/* src/web/public/i18n.css
+ *
+ * Selector de idioma (ES · EN). Hereda el aspecto del selector de tema de
+ * cada página; aquí solo se ajusta para que lleve letras en vez de iconos.
+ */
+
+.lang-switch button {
+  width: auto; min-width: 2.1rem; padding-inline: .55rem;
+  font: 700 .72rem/1 inherit; letter-spacing: .08em;
+}
+
+/* En la tarjeta de acceso del panel va arriba a la derecha. */
+.login-card { position: relative; }
+.login-lang { position: absolute; top: .9rem; right: .9rem; }
+
+/* Mientras llega el diccionario la página no se enseña, para que no se vea el
+   español cambiar a inglés. i18n.js lo quita en cuanto termina (o a los 1,5 s). */
+html.i18n-pending body { visibility: hidden; }
+
+@media (max-width: 560px) {
+  .lang-switch button { min-width: 1.9rem; padding-inline: .4rem; }
+}

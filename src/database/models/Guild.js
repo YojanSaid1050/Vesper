@@ -13,7 +13,9 @@ const guildSchema = new mongoose.Schema({
     logChannel: { type: String, default: null },
     botLogChannel: { type: String, default: null },
     botRole: { type: String, default: null },
-    boostChannel: { type: String, default: null }
+    boostChannel: { type: String, default: null },
+    // Idioma en el que el bot habla en este servidor: 'es' o 'en'.
+    language: { type: String, enum: ['es', 'en'], default: 'es' }
   },
   dashboard: {
     channel: { type: String, default: null },

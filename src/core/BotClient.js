@@ -6,6 +6,7 @@ const { executeEventWithPolicy } = require('./EventPolicy');
 const { getMainGuildId, getThemedMainGuildIds } = require('../config/guildPolicy');
 const { MusicService } = require('./MusicService');
 const { commandVisible } = require('./CommandVisibilityService');
+const { installLanguage, localizeCommand } = require('./LanguageService');
 
 class BotClient extends Client {
   constructor() {
@@ -26,6 +27,8 @@ class BotClient extends Client {
     this.cooldowns = new Collection();
     this.timers = {};
     this.music = new MusicService(this);
+    // Lo que el bot manda a Discord sale en el idioma de cada servidor.
+    installLanguage(this);
   }
 
   async initialize() {
@@ -127,10 +130,10 @@ class BotClient extends Client {
   async registerCommands() {
     const globalCommands = this.commands
       .filter(command => command.scope !== 'main' && commandVisible(command))
-      .map(command => command.data.toJSON());
+      .map(command => localizeCommand(command.data.toJSON()));
     const mainCommands = this.commands
       .filter(command => command.scope === 'main' && commandVisible(command))
-      .map(command => command.data.toJSON());
+      .map(command => localizeCommand(command.data.toJSON()));
     // Los comandos de Main se publican en Embers Void y también en cada Main
     // temático: ambos servidores tienen el mismo conjunto de funciones.
     const mainGuildIds = [getMainGuildId(), ...getThemedMainGuildIds()].filter(Boolean);

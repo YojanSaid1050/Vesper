@@ -84,7 +84,7 @@ function createDefaultGuildConfig(guildId = null) {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     alerts: {},
     plan: 'free',
-    general: { welcomeChannel: null, goodbyeChannel: null, logChannel: null, botLogChannel: null, botRole: null, boostChannel: null },
+    general: { welcomeChannel: null, goodbyeChannel: null, logChannel: null, botLogChannel: null, botRole: null, boostChannel: null, language: 'es' },
     dashboard: { channel: null, message: null, enabled: false, currentPanel: 'main', currentMode: 'default' },
     tiktok: { liveChannel: null, videoChannel: null, users: [], showUsers: false, pingRole: null },
     twitch: { liveChannel: null, users: [], showUsers: false, pingRole: null },
