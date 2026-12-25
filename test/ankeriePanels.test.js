@@ -39,30 +39,35 @@ test('los paneles solo responden en Ankerie Dimension', async () => {
   assert.equal(await AnkeriePanels.handleInteraction({ guildId: '1506580021232406540', customId: 'anke_verify', isButton: () => true }), false);
 });
 
-test('la ventana muestra lo elegido con el clic ya aplicado', () => {
-  const interaction = {
-    customId: 'anke_roles_games',
-    values: ['anke_game_lol'],
-    member: member([ankerie.gameRoles.anke_game_valorant, ankerie.colorRoles.anke_color_pink])
-  };
-  const modal = AnkeriePanels.buildRolesModal(interaction).toJSON();
-  const defaults = index => modal.components[index].component.options.filter(option => option.default).map(option => option.value);
-  assert.deepEqual(defaults(1), ['anke_game_valorant', 'anke_game_lol']);
-  assert.deepEqual(defaults(2), ['anke_color_pink']);
-  assert.deepEqual(defaults(3), []);
+test('en el panel un juego se enciende o se apaga y el color se cambia', () => {
+  const { gameRoles, colorRoles } = ankerie;
+  const owned = new Set([gameRoles.anke_game_lol, colorRoles.anke_color_red]);
+  const games = AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_roles_games', values: ['anke_game_lol', 'anke_game_repo'] });
+  assert.equal(games.has(gameRoles.anke_game_lol), false);
+  assert.equal(games.has(gameRoles.anke_game_repo), true);
+  const color = AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_roles_color', values: ['anke_color_blue'] });
+  assert.equal(color.has(colorRoles.anke_color_red), false);
+  assert.equal(color.has(colorRoles.anke_color_blue), true);
 });
 
-test('en juegos un segundo clic quita el juego; en color se cambia', () => {
-  const base = { games: ['anke_game_lol'], color: ['anke_color_red'], country: [] };
-  assert.deepEqual(AnkeriePanels.withClick(base, { customId: 'anke_roles_games', values: ['anke_game_lol'] }).games, []);
-  assert.deepEqual(AnkeriePanels.withClick(base, { customId: 'anke_roles_color', values: ['anke_color_blue'] }).color, ['anke_color_blue']);
+test('en la vista privada «Sin color» quita el color y un juego encendido se apaga', () => {
+  const { gameRoles, colorRoles } = ankerie;
+  const owned = new Set([gameRoles.anke_game_valorant, colorRoles.anke_color_pink]);
+  assert.equal(AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_pick:color', values: ['none', 'anke_color_pink'] }).has(colorRoles.anke_color_pink), false);
+  assert.equal(AnkeriePanels.wantedAfterClick(owned, { customId: 'anke_sw:anke_game_valorant' }).has(gameRoles.anke_game_valorant), false);
 });
 
-test('guardar quita lo desmarcado y añade lo nuevo', () => {
-  const current = member([ankerie.countryRoles.anke_country_peru, ankerie.gameRoles.anke_game_repo]);
-  const changes = AnkeriePanels.roleChanges(current, { games: ['anke_game_repo'], color: ['anke_color_cyan'], country: [] });
-  assert.deepEqual(changes.add, [ankerie.colorRoles.anke_color_cyan]);
-  assert.deepEqual(changes.remove, [ankerie.countryRoles.anke_country_peru]);
+test('la vista privada enseña encendido lo que la persona tiene, sin formularios', () => {
+  const { gameRoles, colorRoles } = ankerie;
+  const view = AnkeriePanels.buildRolesView(new Set([gameRoles.anke_game_minecraft, colorRoles.anke_color_cyan]));
+  const raw = JSON.stringify(view.components.map(json));
+  assert.ok(view.flags & 64);
+  const buttons = JSON.parse(raw)[0].components.flatMap(c => c.components || []).filter(c => c.type === 2);
+  assert.equal(buttons.find(b => b.custom_id === 'anke_sw:anke_game_minecraft').style, 3);
+  assert.equal(buttons.find(b => b.custom_id === 'anke_sw:anke_game_lol').style, 2);
+  assert.ok(AnkeriePanels.isRolesComponent('anke_pick:country'));
+  assert.ok(AnkeriePanels.isRolesComponent('anke_roles_games'));
+  assert.equal(AnkeriePanels.isRolesComponent('anke_pick:games'), false);
 });
 
 test('verificar da el rol y deja un aviso que se borra solo', async () => {
