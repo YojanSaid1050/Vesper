@@ -2134,3 +2134,23 @@ body[data-mode="light"] .dash-bar:not(.is-peak) .dash-bar-fill b { color: #1B182
 /* El lienzo recibe el foco por código al cambiar de pantalla (para lectores
    de pantalla); el contorno ahí solo parecía un borde suelto. */
 .view:focus { outline: none; }
+
+/* ------------------------------------------------------------------ */
+/* Lo que pasa por detrás de la barra superior se ve borroso           */
+/* ------------------------------------------------------------------ */
+
+/* Un velo pegado arriba cubre el margen que queda alrededor de la barra
+   superior, para que el contenido no asome nítido al bajar. */
+.scroll-veil {
+  --veil-off: var(--frame);
+  --veil-h: calc(var(--veil-off) + 3rem);
+  position: sticky; top: 0; z-index: 5; flex: none;
+  height: var(--veil-h);
+  margin: calc(var(--veil-off) * -1) 0 calc((var(--veil-h) + var(--frame) - var(--veil-off)) * -1);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  pointer-events: none;
+}
+@media (max-width: 960px) {
+  .scroll-veil { --veil-off: .6rem; margin: -.6rem -.6rem calc((var(--veil-h)) * -1); }
+}
