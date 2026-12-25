@@ -1,13 +1,14 @@
 const path = require('path');
 const express = require('express');
-const { ChannelType, PermissionFlagsBits } = require('discord.js');
+const { ChannelType, PermissionFlagsBits, Routes } = require('discord.js');
+const PathPanel = require('../core/PathPanel');
 const { version: packageVersion } = require('../../package.json');
 const ModerationCase = require('../database/models/ModerationCase');
 const Suggestion = require('../database/models/Suggestion');
 const WebAuditLog = require('../database/models/WebAuditLog');
 const { getGuildConfig, updateGuildSection, setGuildPlan, updateCommunitySection, addGuildListItem, removeGuildListItem } = require('../database/mongoManager');
 const { setupChecks } = require('../core/SetupService');
-const { isModuleEnabledConfig, isTechnicalGuild, guildTier, isAnyMainGuild, guildPlan, lockedFeatures, featureAvailable, identitySources, PREMIUM_FEATURES, MAIN_ONLY_FEATURES } = require('../config/guildPolicy');
+const { isModuleEnabledConfig, isTechnicalGuild, guildTier, isAnyMainGuild, isMainGuild, guildPlan, lockedFeatures, featureAvailable, identitySources, PREMIUM_FEATURES, MAIN_ONLY_FEATURES } = require('../config/guildPolicy');
 const {
   createCase,
   getCase,
@@ -875,6 +876,9 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       if (!context) return;
       if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para editar publicaciones.' });
       const { message } = await fetchSentPost(context, req.params.channelId, req.params.messageId);
+      // El panel Choose Your Path no es una publicación del compositor: el
+      // navegador ofrece pasarlo al inglés en su sitio.
+      if (isMainGuild(req.params.guildId) && PathPanel.isPathPanelMessage(message)) return res.json({ pathPanel: true, url: message.url });
       return res.json({ draft: draftFromMessage(message, { guildId: req.params.guildId }), url: message.url });
     } catch (error) { return next(error); }
   });
@@ -893,6 +897,27 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       await recordAudit(req, req.params.guildId, 'customEmbed.edit', message.id, { channelId: channel.id, ...built.summary })
         .catch(error => console.error('❌ No se pudo auditar customEmbed.edit:', error));
       return res.json({ ok: true, messageId: message.id, channelId: channel.id, url: message.url });
+    } catch (error) { return next(error); }
+  });
+
+  // Pasa al inglés, en su sitio, el panel Choose Your Path que ya está
+  // publicado: mismos emojis, mismos botones, mismo diseño.
+  api.post('/guilds/:guildId/path-panel/translate', customPublishLimiter, requireSession, requireCsrf, async (req, res, next) => {
+    try {
+      const context = await accessFor(req, res, getClient);
+      if (!context) return;
+      if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para editar publicaciones.' });
+      if (!isMainGuild(req.params.guildId)) return res.status(404).json({ error: 'Choose Your Path solo existe en Embers Void.' });
+      const { channel, message } = await fetchSentPost(context, String(req.body?.channelId || ''), String(req.body?.messageId || ''));
+      if (!PathPanel.isPathPanelMessage(message)) throw httpError(400, 'Ese mensaje no es el panel Choose Your Path.');
+      const { components, changed } = PathPanel.translatePanelComponents(message.components);
+      if (changed) {
+        if (message.webhookId) await editBrandedMessage(channel, message.id, { components });
+        else await context.client.rest.patch(Routes.channelMessage(channel.id, message.id), { body: { components } });
+      }
+      await recordAudit(req, req.params.guildId, 'pathPanel.translate', message.id, { channelId: channel.id, changed })
+        .catch(error => console.error('❌ No se pudo auditar pathPanel.translate:', error));
+      return res.json({ ok: true, changed, url: message.url });
     } catch (error) { return next(error); }
   });
 

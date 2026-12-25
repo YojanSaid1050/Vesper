@@ -3362,6 +3362,16 @@ async function loadCustomSent(root) {
 
 async function openCustomPost(channelId, messageId) {
   const result = await api(`/guilds/${state.guildId}/custom-embeds/${channelId}/${messageId}`);
+  if (result.pathPanel) {
+    if (!await confirmDialog({
+      title: 'Choose Your Path',
+      message: 'Este es el panel de roles. Puedo pasar sus textos al inglés en el mismo mensaje, sin tocar sus emojis ni sus botones.',
+      confirmLabel: 'Pasar al inglés'
+    })) return;
+    const done = await api(`/guilds/${state.guildId}/path-panel/translate`, { method: 'POST', body: JSON.stringify({ channelId, messageId }) });
+    toast(done.changed ? 'Choose Your Path ya está en inglés.' : 'Choose Your Path ya estaba en inglés.', 'ok');
+    return;
+  }
   state.customEdit = { guildId: state.guildId, channelId, messageId, url: result.url, draft: result.draft };
   renderView();
   document.querySelector('#form-custom-embed')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
