@@ -307,6 +307,28 @@ function actorCanTarget(access, target) {
   return target.roles.highest.comparePositionTo(access.member.roles.highest) < 0;
 }
 
+// Los archivos del panel se guardan una hora en el navegador. Para que tras un
+// despliegue nadie se quede con el app.js viejo, cada enlace lleva en ?v= una
+// huella de su contenido, calculada al arrancar.
+let cachedPanelHtml = null;
+function panelHtml() {
+  if (cachedPanelHtml) return cachedPanelHtml;
+  const crypto = require('crypto');
+  const fs = require('fs');
+  const html = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+  cachedPanelHtml = html.replace(/(\/panel\/assets\/)([\w./-]+?)\?v=[\w.-]+/g, (match, prefix, file) => {
+    const base = file.startsWith('i18n/') ? path.join(i18nDir, file.slice(5)) : path.join(publicDir, file);
+    if (!base.startsWith(publicDir) && !base.startsWith(i18nDir)) return match;
+    try {
+      const hash = crypto.createHash('sha1').update(fs.readFileSync(base)).digest('hex').slice(0, 10);
+      return `${prefix}${file}?v=${hash}`;
+    } catch {
+      return match;
+    }
+  });
+  return cachedPanelHtml;
+}
+
 function httpError(statusCode, message) {
   return Object.assign(new Error(message), { statusCode });
 }
@@ -421,7 +443,10 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
   // El traductor y los diccionarios viven junto al bot, que también los usa.
   app.use('/panel/assets/i18n', express.static(i18nDir, { maxAge: '1h', index: false, dotfiles: 'deny' }));
   app.use('/panel/assets', express.static(publicDir, { maxAge: '1h', index: false, dotfiles: 'deny' }));
-  app.get('/panel', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
+  app.get('/panel', (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.type('html').send(panelHtml());
+  });
 
   app.get('/api/web/public', (req, res) => res.json({
     enabled: dashboardEnabled(),
@@ -1126,4 +1151,4 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
   });
 }
 
-module.exports = { mountWebDashboard, publicCase, publicSuggestion, serializedConfig, identity, actorCanTarget, embedDefaultsFor, welcomeLayoutsFor, templateMember, effectiveIdentity, memberViewFor };
+module.exports = { mountWebDashboard, panelHtml, publicCase, publicSuggestion, serializedConfig, identity, actorCanTarget, embedDefaultsFor, welcomeLayoutsFor, templateMember, effectiveIdentity, memberViewFor };

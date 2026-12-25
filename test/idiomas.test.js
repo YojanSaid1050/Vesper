@@ -148,3 +148,10 @@ test('los canales del equipo siguen en español aunque el servidor hable inglés
     mongo.getGuildConfig = original;
   }
 });
+
+test('el panel enlaza sus archivos con una huella de su contenido', () => {
+  const { panelHtml } = require('../src/web/routes');
+  const html = panelHtml();
+  assert.match(html, /\/panel\/assets\/app\.js\?v=[0-9a-f]{10}"/);
+  assert.match(html, /\/panel\/assets\/styles\.css\?v=[0-9a-f]{10}"/);
+});
