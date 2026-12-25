@@ -2,6 +2,7 @@ const { Events, MessageFlags } = require('discord.js');
 const { isMainGuild, commandAvailable } = require('../config/guildPolicy');
 const { CAPABILITIES, requireCapability } = require('../core/PermissionService');
 const PathPanel = require('../core/PathPanel');
+const AnkeriePanels = require('../core/AnkeriePanels');
 const { friendlyError } = require('../utils/userMessage');
 
 const COLLECTOR_ONLY_COMPONENT_IDS = new Set([
@@ -50,6 +51,9 @@ module.exports = {
       // ==================================================
       const handled = await handleColorRoles(interaction);
       if (handled) return;
+
+      // Paneles de Ankerie Dimension (verificación y autoroles).
+      if (await AnkeriePanels.handleInteraction(interaction)) return;
 
       // ==================================================
       // SLASH COMMANDS
