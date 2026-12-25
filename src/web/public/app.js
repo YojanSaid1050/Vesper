@@ -735,6 +735,20 @@ const FIXED_BUTTONS = {
   ]
 };
 
+// En Discord el bot traduce estos botones al idioma del servidor (mismo
+// diccionario que src/i18n/en.json); la vista previa hace lo mismo.
+const FIXED_BUTTONS_EN = {
+  Bajar: 'Lower', Anterior: 'Previous', Pausar: 'Pause', Saltar: 'Skip', Subir: 'Louder',
+  Mezclar: 'Shuffle', Bucle: 'Loop', Detener: 'Stop', Cola: 'Queue',
+  Nombre: 'Name', 'Límite': 'Limit', Privacidad: 'Privacy', 'Región': 'Region',
+  Permitir: 'Allow', Quitar: 'Remove', Invitar: 'Invite', Expulsar: 'Kick',
+  Bloquear: 'Lock', Desbloquear: 'Unlock', Reclamar: 'Claim', Transferir: 'Transfer', Eliminar: 'Delete'
+};
+
+function fixedButtonLabel(label) {
+  return state.data?.config?.general?.language === 'en' ? (FIXED_BUTTONS_EN[label] || label) : label;
+}
+
 function fixedButtonsKind(kind) {
   if (/^music_/.test(kind)) return 'music';
   if (/^tempvoice_/.test(kind)) return 'tempvoice';
@@ -747,7 +761,8 @@ function fixedButtonsMarkup(kind) {
   // En espera no suena nada: Discord enseña los controles apagados.
   const idle = kind === 'music_controller';
   return `<div class="embed-divider"></div><div class="v2-buttons" aria-hidden="true">${rows.map(row => `
-    <div class="v2-row">${row.map(([emoji, label, style = '']) => {
+    <div class="v2-row">${row.map(([emoji, spanish, style = '']) => {
+      const label = fixedButtonLabel(spanish);
       const off = idle && style !== 'link';
       const shown = off ? '' : style;
       return `<span class="v2-button ${shown}${off ? ' off' : ''}" title="${escapeHtml(label)}"><span>${emoji}</span><em>${escapeHtml(label)}${style === 'link' ? ' ↗' : ''}</em></span>`;

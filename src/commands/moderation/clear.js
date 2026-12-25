@@ -1,5 +1,6 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { friendlyError } = require('../../utils/userMessage');
+const { doneQuietly } = require('../../utils/quietDone');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -21,20 +22,14 @@ module.exports = {
       return interaction.editReply({ content: `❌ ${motivo}` });
     }
 
-    // Discord no deja borrar en bloque mensajes de más de 14 días: se dice
-    // en vez de dejar a la persona preguntándose por qué faltan.
-    const viejos = mensajes.size < cantidad
-      ? `\n\nLos ${cantidad - mensajes.size} restantes tienen más de 14 días o no existen; Discord no permite borrarlos en bloque.`
-      : '';
-    const embed = new EmbedBuilder()
-      .setTitle('🧹 Mensajes eliminados')
-      .setDescription(`Se ${mensajes.size === 1 ? 'eliminó **1** mensaje' : `eliminaron **${mensajes.size}** mensajes`}.${viejos}\n\n👮 Moderador: ${interaction.user}`)
-      .setColor('#ffffff')
-      .setTimestamp();
-
-    await interaction.editReply({ embeds: [embed] });
-    
-    // Eliminar el mensaje de confirmación después de 5 segundos
-    setTimeout(() => interaction.deleteReply().catch(() => {}), 5000);
+    // Si se borró todo, no queda ningún aviso: los mensajes ya no están y la
+    // purga sale en el registro del equipo. Solo se avisa cuando faltan
+    // mensajes, porque Discord no deja borrar en bloque los de más de 14 días.
+    const restantes = cantidad - mensajes.size;
+    if (restantes <= 0) return doneQuietly(interaction);
+    const borrados = mensajes.size === 1 ? 'Borré 1 mensaje' : `Borré ${mensajes.size} mensajes`;
+    return interaction.editReply({
+      content: `⚠️ ${borrados}. ${restantes === 1 ? 'El otro tiene' : `Los otros ${restantes} tienen`} más de 14 días o no existen, y Discord no deja borrarlos en bloque.`
+    });
   }
 };

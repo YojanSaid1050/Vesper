@@ -38,6 +38,7 @@ const ROUTES = Object.freeze({
   log_timeout_off: { channel: 'logChannel', module: 'logs' },
   log_ban_added: { channel: 'logChannel', module: 'logs' },
   log_ban_removed: { channel: 'logChannel', module: 'logs' },
+  log_member_kick: { channel: 'logChannel', module: 'logs' },
   automod_notice: { channel: null, module: 'moderation' },
   automod_dm: { channel: null, module: 'moderation' },
 

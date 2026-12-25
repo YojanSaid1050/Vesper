@@ -6,6 +6,7 @@ const { voicePermissionIssues } = require('../../core/MusicService');
 const providers = require('../../core/music/providers');
 const sources = require('../../core/music/sources');
 const { friendlyError } = require('../../utils/userMessage');
+const { doneQuietly } = require('../../utils/quietDone');
 
 function trackName(track) {
   return track?.info?.title || 'Canción desconocida';
@@ -98,8 +99,11 @@ module.exports = {
         const { publishController } = require('../../core/music/controller');
         const channel = interaction.options.getChannel('canal') || interaction.channel;
         const result = await publishController(client, interaction.guildId, channel.id);
-        const tip = result.canManageMessages ? '' : '\n⚠️ Dale a Vesper «Gestionar mensajes» en ese canal para que borre las peticiones y el canal quede limpio.';
-        return interaction.editReply(`✅ Controlador publicado en <#${result.channelId}>. Desde ahora, lo que se escriba allí se toma como una canción.${tip}`);
+        // Solo se avisa si falta algo; si todo está bien, el controlador ya se ve en el canal.
+        if (!result.canManageMessages) {
+          return interaction.editReply(`⚠️ Dale a Vesper «Gestionar mensajes» en <#${result.channelId}> para que borre las peticiones y el canal quede limpio.`);
+        }
+        return doneQuietly(interaction);
       }
 
       if (subcommand === 'reproducir') {

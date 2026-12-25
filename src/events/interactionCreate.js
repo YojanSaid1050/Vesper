@@ -2,6 +2,7 @@ const { Events, MessageFlags } = require('discord.js');
 const { isMainGuild, commandAvailable } = require('../config/guildPolicy');
 const { CAPABILITIES, requireCapability } = require('../core/PermissionService');
 const PathPanel = require('../core/PathPanel');
+const verifyButton = require('../handlers/verifyButton');
 const { friendlyError } = require('../utils/userMessage');
 
 const COLLECTOR_ONLY_COMPONENT_IDS = new Set([
@@ -35,6 +36,7 @@ async function handleColorRoles(interaction) {
   if (!isMainGuild(interaction.guildId || interaction.guild?.id)) return false;
   const customId = String(interaction.customId ?? '');
   if (interaction.isModalSubmit?.() && customId === PathPanel.MODAL_ID) return PathPanel.savePath(interaction);
+  if (interaction.isModalSubmit?.() && customId === verifyButton.DONE_MODAL_ID) return verifyButton.closeDoneModal(interaction);
   if (!(interaction.isButton?.() || interaction.isStringSelectMenu?.())) return false;
   if (!PathPanel.isPathComponent(customId)) return false;
   return PathPanel.openPathModal(interaction);

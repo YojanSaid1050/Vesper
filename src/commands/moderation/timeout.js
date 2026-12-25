@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { CAPABILITIES } = require('../../core/PermissionService');
-const { createCase, caseIdentifier } = require('../../core/ModerationService');
+const { createCase } = require('../../core/ModerationService');
+const { doneQuietly } = require('../../utils/quietDone');
 const { getGuildConfig } = require('../../database/mongoManager');
 const { isModuleEnabledConfig } = require('../../config/guildPolicy');
 
@@ -25,7 +26,8 @@ module.exports = {
     const minutes = interaction.options.getInteger('minutos');
     const reason = interaction.options.getString('motivo');
     await member.timeout(minutes * 60 * 1000, reason);
-    const record = await createCase({ guildId: interaction.guildId, userId: user.id, moderatorId: interaction.user.id, action: 'timeout', reason, expiresAt: new Date(Date.now() + minutes * 60 * 1000) });
-    await interaction.reply({ content: `Timeout **#${caseIdentifier(record)}** aplicado a ${user} durante ${minutes} minuto(s).`, allowedMentions: { parse: [] } });
+    await createCase({ guildId: interaction.guildId, userId: user.id, moderatorId: interaction.user.id, action: 'timeout', reason, expiresAt: new Date(Date.now() + minutes * 60 * 1000) });
+    // El aislamiento sale en el registro de sanciones: aquí no queda aviso.
+    return doneQuietly(interaction);
   }
 };

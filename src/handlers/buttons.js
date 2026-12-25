@@ -400,11 +400,9 @@ async function handleButton(interaction, client) {
     const guildId = interaction.guild.id;
     await updateGuildSection(guildId, 'tiktok', { users: [] });
     await clearTikTokGuild(guildId);
-    
-    const successEmbed = new EmbedBuilder()
-      .setDescription('✅ Todos los usuarios de TikTok han sido eliminados.')
-      .setColor(0x00ff00);
-    await interaction.editReply({ embeds: [successEmbed], components: [] });
+
+    // Hecho: se retira la confirmación sin dejar aviso.
+    await interaction.deleteReply().catch(() => null);
     
     await updateDashboardDirectly(client, guildId);
     return;
@@ -415,11 +413,9 @@ async function handleButton(interaction, client) {
     const guildId = interaction.guild.id;
     await updateGuildSection(guildId, 'twitch', { users: [] });
     await clearTwitchGuild(guildId);
-    
-    const successEmbed = new EmbedBuilder()
-      .setDescription('✅ Todos los canales de Twitch han sido eliminados.')
-      .setColor(0x00ff00);
-    await interaction.editReply({ embeds: [successEmbed], components: [] });
+
+    // Hecho: se retira la confirmación sin dejar aviso.
+    await interaction.deleteReply().catch(() => null);
     
     await updateDashboardDirectly(client, guildId);
     return;
@@ -430,11 +426,9 @@ async function handleButton(interaction, client) {
     const guildId = interaction.guild.id;
     await updateGuildSection(guildId, 'youtube', { users: [] });
     await clearYouTubeGuild(guildId);
-    
-    const successEmbed = new EmbedBuilder()
-      .setDescription('✅ Todos los canales de YouTube han sido eliminados.')
-      .setColor(0x00ff00);
-    await interaction.editReply({ embeds: [successEmbed], components: [] });
+
+    // Hecho: se retira la confirmación sin dejar aviso.
+    await interaction.deleteReply().catch(() => null);
     
     await updateDashboardDirectly(client, guildId);
     return;

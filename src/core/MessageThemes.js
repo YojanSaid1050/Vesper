@@ -177,6 +177,7 @@ const VOID_MESSAGES = {
   log_timeout_off: { author: '⛧ Aislamiento retirado · {server}', tone: 'good' },
   log_ban_added: { author: '⸸ Miembro baneado · {server}', tone: 'bad' },
   log_ban_removed: { author: '⸸ Baneo retirado · {server}', tone: 'good' },
+  log_member_kick: { author: '⸸ Miembro expulsado · {server}', tone: 'bad' },
 
   log_message_deleted: { author: '☾ Un mensaje se disolvió · {server}', tone: 'bad' },
   log_message_edited: { author: '☾ Un mensaje cambió de forma · {server}', tone: 'warn' },
@@ -326,6 +327,7 @@ const LIMONES_MESSAGES = {
   log_timeout_off: { author: 'Aislamiento retirado · ya puede hablar · {server}', tone: 'good' },
   log_ban_added: { author: 'Baneado · sin limones para ti · {server}', tone: 'bad' },
   log_ban_removed: { author: 'Baneo retirado · puede volver por su limón · {server}', tone: 'good' },
+  log_member_kick: { author: 'Expulsado · fuera del limonar · {server}', tone: 'bad' },
   automod_notice: { message: '{user}, quité tu mensaje: {reason}. Caso **#{case}**.' },
   automod_dm: { message: 'Recibiste una advertencia en **{server}**.\n\nMotivo: {reason}\nCaso: **#{case}**' },
 
@@ -481,6 +483,7 @@ const ESTANDAR_MESSAGES = {
   log_timeout_off: { author: 'Aislamiento retirado · {server}', tone: 'good' },
   log_ban_added: { author: 'Miembro baneado · {server}', tone: 'bad' },
   log_ban_removed: { author: 'Baneo retirado · {server}', tone: 'good' },
+  log_member_kick: { author: 'Miembro expulsado · {server}', tone: 'bad' },
   automod_notice: { message: '{user}, retiré tu mensaje: {reason}. Caso **#{case}**.' },
   automod_dm: { message: 'Recibiste una advertencia en **{server}**.\n\nMotivo: {reason}\nCaso: **#{case}**' },
 
