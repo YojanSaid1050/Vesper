@@ -2,6 +2,7 @@ const path = require('path');
 const express = require('express');
 const { ChannelType, MessageFlags, PermissionFlagsBits, Routes } = require('discord.js');
 const PathPanel = require('../core/PathPanel');
+const AnkeriePanels = require('../core/AnkeriePanels');
 const { version: packageVersion } = require('../../package.json');
 const ModerationCase = require('../database/models/ModerationCase');
 const Suggestion = require('../database/models/Suggestion');
@@ -953,6 +954,36 @@ function mountWebDashboard(app, { getClient, runtimeHealth }) {
       await recordAudit(req, req.params.guildId, 'pathPanel.republish', created.id, { channelId: channel.id, panel, previous: message.id, removed: Boolean(removed) })
         .catch(error => console.error('❌ No se pudo auditar pathPanel.republish:', error));
       return res.json({ ok: true, removed: Boolean(removed), url: `https://discord.com/channels/${req.params.guildId}/${channel.id}/${created.id}` });
+    } catch (error) { return next(error); }
+  });
+
+  // Paneles de Ankerie Dimension (reglas, verificación, autoroles y redes).
+  // Se publica uno nuevo y, si se indica, se borra el que reemplaza: así en
+  // Discord no aparece «(editado)». Primero el nuevo, para que si Discord lo
+  // rechaza el viejo siga en su sitio.
+  api.post('/guilds/:guildId/ankerie-panels/:panel', customPublishLimiter, requireSession, requireCsrf, async (req, res, next) => {
+    try {
+      const context = await accessFor(req, res, getClient);
+      if (!context) return;
+      if (!context.access.configure) return res.status(403).json({ error: 'Necesitas Administrar servidor para publicar.' });
+      if (!AnkeriePanels.isAnkerieGuild(req.params.guildId)) return res.status(404).json({ error: 'Estos paneles solo existen en Ankerie Dimension.' });
+      const payload = AnkeriePanels.buildPanel(req.params.panel);
+      if (!payload) return res.status(400).json({ error: 'Panel desconocido.' });
+      const guild = context.access.guild;
+      const channelId = String(req.body?.channelId || '');
+      const channel = /^\d{16,22}$/.test(channelId) ? (guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null)) : null;
+      if (!channel || channel.guild?.id !== guild.id || !channel.isTextBased()) return res.status(400).json({ error: 'Elige un canal de texto de este servidor.' });
+      const replaceId = String(req.body?.replaceMessageId || '');
+      const previous = /^\d{16,22}$/.test(replaceId) ? await channel.messages.fetch(replaceId).catch(() => null) : null;
+      if (replaceId && !previous) return res.status(404).json({ error: 'El mensaje que quieres reemplazar ya no existe.' });
+      if (previous && !postedByVesper(previous, context.client)) return res.status(400).json({ error: 'Solo reemplazo mensajes que haya escrito Vesper.' });
+      const created = await channel.send(payload);
+      const removed = previous
+        ? (previous.webhookId ? await deleteBrandedMessage(channel, previous.id).catch(() => false) : await previous.delete().then(() => true).catch(() => false))
+        : false;
+      await recordAudit(req, req.params.guildId, 'ankeriePanel.publish', created.id, { channelId: channel.id, panel: req.params.panel, previous: previous?.id || null, removed: Boolean(removed) })
+        .catch(error => console.error('❌ No se pudo auditar ankeriePanel.publish:', error));
+      return res.json({ ok: true, removed: Boolean(removed), messageId: created.id, url: `https://discord.com/channels/${guild.id}/${channel.id}/${created.id}` });
     } catch (error) { return next(error); }
   });
 
