@@ -36,6 +36,33 @@ function translateText(text, language) {
   return translator ? translator.translate(text) : text;
 }
 
+// Los canales del equipo: registros, registros de bots, transcripciones y
+// cualquier canal propio que se haya dado a un aviso de registro. Lo que llega
+// ahí es para los administradores y se queda en español aunque el servidor
+// hable inglés con sus miembros.
+function staffChannelIds(config = {}) {
+  const ids = new Set([config.general?.logChannel, config.general?.botLogChannel, config.community?.tickets?.transcriptChannel]);
+  for (const [kind, alert] of Object.entries(config.alerts || {})) {
+    if (kind.startsWith('log_') && alert?.channelId) ids.add(alert.channelId);
+  }
+  ids.delete(null);
+  ids.delete(undefined);
+  return new Set([...ids].map(String));
+}
+
+/** Idioma de lo que se manda a un canal: el del servidor, salvo en los del equipo. */
+async function channelLanguage(guildId, channelId) {
+  if (!guildId) return DEFAULT_LANGUAGE;
+  try {
+    const { getGuildConfig } = require('../database/mongoManager');
+    const config = await getGuildConfig(guildId);
+    if (channelId && staffChannelIds(config).has(String(channelId))) return DEFAULT_LANGUAGE;
+    return normalizeLanguage(config?.general?.language);
+  } catch {
+    return DEFAULT_LANGUAGE;
+  }
+}
+
 async function guildLanguage(guildId) {
   if (!guildId) return DEFAULT_LANGUAGE;
   try {
@@ -147,6 +174,7 @@ function installLanguage(client) {
   // se apunta de qué servidor vino cada una para saber en qué idioma contestar.
   const interactions = createMemory();
   const webhooks = new Map();
+  const webhookChannels = new Map();
 
   client.prependListener('interactionCreate', interaction => {
     interactions.set(interaction.id, interaction.guildId);
@@ -155,6 +183,15 @@ function installLanguage(client) {
 
   function channelGuild(channelId) {
     return client.channels?.cache?.get(channelId)?.guildId || null;
+  }
+
+  // Canal de destino de un mensaje, cuando la dirección lo dice.
+  function channelForRoute(route) {
+    const match = MESSAGE_ROUTE.exec(route);
+    if (match) return match[1];
+    const hook = WEBHOOK_ROUTE.exec(route);
+    if (hook) return webhookChannels.get(hook[1]) || null;
+    return null;
   }
 
   function guildForRoute(route) {
@@ -178,7 +215,7 @@ function installLanguage(client) {
       const writes = options?.body && ['POST', 'PATCH'].includes(options.method);
       if (writes) {
         const guildId = guildForRoute(route);
-        const translator = guildId ? translatorFor(await guildLanguage(guildId)) : null;
+        const translator = guildId ? translatorFor(await channelLanguage(guildId, channelForRoute(route))) : null;
         if (translator) {
           if (GUILD_CHANNELS_ROUTE.test(route) || CHANNEL_ROUTE.test(route)) {
             // Nombre de las salas de voz temporales y de los canales que crea el bot.
@@ -198,6 +235,7 @@ function installLanguage(client) {
       const guildId = channelGuild(webhookMatch[1]);
       for (const hook of Array.isArray(result) ? result : [result]) {
         if (hook?.id && (hook.guild_id || guildId)) webhooks.set(String(hook.id), hook.guild_id || guildId);
+        if (hook?.id) webhookChannels.set(String(hook.id), String(hook.channel_id || webhookMatch[1]));
       }
     }
     return result;
@@ -354,6 +392,8 @@ module.exports = {
   translateText,
   translatePayload,
   guildLanguage,
+  channelLanguage,
+  staffChannelIds,
   installLanguage,
   localizeCommand,
   translatorFor
