@@ -17,22 +17,22 @@ test('los cuatro paneles salen en Components V2 con sus imágenes adjuntas', () 
       assert.ok(fs.existsSync(file.attachment), file.attachment);
       assert.ok(raw.includes(`attachment://${path.basename(file.attachment)}`), `${kind}: ${file.attachment}`);
     }
-    assert.ok(raw.includes('₊˚⊹꒰ა ') && !raw.includes('꒰ა 🍋'), `${kind} lleva el adorno de Ankerie`);
+    assert.ok(raw.includes('₊˚⊹ ♡ ') && !raw.includes('♡ 🍋'), `${kind} lleva el adorno de Ankerie`);
   }
   assert.equal(AnkeriePanels.buildPanel('nada'), null);
 });
 
 test('los títulos de los paneles van en cursiva, con su adorno y sin emojis', () => {
-  assert.equal(AnkeriePanels.title('Elige tus Roles'), '# ₊˚⊹꒰ა 𝐸𝑙𝑖𝑔𝑒 𝑡𝑢𝑠 𝑅𝑜𝑙𝑒𝑠 ໒꒱⊹˚₊');
-  assert.equal(AnkeriePanels.title('🍋 ¡Verificación!'), '# ₊˚⊹꒰ა 𝑉𝑒𝑟𝑖𝑓𝑖𝑐𝑎𝑐𝑖𝑜𝑛 ໒꒱⊹˚₊');
+  assert.equal(AnkeriePanels.title('Elige tus Roles'), '# ₊˚⊹ ♡ 𝐸𝑙𝑖𝑔𝑒 𝑡𝑢𝑠 𝑅𝑜𝑙𝑒𝑠 ♡ ⊹˚₊');
+  assert.equal(AnkeriePanels.title('🍋 ¡Verificación!'), '# ₊˚⊹ ♡ 𝑉𝑒𝑟𝑖𝑓𝑖𝑐𝑎𝑐𝑖𝑜𝑛 ♡ ⊹˚₊');
   const { getTheme } = require('../src/core/MessageThemes');
   for (const kind of AnkeriePanels.PANELS) {
     const raw = JSON.stringify(AnkeriePanels.buildPanel(kind).components.map(json));
-    assert.match(raw, /# ₊˚⊹꒰ა [^໒🍋]+ ໒꒱⊹˚₊/, kind);
+    assert.match(raw, /# ₊˚⊹ ♡ [^♡🍋]+ ♡ ⊹˚₊/, kind);
   }
   const limones = getTheme('limones').messages;
-  assert.equal(limones.tempvoice_interface.title, '## ₊˚⊹꒰ა 𝐸𝑞𝑢𝑖𝑝𝑜𝑠 𝑇𝑒𝑚𝑝𝑜𝑟𝑎𝑙𝑒𝑠 ໒꒱⊹˚₊');
-  assert.equal(limones.music_controller.title, '## ₊˚⊹꒰ა 𝑅𝑜𝑐𝑘𝑜𝑙𝑖𝑡𝑎 ໒꒱⊹˚₊');
+  assert.equal(limones.tempvoice_interface.title, '## ₊˚⊹ ♡ 𝐸𝑞𝑢𝑖𝑝𝑜𝑠 𝑇𝑒𝑚𝑝𝑜𝑟𝑎𝑙𝑒𝑠 ♡ ⊹˚₊');
+  assert.equal(limones.music_controller.title, '## ₊˚⊹ ♡ 𝑅𝑜𝑐𝑘𝑜𝑙𝑖𝑡𝑎 ♡ ⊹˚₊');
   assert.ok(!limones.deal_epic_free.title.includes('🍋'));
 });
 

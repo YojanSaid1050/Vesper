@@ -3,7 +3,7 @@
 // Siguen la línea de los paneles de Embers Void (Components V2, título grande
 // decorado, separadores e imagen a todo lo ancho, todas del mismo tamaño),
 // pero con la identidad de AnkeBot: textos en español, limones y un adorno
-// propio alrededor de los títulos, ₊˚⊹꒰ა … ໒꒱⊹˚₊ (ver AnkerieStyle).
+// propio alrededor de los títulos, ₊˚⊹ ♡ … ♡ ⊹˚₊ (ver AnkerieStyle).
 //
 // Las imágenes viajan como adjuntos del propio mensaje, así que no dependen de
 // que el panel web esté en línea ni de enlaces que caduquen.
