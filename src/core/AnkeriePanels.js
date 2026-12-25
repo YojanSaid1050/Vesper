@@ -3,7 +3,7 @@
 // Siguen la línea de los paneles de Embers Void (Components V2, título grande
 // decorado, separadores e imagen a todo lo ancho, todas del mismo tamaño),
 // pero con la identidad de AnkeBot: textos en español, limones y un adorno
-// propio alrededor de los títulos, ₊˚⊹꒰ა … ໒꒱⊹˚₊ (ver AnkerieStyle).
+// propio alrededor de los títulos, ₊˚⊹ ♡ … ♡ ⊹˚₊ (ver AnkerieStyle).
 //
 // Las imágenes viajan como adjuntos del propio mensaje, así que no dependen de
 // que el panel web esté en línea ni de enlaces que caduquen.
@@ -285,7 +285,7 @@ function wantedAfterClick(owned, interaction) {
 }
 
 // El aviso privado que dice qué cambió.
-function describeChanges(changes, customId) {
+function describeChanges(changes, customId, values = []) {
   const nameOf = roleId => {
     for (const group of GROUPS) {
       const key = Object.keys(group.map).find(item => group.map[item] === roleId);
@@ -299,7 +299,9 @@ function describeChanges(changes, customId) {
   if (group) {
     if (added.length) return `🍋 Listo, ${group.article} ahora es ${added[0].label} :3`;
     if (removed.length) return `🍋 Te quité ${group.article}, ya no tienes ${removed[0].label}`;
-    return `🍋 Te quedaste ${group.none.toLowerCase()}, no había nada que quitar`;
+    const kept = values.find(value => has(group.map, value));
+    if (kept) return `🍋 ${group.article[0].toUpperCase()}${group.article.slice(1)} ya era ${group.emojis[kept]} **${group.names[kept]}** :3`;
+    return `🍋 Ya estabas ${group.none.toLowerCase()}, no había nada que quitar`;
   }
   if (added.length) return `🍋 Te puse ${added[0].label} :3\n-# Tócalo otra vez para quitártelo.`;
   if (removed.length) return `🍋 Te quité ${removed[0].label}`;
@@ -321,7 +323,7 @@ async function handleRolesClick(interaction) {
     const { member, owned } = await RoleSwitchView.freshOwned(interaction);
     const changes = RoleSwitchView.diffRoles(ALL_ROLES, wantedAfterClick(owned, interaction), owned);
     await RoleSwitchView.applyRoles(member, owned, changes, 'Autoroles de Ankerie Dimension');
-    await RoleSwitchView.directNotice(interaction, describeChanges(changes, customId), { resetSelect: Boolean(groupBySelect(customId)) });
+    await RoleSwitchView.directNotice(interaction, describeChanges(changes, customId, interaction.values || []), { resetSelect: Boolean(groupBySelect(customId)) });
   } catch (error) {
     console.error('❌ No se pudieron cambiar los autoroles de Ankerie:', error);
     await failQuietly(interaction, error);

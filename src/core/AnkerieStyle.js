@@ -2,14 +2,15 @@
 //
 // Todos los paneles de este servidor (reglas, verificación, autoroles, redes,
 // música, salas temporales y los que vengan) llevan el título con el mismo
-// adorno y la misma letra, y sin emojis: ₊˚⊹꒰ა 𝑇𝑒𝑥𝑡𝑜 ໒꒱⊹˚₊. Sale siempre de
+// adorno y la misma letra, y sin emojis: ₊˚⊹ ♡ 𝑇𝑒𝑥𝑡𝑜 ♡ ⊹˚₊. Sale siempre de
 // aquí, para que ningún panel tenga que escribirlo a mano.
 //
 // La letra es la cursiva matemática de Unicode (𝑇ℎ𝑒 𝑣𝑜𝑖𝑑). No tiene tildes
 // ni eñes, así que se quitan; la «h» minúscula está en otro bloque (ℎ).
 
-const ORNAMENT_LEFT = '₊˚⊹꒰ა';
-const ORNAMENT_RIGHT = '໒꒱⊹˚₊';
+// Simétrico: el mismo corazón de texto (♡, no emoji) a los dos lados.
+const ORNAMENT_LEFT = '₊˚⊹ ♡';
+const ORNAMENT_RIGHT = '♡ ⊹˚₊';
 
 function italic(text) {
   return [...String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '')].map(char => {
