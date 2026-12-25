@@ -2,7 +2,7 @@ const { Events, MessageFlags } = require('discord.js');
 const { isMainGuild, commandAvailable } = require('../config/guildPolicy');
 const { CAPABILITIES, requireCapability } = require('../core/PermissionService');
 const PathPanel = require('../core/PathPanel');
-const verifyButton = require('../handlers/verifyButton');
+const AnkeriePanels = require('../core/AnkeriePanels');
 const { friendlyError } = require('../utils/userMessage');
 
 const COLLECTOR_ONLY_COMPONENT_IDS = new Set([
@@ -29,17 +29,14 @@ function inferredCapability(commandName) {
 // PANEL «CHOOSE YOUR PATH» DE EMBERS VOID
 // ==================================================
 // Cualquier clic en el panel (menús de color y país, botones de juegos y
-// plataformas, o los botones de paneles antiguos) abre una ventana emergente
-// con lo que la persona tiene marcado. Ahí puede quitar o poner lo que quiera
-// y, al guardar, la ventana se cierra sin dejar mensajes temporales.
+// plataformas, o los botones de paneles antiguos) se aplica y abre una vista
+// privada con interruptores, que se actualiza con cada pulsación.
 async function handleColorRoles(interaction) {
   if (!isMainGuild(interaction.guildId || interaction.guild?.id)) return false;
   const customId = String(interaction.customId ?? '');
-  if (interaction.isModalSubmit?.() && customId === PathPanel.MODAL_ID) return PathPanel.savePath(interaction);
-  if (interaction.isModalSubmit?.() && customId === verifyButton.DONE_MODAL_ID) return verifyButton.closeDoneModal(interaction);
   if (!(interaction.isButton?.() || interaction.isStringSelectMenu?.())) return false;
   if (!PathPanel.isPathComponent(customId)) return false;
-  return PathPanel.openPathModal(interaction);
+  return PathPanel.handlePathClick(interaction);
 }
 
 // ==================================================
@@ -54,6 +51,9 @@ module.exports = {
       // ==================================================
       const handled = await handleColorRoles(interaction);
       if (handled) return;
+
+      // Paneles de Ankerie Dimension (verificación y autoroles).
+      if (await AnkeriePanels.handleInteraction(interaction)) return;
 
       // ==================================================
       // SLASH COMMANDS

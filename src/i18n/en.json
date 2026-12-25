@@ -2464,7 +2464,6 @@
  "⏰ Tiempo de espera agotado. Operación cancelada.": "⏰ Timed out. Cancelled.",
  "⏱️ No se borró nada: pasó el tiempo para confirmar.": "⏱️ Nothing was deleted: the time to confirm ran out.",
  "⏱️ Tardó demasiado. Inténtalo de nuevo.": "⏱️ It took too long. Try again.",
- "⏳ **Procesando solicitud...**\n\nLa verificación puede tomar unos segundos. Te notificaré cuando termine.": "⏳ **Processing request...**\n\nThe check can take a few seconds. I'll let you know when it's done.",
  "⏳ Eliminando todos los servidores...": "⏳ Deleting all servers...",
  "⏸️ Reproducción pausada.": "⏸️ Playback paused.",
  "⏹️ Reproducción detenida y sesión cerrada.": "⏹️ Playback stopped and session closed.",
@@ -2735,5 +2734,11 @@
  "🎭 **Whispers - TikTok**": "🎭 **Whispers - TikTok**",
  "Usuario consultado": "User to look up",
  "Usuario advertido": "User to warn",
- "🧪 En el panel web ves cómo queda cada aviso y mensaje antes de publicarlo: usa **/panel**.": "🧪 In the web panel you can see how each alert and message looks before posting it: use **/panel**."
+ "🧪 En el panel web ves cómo queda cada aviso y mensaje antes de publicarlo: usa **/panel**.": "🧪 In the web panel you can see how each alert and message looks before posting it: use **/panel**.",
+ "⏳ Comprobando la cuenta…": "⏳ Checking the account…",
+ "### ✦ Tus roles\n-# Solo tú ves esto. Pulsa un rol encendido para quitártelo.": "### ✦ Your roles\n-# Only you can see this. Tap a lit role to remove it.",
+ "Sin opción": "None",
+ "Elige uno": "Pick one",
+ "Elige los que quieras": "Pick as many as you like",
+ "Elige uno o varios roles. Se abrirá una vista solo para ti con los que ya tienes.": "Pick one or more roles. A view only you can see will open with the ones you already have."
 }

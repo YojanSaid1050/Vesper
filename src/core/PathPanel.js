@@ -1,44 +1,52 @@
 // Panel «Choose Your Path» de Embers Void.
 //
 // El panel publicado en el canal es el mismo para todo el mundo, así que no
-// puede enseñar lo que cada persona ya eligió. Antes cada clic cambiaba el rol
-// al momento y respondía con un mensaje temporal, y no había forma de quitar
-// el color o el país. Ahora cualquier clic abre una ventana emergente con todo
-// lo que la persona tiene marcado (y el clic ya aplicado), donde puede marcar
-// o desmarcar lo que quiera. Al guardar, la ventana se cierra sin dejar ningún
-// mensaje en el canal.
+// puede enseñar lo que cada persona ya eligió. Al pulsar cualquier cosa del
+// panel se aplica ese clic y se abre una vista privada con interruptores: los
+// juegos y plataformas que la persona tiene se ven encendidos y, al pulsarlos
+// otra vez, se quitan; el color y el país son listas con lo actual marcado y
+// una opción para dejarlas vacías. No se publica ningún aviso de «hecho».
 //
 // Va dirigido a la comunidad de Embers Void, así que los textos están en
 // inglés.
-const {
-  MessageFlags, ModalBuilder, LabelBuilder, StringSelectMenuBuilder, TextDisplayBuilder
-} = require('discord.js');
+const { MessageFlags } = require('discord.js');
 const { colorRoles, countryRoles, gameRoles, platformRoles } = require('../config/mainGuild');
+const RoleSwitchView = require('./RoleSwitchView');
 
-const MODAL_ID = 'path_modal';
+const SWITCH_PREFIX = 'path_sw:';
+const PICK_PREFIX = 'path_pick:';
 
 const GROUPS = [
-  { key: 'color', map: colorRoles, single: true, label: 'What flame guides your path?', description: 'Your name color. Leave it empty to remove it.' },
-  { key: 'country', map: countryRoles, single: true, label: 'Which realm do you hail from?', description: 'Leave it empty to remove it.' },
-  { key: 'games', map: gameRoles, single: false, label: 'Which worlds do you roam?', description: 'Pick as many as you like.' },
-  { key: 'platforms', map: platformRoles, single: false, label: 'Where do you set out on your journeys?', description: 'Pick as many as you like.' }
+  { key: 'color', map: colorRoles, single: true, label: 'What flame guides your path?', none: 'No color' },
+  { key: 'country', map: countryRoles, single: true, label: 'Which realm do you hail from?', none: 'No realm' },
+  { key: 'games', map: gameRoles, single: false, label: 'Which worlds do you roam?' },
+  { key: 'platforms', map: platformRoles, single: false, label: 'Where do you set out on your journeys?' }
 ];
 
+const HEADING = '### ✦ 𝐶ℎ𝑜𝑜𝑠𝑒 𝑌𝑜𝑢𝑟 𝑃𝑎𝑡ℎ ✦\n-# Only you can see this. Tap a lit choice again to let it go.';
+
 const has = (map, key) => Object.hasOwn(map, key);
+const groupOf = key => GROUPS.find(group => has(group.map, key));
+
+function isViewComponent(customId) {
+  if (customId.startsWith(SWITCH_PREFIX)) return Boolean(groupOf(customId.slice(SWITCH_PREFIX.length)));
+  if (customId.startsWith(PICK_PREFIX)) return GROUPS.some(group => group.single && `${PICK_PREFIX}${group.key}` === customId);
+  return false;
+}
 
 function isPathComponent(customId) {
   return customId === 'select_color' || customId === 'select_country' || customId === 'color_remove'
-    || GROUPS.some(group => has(group.map, customId));
+    || GROUPS.some(group => has(group.map, customId)) || isViewComponent(customId);
 }
 
-// Recorre el mensaje publicado (también los contenedores de Components V2)
-// para reutilizar en la ventana los mismos emojis que tiene el panel.
+// Recorre el mensaje (también los contenedores de Components V2) para
+// reutilizar en la vista los mismos emojis que tiene el panel.
 function panelEmojis(message) {
   const emojis = new Map();
   const visit = node => {
     if (!node || typeof node !== 'object') return;
     const raw = typeof node.toJSON === 'function' ? node.toJSON() : node;
-    if (raw.custom_id && raw.emoji) emojis.set(raw.custom_id, raw.emoji);
+    if (raw.custom_id && raw.emoji) emojis.set(String(raw.custom_id).replace(SWITCH_PREFIX, ''), raw.emoji);
     for (const option of raw.options || []) if (option.value && option.emoji) emojis.set(option.value, option.emoji);
     for (const child of [...(raw.components || []), raw.accessory].filter(Boolean)) visit(child);
   };
@@ -46,98 +54,63 @@ function panelEmojis(message) {
   return emojis;
 }
 
-function cleanEmoji(emoji) {
-  if (!emoji) return undefined;
-  if (emoji.id) return { id: emoji.id, name: emoji.name || undefined, animated: Boolean(emoji.animated) };
-  return emoji.name ? { name: emoji.name } : undefined;
-}
-
-// Lo que la persona tiene ahora, en claves del panel (color_red, game_er…).
-function currentChoices(member) {
-  const owned = id => member?.roles?.cache?.has(id);
-  return Object.fromEntries(GROUPS.map(group => [group.key, Object.keys(group.map).filter(key => owned(group.map[key]))]));
-}
-
-// Aplica sobre la selección actual el clic que abrió la ventana, para que la
-// persona solo tenga que confirmar.
-function withClick(choices, interaction) {
-  const next = Object.fromEntries(Object.entries(choices).map(([key, values]) => [key, [...values]]));
+// Roles que la persona quiere tras el clic, partiendo de los que tiene.
+function wantedAfterClick(owned, interaction) {
+  const wanted = new Set(owned);
   const customId = String(interaction.customId || '');
   const values = interaction.values || [];
-  if (customId === 'select_color') next.color = values.filter(value => has(colorRoles, value)).slice(0, 1);
-  else if (customId === 'select_country') next.country = values.filter(value => has(countryRoles, value)).slice(0, 1);
-  else if (customId === 'color_remove') next.color = [];
-  else if (has(colorRoles, customId)) next.color = [customId];
-  else if (has(countryRoles, customId)) next.country = [customId];
-  else {
-    for (const group of GROUPS.filter(item => !item.single)) {
-      if (!has(group.map, customId)) continue;
-      const list = next[group.key];
-      next[group.key] = list.includes(customId) ? list.filter(value => value !== customId) : [...list, customId];
-    }
+  const setGroup = (group, keys) => {
+    for (const roleId of Object.values(group.map)) wanted.delete(roleId);
+    for (const key of keys) if (has(group.map, key)) wanted.add(group.map[key]);
+  };
+  const toggle = key => {
+    const roleId = groupOf(key).map[key];
+    if (owned.has(roleId)) wanted.delete(roleId); else wanted.add(roleId);
+  };
+  const [color, country] = GROUPS;
+
+  if (customId === 'select_color') setGroup(color, values.slice(0, 1));
+  else if (customId === 'select_country') setGroup(country, values.slice(0, 1));
+  else if (customId === 'color_remove') setGroup(color, []);
+  else if (customId.startsWith(PICK_PREFIX)) {
+    const group = GROUPS.find(item => `${PICK_PREFIX}${item.key}` === customId);
+    const roleIdsByValue = new Map(Object.entries(group.map));
+    const picked = RoleSwitchView.wantedFromSelect(roleIdsByValue, values, owned);
+    for (const roleId of Object.values(group.map)) wanted.delete(roleId);
+    for (const roleId of [...picked].slice(0, 1)) wanted.add(roleId);
+  } else {
+    const key = customId.startsWith(SWITCH_PREFIX) ? customId.slice(SWITCH_PREFIX.length) : customId;
+    const group = groupOf(key);
+    // Un color o un país pulsado en el panel se elige; un juego o una
+    // plataforma se enciende o se apaga.
+    if (group?.single) setGroup(group, [key]);
+    else if (group) toggle(key);
   }
-  return next;
+  return wanted;
 }
 
-function buildPathModal(interaction) {
+function buildPathView(interaction, owned) {
   const guildRoles = interaction.guild?.roles?.cache;
   const emojis = panelEmojis(interaction.message);
-  const chosen = withClick(currentChoices(interaction.member), interaction);
-
-  const modal = new ModalBuilder()
-    .setCustomId(MODAL_ID)
-    .setTitle('Choose Your Path')
-    .addTextDisplayComponents(new TextDisplayBuilder()
-      .setContent('*The void watches, but the embers remember.*\nMark or unmark whatever defines you, then save.'));
-
-  for (const group of GROUPS) {
-    const keys = Object.keys(group.map);
-    const select = new StringSelectMenuBuilder()
-      .setCustomId(`path_${group.key}`)
-      .setRequired(false)
-      .setMinValues(0)
-      .setMaxValues(group.single ? 1 : keys.length)
-      .setPlaceholder(group.single ? 'Choose one' : 'Choose any')
-      .addOptions(keys.map(key => {
-        const emoji = cleanEmoji(emojis.get(key));
-        return {
-          label: String(guildRoles?.get(group.map[key])?.name || key.replace(/^[a-z]+_/, '')).slice(0, 100),
-          value: key,
-          default: chosen[group.key].includes(key),
-          ...(emoji ? { emoji } : {})
-        };
-      }));
-    modal.addLabelComponents(new LabelBuilder()
-      .setLabel(group.label)
-      .setDescription(group.description)
-      .setStringSelectMenuComponent(select));
-  }
-  return modal;
-}
-
-function readSubmitted(interaction) {
-  const read = key => {
-    try { return interaction.fields.getStringSelectValues(`path_${key}`) || []; } catch { return []; }
-  };
-  return Object.fromEntries(GROUPS.map(group => {
-    const values = [...new Set(read(group.key))].filter(value => has(group.map, value));
-    return [group.key, group.single ? values.slice(0, 1) : values];
-  }));
-}
-
-function roleChanges(member, submitted) {
-  const owned = id => member?.roles?.cache?.has(id);
-  const add = [];
-  const remove = [];
-  for (const group of GROUPS) {
-    const wanted = new Set(submitted[group.key].map(key => group.map[key]));
-    for (const roleId of Object.values(group.map)) {
-      if (wanted.has(roleId) && !owned(roleId)) add.push(roleId);
-      if (!wanted.has(roleId) && owned(roleId)) remove.push(roleId);
+  const item = (group, key) => ({
+    roleId: group.map[key],
+    label: guildRoles?.get(group.map[key])?.name || key.replace(/^[a-z]+_/, ''),
+    emoji: emojis.get(key)
+  });
+  const sections = GROUPS.map(group => (group.single
+    ? {
+      kind: 'select', title: `**${group.label}**`, customId: `${PICK_PREFIX}${group.key}`, single: true,
+      noneLabel: group.none, placeholder: 'Choose one',
+      items: Object.keys(group.map).map(key => ({ ...item(group, key), value: key }))
     }
-  }
-  return { add, remove };
+    : {
+      kind: 'buttons', title: `**${group.label}**`,
+      items: Object.keys(group.map).map(key => ({ ...item(group, key), customId: `${SWITCH_PREFIX}${key}` }))
+    }));
+  return RoleSwitchView.buildRoleView({ heading: HEADING, sections, owned });
 }
+
+const ALL_PATH_ROLES = GROUPS.flatMap(group => Object.values(group.map));
 
 async function failQuietly(interaction, error) {
   const content = /Missing Permissions|50013/.test(String(error?.message))
@@ -148,27 +121,15 @@ async function failQuietly(interaction, error) {
   return interaction.reply(payload).catch(() => null);
 }
 
-async function openPathModal(interaction) {
+async function handlePathClick(interaction) {
   try {
-    await interaction.showModal(buildPathModal(interaction));
+    const { member, owned } = await RoleSwitchView.freshOwned(interaction);
+    const wanted = wantedAfterClick(owned, interaction);
+    const changes = RoleSwitchView.diffRoles(ALL_PATH_ROLES, wanted, owned);
+    await RoleSwitchView.applyRoles(member, owned, changes, 'Choose Your Path');
+    await RoleSwitchView.showView(interaction, buildPathView(interaction, owned), isViewComponent(String(interaction.customId || '')));
   } catch (error) {
-    console.error('❌ No se pudo abrir la ventana de Choose Your Path:', error);
-    await failQuietly(interaction, error);
-  }
-  return true;
-}
-
-async function savePath(interaction) {
-  const member = interaction.member;
-  const { add, remove } = roleChanges(member, readSubmitted(interaction));
-  try {
-    if (remove.length) await member.roles.remove(remove, 'Choose Your Path');
-    if (add.length) await member.roles.add(add, 'Choose Your Path');
-    // Cierra la ventana sin publicar nada: el cambio se ve en el perfil.
-    if (typeof interaction.isFromMessage === 'function' && interaction.isFromMessage()) await interaction.deferUpdate();
-    else await interaction.reply({ content: '🌑 Your path is set.', flags: MessageFlags.Ephemeral });
-  } catch (error) {
-    console.error('❌ No se pudo guardar Choose Your Path:', error);
+    console.error('❌ No se pudo cambiar Choose Your Path:', error);
     await failQuietly(interaction, error);
   }
   return true;
@@ -325,8 +286,7 @@ function translatePanelComponents(components) {
 }
 
 module.exports = {
-  MODAL_ID, GROUPS, isPathComponent, panelEmojis, currentChoices, withClick,
-  buildPathModal, readSubmitted, roleChanges, openPathModal, savePath,
+  GROUPS, isPathComponent, isViewComponent, panelEmojis, wantedAfterClick, buildPathView, handlePathClick,
   isPathPanelMessage, isRulesPanelMessage, mainPanelKind, VERIFY_EMOJI_NAME, refreshVerifyEmoji,
   translatePanelComponents, translateText
 };

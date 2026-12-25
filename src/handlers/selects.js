@@ -19,7 +19,7 @@ async function handleSelect(interaction, client) {
     if (await handleTempVoiceSelect(interaction)) return;
   }
 
-  if (String(interaction.customId || '').startsWith('vesper_roles:')) {
+  if (/^vesper_(roles|rpick):/.test(String(interaction.customId || ''))) {
     const { handleCustomRoleMenu } = require('../core/CustomComponentService');
     if (await handleCustomRoleMenu(interaction)) return;
   }
