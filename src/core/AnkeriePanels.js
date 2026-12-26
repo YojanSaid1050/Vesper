@@ -323,7 +323,7 @@ async function handleRolesClick(interaction) {
     const { member, owned } = await RoleSwitchView.freshOwned(interaction);
     const changes = RoleSwitchView.diffRoles(ALL_ROLES, wantedAfterClick(owned, interaction), owned);
     await RoleSwitchView.applyRoles(member, owned, changes, 'Autoroles de Ankerie Dimension');
-    await RoleSwitchView.directNotice(interaction, describeChanges(changes, customId, interaction.values || []), { resetSelect: Boolean(groupBySelect(customId)) });
+    await RoleSwitchView.directNotice(interaction, describeChanges(changes, customId, interaction.values || []));
   } catch (error) {
     console.error('❌ No se pudieron cambiar los autoroles de Ankerie:', error);
     await failQuietly(interaction, error);

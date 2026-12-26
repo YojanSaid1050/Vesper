@@ -85,7 +85,7 @@ async function handlePathClick(interaction) {
     const changes = RoleSwitchView.diffRoles(ALL_PATH_ROLES, wantedAfterClick(owned, interaction), owned);
     await RoleSwitchView.applyRoles(member, owned, changes, 'Choose Your Path');
     const content = describeChanges(changes, customId, interaction.guild?.roles?.cache, interaction.values || []);
-    await RoleSwitchView.directNotice(interaction, content, { resetSelect: Boolean(groupBySelect(customId)) });
+    await RoleSwitchView.directNotice(interaction, content);
   } catch (error) {
     console.error('❌ No se pudo cambiar Choose Your Path:', error);
     await failQuietly(interaction, error);
