@@ -13,6 +13,9 @@
 
 const EPIC_URL = 'https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions';
 const GAMERPOWER_URL = 'https://www.gamerpower.com/api/giveaways';
+// /giveaways solo admite una tienda y un tipo. Para pedir varias a la vez
+// (steam.epic-games-store.gog) hay que usar /filter; si no, responde 404.
+const GAMERPOWER_FILTER_URL = 'https://www.gamerpower.com/api/filter';
 const STEAM_URL = 'https://store.steampowered.com/api/featuredcategories';
 
 const REQUEST_TIMEOUT_MS = Math.max(5_000, Number(process.env.DEALS_REQUEST_TIMEOUT_MS || 15_000));
@@ -98,8 +101,8 @@ async function fetchGiveaways({ platforms = [], types = ['game'] } = {}) {
   if (types.length) params.set('type', types.join('.'));
   params.set('sort-by', 'date');
 
-  const query = params.toString();
-  const data = await fetchJson(query ? `${GAMERPOWER_URL}?${query}` : GAMERPOWER_URL);
+  const url = platforms.length || types.length ? GAMERPOWER_FILTER_URL : GAMERPOWER_URL;
+  const data = await fetchJson(`${url}?${params}`);
   // Cuando no hay nada activo, GamerPower responde un objeto de estado en vez
   // de una lista. No es un error: simplemente no hay sorteos.
   if (!Array.isArray(data)) return [];
@@ -158,6 +161,7 @@ async function fetchSteamSpecials({ country = 'CO', language = 'spanish', minDis
 module.exports = {
   EPIC_URL,
   GAMERPOWER_URL,
+  GAMERPOWER_FILTER_URL,
   STEAM_URL,
   fetchEpicFreeGames,
   fetchGiveaways,
