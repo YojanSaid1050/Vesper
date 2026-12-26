@@ -77,6 +77,16 @@ test('Sorteos: normaliza los campos y descarta entradas incompletas', async () =
   assert.equal(result[1].url, 'https://gp/2', 'usa el enlace de respaldo');
 });
 
+test('Sorteos: varias tiendas se piden a /filter, que es el que las admite', async () => {
+  const urls = [];
+  await withFetch(async url => { urls.push(String(url)); return jsonResponse([]); },
+    () => sources.fetchGiveaways({ platforms: ['steam', 'epic-games-store', 'gog'] }));
+  const url = new URL(urls[0]);
+  assert.equal(url.origin + url.pathname, sources.GAMERPOWER_FILTER_URL);
+  assert.equal(url.searchParams.get('platform'), 'steam.epic-games-store.gog');
+  assert.equal(url.searchParams.get('type'), 'game');
+});
+
 test('Sorteos: cuando no hay nada activo devuelve una lista vacía', async () => {
   // GamerPower responde un objeto de estado en vez de una lista; no es un error.
   const result = await withFetch(async () => jsonResponse({ status: 0, status_message: 'No results' }), () => sources.fetchGiveaways());
