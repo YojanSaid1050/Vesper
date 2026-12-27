@@ -16,7 +16,7 @@ module.exports = {
     // Configurar presencia del bot
     client.user.setPresence({
       activities: [{ 
-        name: 'the embers beyond the void', 
+        name: 'The Embers Beyond The Void',
         type: 4, // Custom status
         url: 'https://github.com/your-repo' // Opcional
       }],
