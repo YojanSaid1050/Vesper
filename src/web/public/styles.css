@@ -2192,3 +2192,18 @@ body[data-mode="light"] .dash-bar:not(.is-peak) .dash-bar-fill b { color: #1B182
 @media (max-width: 960px) {
   .scroll-veil { --veil-off: .6rem; margin: -.6rem -.6rem calc((var(--veil-h)) * -1); }
 }
+
+/* Estados que se ven: lo vinculado o autorizado va en dorado, y un botón que
+   está trabajando lo dice (gira y se atenúa) hasta que termina. */
+:root { --gold: #FFC35C; --gold-soft: rgba(255, 195, 92, .14); }
+body[data-mode="light"] { --gold: #9A6400; --gold-soft: rgba(154, 100, 0, .1); }
+.account-linked { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .45rem; }
+.state-chip {
+  display: inline-flex; align-items: center; gap: .3rem;
+  padding: .22rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700;
+}
+.state-chip.done { color: var(--gold); background: var(--gold-soft); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
+.is-busy { cursor: progress; opacity: .8; }
+.is-busy .spin { display: inline-block; animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .is-busy .spin { animation: none; } }
