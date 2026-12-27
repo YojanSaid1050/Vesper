@@ -2744,5 +2744,20 @@
  "Sin opción": "None",
  "Elige uno": "Pick one",
  "Elige los que quieras": "Pick as many as you like",
- "Elige uno o varios roles. Se abrirá una vista solo para ti con los que ya tienes.": "Pick one or more roles. A view only you can see will open with the ones you already have."
+ "Elige uno o varios roles. Se abrirá una vista solo para ti con los que ya tienes.": "Pick one or more roles. A view only you can see will open with the ones you already have.",
+ "Contacto": "Contact",
+ "Referencias": "References",
+ "Fuente oficial o documentación": "Official source or documentation",
+ "Esta página se perdió en la noche.": "This page got lost in the night.",
+ "La dirección no existe o cambió de lugar.": "The address doesn't exist or has moved.",
+ "Volver al inicio": "Back to home",
+ "Página no encontrada": "Page not found",
+ "el guardián de tu servidor": "your server's guardian",
+ "Solicitar eliminación de datos": "Request data deletion",
+ "Emblema de Vesper": "Vesper emblem",
+ "Navegación": "Navigation",
+ "Bienvenidas, avisos de directos, registros, moderación y música para tu servidor de Discord. Se configura desde la web.": "Welcomes, stream alerts, logs, moderation and music for your Discord server. Set up from the web.",
+ "Política de privacidad oficial de Vesper. Información de privacidad, condiciones y contacto del responsable.": "Vesper's official privacy policy. Privacy information, terms and the controller's contact.",
+ "Condiciones de servicio oficial de Vesper. Información de privacidad, condiciones y contacto del responsable.": "Vesper's official terms of service. Privacy information, terms and the controller's contact.",
+ "Cómo consultar, rectificar o solicitar la eliminación de datos personales tratados por Vesper.": "How to access, correct or request deletion of the personal data Vesper processes."
 }
