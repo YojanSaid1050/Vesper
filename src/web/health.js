@@ -43,7 +43,7 @@ function mountHealthRoutes(app, { runtimeHealth, getClient, isShuttingDown }) {
   // con un formulario sin saber siquiera qué hace el bot. Ahora ve la portada,
   // con un botón bien visible al panel. Los monitores de uptime que apunten a
   // "/" y pidan JSON siguen recibiendo el estado de siempre.
-  app.get('/', (req, res) => {
+  app.get('/', securityHeaders, (req, res) => {
     const wantsJson = req.accepts(['html', 'json']) === 'json';
     if (!wantsJson) return res.sendFile(path.join(__dirname, 'public', 'landing.html'));
     return res.json({
@@ -74,20 +74,30 @@ function mountHealthRoutes(app, { runtimeHealth, getClient, isShuttingDown }) {
     const strict = req.path === '/ready';
     const ok = strict ? state.ready : state.healthy;
 
+    // Es pública: solo dice si todo va bien, sin los detalles internos de
+    // monitores y música. El desglose completo está en el panel
+    // (/api/web/status, con sesión iniciada).
     return res.status(ok ? 200 : 503).json({
       status: ok ? (strict ? 'ready' : 'healthy') : 'degraded',
       bot: state.botReady,
       ready: state.ready,
-      database: state.database,
+      database: Boolean(state.database?.connected),
       shuttingDown: state.shuttingDown,
-      uptime: getClient()?.uptime || 0,
-      monitors: state.monitors,
-      monitorsHealthy: state.monitorsHealthy,
-      music: state.music,
-      musicRequired: state.musicRequired,
-      musicHealthy: state.musicHealthy
+      uptime: getClient()?.uptime || 0
     });
   });
 }
 
-module.exports = { buildRuntimeHealth, mountHealthRoutes };
+// Lo que no encontró ninguna ruta: una página de Vesper para las personas y
+// un JSON corto para la API. Se monta al final, después del panel.
+function mountNotFound(app) {
+  app.use((req, res) => {
+    if (req.path.startsWith('/api/') || req.accepts(['html', 'json']) === 'json') {
+      return res.status(404).json({ error: 'No encontrado' });
+    }
+    return securityHeaders(req, res, () =>
+      res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
+  });
+}
+
+module.exports = { buildRuntimeHealth, mountHealthRoutes, mountNotFound };

@@ -5,7 +5,7 @@ const BotClient = require('./core/BotClient');
 const { stopAllMonitors, getMonitorStats } = require('./platforms');
 const { connectMongo, disconnectMongo, getMongoStatus } = require('./database/mongoManager');
 const { mountWebDashboard } = require('./web/routes');
-const { buildRuntimeHealth, mountHealthRoutes } = require('./web/health');
+const { buildRuntimeHealth, mountHealthRoutes, mountNotFound } = require('./web/health');
 
 let client = null;
 let isShuttingDown = false;
@@ -24,6 +24,7 @@ const runtimeHealth = buildRuntimeHealth({
 mountHealthRoutes(app, { runtimeHealth, getClient: () => client, isShuttingDown: () => isShuttingDown });
 
 mountWebDashboard(app, { getClient: () => client, runtimeHealth });
+mountNotFound(app);
 
 const server = app.listen(PORT, () => {
   console.log(`🌐 Web activa en puerto ${PORT}`);
