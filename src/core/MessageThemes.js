@@ -383,22 +383,23 @@ const LIMONES_MESSAGES = {
 
   // Y en una oferta, cuánto cuesta y hasta cuándo. Los juegos gratis y las
   // ofertas llevan su propia decoración de regalo, ⋆｡°✩ … ✩°｡⋆, en vez del
-  // limón.
+  // limón. La decoración va sola en el título (que enlaza a la oferta) y el
+  // nombre del juego, también enlazado, en la línea de abajo.
   deal_epic_free: {
-    title: '⋆｡°✩ 𝐺𝑟𝑎𝑡𝑖𝑠 𝑒𝑛 𝐸𝑝𝑖𝑐 ✩°｡⋆ {title}',
-    message: 'Precio habitual: {originalPrice}\nAhora: **gratis**\nTermina: {endsAt}\n\n{url}',
+    title: '⋆｡°✩ 𝐺𝑟𝑎𝑡𝑖𝑠 𝑒𝑛 𝐸𝑝𝑖𝑐 ✩°｡⋆',
+    message: '**[{title}]({url})**\nPrecio habitual: {originalPrice}\nAhora: **gratis**\nTermina: {endsAt}\n\n{url}',
     footer: 'Reclámalo antes de que se acabe',
     tone: 'good'
   },
   deal_steam_special: {
-    title: '⋆｡°✩ 𝑂𝑓𝑒𝑟𝑡𝑎 ✩°｡⋆ {title} · -{discount}%',
-    message: 'Antes: {originalPrice}\nAhora: **{price}**\nTermina: {endsAt}\n\n{url}',
+    title: '⋆｡°✩ 𝑂𝑓𝑒𝑟𝑡𝑎 ✩°｡⋆',
+    message: '**[{title}]({url})** · -{discount}%\nAntes: {originalPrice}\nAhora: **{price}**\nTermina: {endsAt}\n\n{url}',
     footer: '¡Aprovecha! :3',
     tone: 'warn'
   },
   deal_giveaway: {
-    title: '⋆｡°✩ 𝐺𝑟𝑎𝑡𝑖𝑠 ✩°｡⋆ {title}',
-    message: 'Valor habitual: {worth}\nPlataformas: {platforms}\nTermina: {endsAt}\n\n{url}',
+    title: '⋆｡°✩ 𝐺𝑟𝑎𝑡𝑖𝑠 ✩°｡⋆',
+    message: '**[{title}]({url})**\nValor habitual: {worth}\nPlataformas: {platforms}\nTermina: {endsAt}\n\n{url}',
     footer: 'Sorteo o llave gratis',
     tone: 'good'
   },
