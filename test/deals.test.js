@@ -158,3 +158,20 @@ test('el aviso usa el formato por defecto y admite personalización', () => {
   assert.equal(custom.embeds[0].description, 'Ahora 14.99 COP en Steam');
   assert.equal(custom.content, '<@&1>', 'el ping al rol se conserva');
 });
+
+test('en Ankerie Dimension la decoración va en el título y el juego enlazado debajo', () => {
+  const previous = process.env.THEMED_MAIN_GUILD_IDS;
+  process.env.THEMED_MAIN_GUILD_IDS = '1124871897688055818';
+  try {
+    const { buildPayload } = require('../src/platforms/deals/monitors');
+    const url = 'https://www.gamerpower.com/open/monument-valley-3-epic-games-giveaway';
+    const payload = buildPayload({ source: 'giveaway', title: 'Monument Valley 3 (Epic Games) Giveaway', url, worth: '$19.99', platforms: 'PC' },
+      { guildId: '1124871897688055818', profile: { messageTheme: 'limones' } }, null);
+    const embed = payload.embeds[0];
+    assert.equal(embed.title, '⋆｡°✩ 𝐺𝑟𝑎𝑡𝑖𝑠 ✩°｡⋆');
+    assert.equal(embed.url, url);
+    assert.ok(embed.description.startsWith(`**[Monument Valley 3 (Epic Games) Giveaway](${url})**\n`));
+  } finally {
+    if (previous === undefined) delete process.env.THEMED_MAIN_GUILD_IDS; else process.env.THEMED_MAIN_GUILD_IDS = previous;
+  }
+});
