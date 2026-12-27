@@ -43,5 +43,8 @@ module.exports = Object.freeze({
     platform_nintendo: '1506895325653106708',
     platform_mobile: '1506895342153764974'
   },
-  verificationRole: '1506900567199449179'
+  verificationRole: '1506900567199449179',
+  // Lost Ember: lo recibe quien acaba de entrar y se quita al verificarse.
+  // No abre canales ni da permisos.
+  newcomerRole: '1548738732503343185'
 });

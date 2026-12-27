@@ -73,6 +73,12 @@ async function satelliteMemberRemove(member, config) {
 
 async function mainMemberAdd(member, config) {
   const general = config.general || {};
+  // Quien acaba de entrar recibe Lost Ember hasta que pulse Embrace the Void.
+  if (!member.user.bot) {
+    const { newcomerRole, verificationRole } = require('../config/mainGuild');
+    const role = newcomerRole && member.guild.roles.cache.get(newcomerRole);
+    if (role && !member.roles.cache.has(verificationRole)) await member.roles.add(role).catch(() => null);
+  }
   if (member.user.bot) {
     const role = member.guild.roles.cache.get(general.botRole);
     if (role) await member.roles.add(role).catch(() => null);
