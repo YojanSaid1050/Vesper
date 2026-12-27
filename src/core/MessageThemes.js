@@ -231,20 +231,20 @@ const VOID_MESSAGES = {
   },
 
   deal_epic_free: {
-    title: '⟡ A free offering: {title}',
-    message: 'Usual price: {originalPrice}\nNow: **free**\nEnds: {endsAt}\n\n{url}',
+    title: '⟡ 𝐴 𝑓𝑟𝑒𝑒 𝑜𝑓𝑓𝑒𝑟𝑖𝑛𝑔 ⟡',
+    message: '**[{title}]({url})**\nUsual price: {originalPrice}\nNow: **free**\nEnds: {endsAt}\n\n{url}',
     footer: 'Claim it before the void does',
     tone: 'good'
   },
   deal_steam_special: {
-    title: '⟡ {title} · -{discount}%',
-    message: 'Before: {originalPrice}\nNow: **{price}**\nEnds: {endsAt}\n\n{url}',
+    title: '⟡ 𝐴 𝑑𝑒𝑎𝑙 𝑠𝑢𝑟𝑓𝑎𝑐𝑒𝑠 ⟡',
+    message: '**[{title}]({url})** · -{discount}%\nBefore: {originalPrice}\nNow: **{price}**\nEnds: {endsAt}\n\n{url}',
     footer: 'A Steam deal surfaces from the dark',
     tone: 'warn'
   },
   deal_giveaway: {
-    title: '⟡ A giveaway has opened: {title}',
-    message: 'Usual value: {worth}\nPlatforms: {platforms}\nEnds: {endsAt}\n\n{url}',
+    title: '⟡ 𝐴 𝑔𝑖𝑣𝑒𝑎𝑤𝑎𝑦 ℎ𝑎𝑠 𝑜𝑝𝑒𝑛𝑒𝑑 ⟡',
+    message: '**[{title}]({url})**\nUsual value: {worth}\nPlatforms: {platforms}\nEnds: {endsAt}\n\n{url}',
     footer: 'Giveaway or free key',
     tone: 'good'
   },

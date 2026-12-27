@@ -175,3 +175,14 @@ test('en Ankerie Dimension la decoración va en el título y el juego enlazado d
     if (previous === undefined) delete process.env.THEMED_MAIN_GUILD_IDS; else process.env.THEMED_MAIN_GUILD_IDS = previous;
   }
 });
+
+test('en Embers Void el título es «⟡ 𝐴 𝑔𝑖𝑣𝑒𝑎𝑤𝑎𝑦 ℎ𝑎𝑠 𝑜𝑝𝑒𝑛𝑒𝑑 ⟡» y el juego va enlazado debajo', () => {
+  const { buildPayload } = require('../src/platforms/deals/monitors');
+  const url = 'https://www.gamerpower.com/open/monument-valley-3-epic-games-giveaway';
+  const payload = buildPayload({ source: 'giveaway', title: 'Monument Valley 3 (Epic Games) Giveaway', url, worth: '$19.99', platforms: 'PC' },
+    { guildId: process.env.MAIN_GUILD_ID }, null);
+  const embed = payload.embeds[0];
+  assert.equal(embed.title, '⟡ 𝐴 𝑔𝑖𝑣𝑒𝑎𝑤𝑎𝑦 ℎ𝑎𝑠 𝑜𝑝𝑒𝑛𝑒𝑑 ⟡');
+  assert.equal(embed.url, url);
+  assert.ok(embed.description.startsWith(`**[Monument Valley 3 (Epic Games) Giveaway](${url})**\n`));
+});
