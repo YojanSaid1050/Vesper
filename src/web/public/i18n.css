@@ -6,7 +6,8 @@
 
 .lang-switch button {
   width: auto; min-width: 2.1rem; padding-inline: .55rem;
-  font: 700 .72rem/1 inherit; letter-spacing: .08em;
+  /* «font: … inherit» no es válido y el navegador dejaba la letra por defecto (Arial). */
+  font-family: inherit; font-size: .72rem; font-weight: 700; line-height: 1; letter-spacing: .08em;
 }
 
 /* En la tarjeta de acceso del panel va arriba a la derecha. */

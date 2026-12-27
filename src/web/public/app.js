@@ -1699,7 +1699,13 @@ function bindInicio(root) {
   root.querySelector('[data-dash-refresh]')?.addEventListener('click', async event => {
     const button = event.currentTarget;
     button.disabled = true;
+    button.classList.add('is-busy');
+    button.innerHTML = '<span class="spin" aria-hidden="true">⟳</span> Comprobando…';
     await refreshStatus();
+    // La tarjeta se vuelve a pintar con el resultado; además se dice en voz alta.
+    const ready = state.health && (state.health.ready ?? state.health.healthy);
+    if (!state.health) toast('No se pudo contactar con Vesper.', 'bad');
+    else toast(ready ? 'Todo funciona.' : healthSummary(state.health), ready ? 'ok' : 'bad');
   });
 
   root.querySelectorAll('[data-module-toggle]').forEach(input => {
@@ -5736,9 +5742,14 @@ function renderAccount() {
   const name = user.discord?.globalName || user.discord?.username || user.google?.name || user.google?.email || 'Cuenta vinculada';
   const detail = user.globalOwner ? 'Propietario global' : user.discord ? 'Cuenta de Discord' : 'Cuenta de Google';
 
+  // Cada cuenta dice si ya está vinculada (en dorado) o enseña el botón para
+  // vincularla, que avisa mientras abre la página de Discord o de Google.
+  const linked = [];
+  if (user.discord) linked.push('<span class="state-chip done"><span aria-hidden="true">✓</span> Discord vinculado</span>');
+  if (user.google) linked.push('<span class="state-chip done"><span aria-hidden="true">✓</span> Google vinculado</span>');
   const actions = [];
-  if (!user.discord && state.publicConfig?.discordEnabled) actions.push('<a class="button sm" href="/auth/discord">Vincular Discord</a>');
-  if (!user.google && state.publicConfig?.googleEnabled) actions.push('<a class="button quiet sm" href="/auth/google">Vincular Google</a>');
+  if (!user.discord && state.publicConfig?.discordEnabled) actions.push('<a class="button sm" href="/auth/discord" data-busy-link="Abriendo Discord…">Vincular Discord</a>');
+  if (!user.google && state.publicConfig?.googleEnabled) actions.push('<a class="button quiet sm" href="/auth/google" data-busy-link="Abriendo Google…">Vincular Google</a>');
   if (user.discord && user.google) actions.push('<button class="button ghost sm" type="button" id="unlink-google">Separar Google</button>');
   actions.push('<button class="button ghost sm" type="button" id="logout">Cerrar sesión</button>');
 
@@ -5752,11 +5763,22 @@ function renderAccount() {
       ${avatarMarkup(preferred?.avatar || preferred?.picture, name)}
       <div class="account-copy"><strong>${escapeHtml(name)}</strong><small>${escapeHtml(detail)}</small></div>
     </div>
+    ${linked.length ? `<div class="account-linked">${linked.join('')}</div>` : ''}
     <div class="account-actions">${actions.join('')}</div>`;
 
   applyTheme();
 
-  $('#logout')?.addEventListener('click', async () => {
+  $('#account-card').querySelectorAll('[data-busy-link]').forEach(link => {
+    link.addEventListener('click', () => {
+      link.classList.add('is-busy');
+      link.setAttribute('aria-busy', 'true');
+      link.textContent = link.dataset.busyLink;
+    });
+  });
+
+  $('#logout')?.addEventListener('click', async event => {
+    event.currentTarget.disabled = true;
+    event.currentTarget.textContent = 'Cerrando sesión…';
     try {
       await api('/logout', { method: 'POST' });
       location.href = '/panel';
@@ -5778,6 +5800,18 @@ function renderAccount() {
   });
 }
 
+// Dónde estás va en la dirección (/panel#<servidor>/<sección>): al recargar la
+// página vuelves al mismo servidor y a la misma pantalla, no a la portada.
+function syncUrl() {
+  const hash = state.guildId ? `#${state.guildId}/${state.section || 'inicio'}` : '';
+  if (location.hash !== hash) history.replaceState(null, '', `/panel${hash}`);
+}
+
+function savedLocation() {
+  const [guildId, section] = decodeURIComponent(location.hash.slice(1)).split('/');
+  return /^\d{5,25}$/.test(guildId || '') ? { guildId, section: section || 'inicio' } : null;
+}
+
 function showSection(id) {
   const section = SECTIONS.find(item => item.id === id);
   if (!section || !sectionAllowed(section)) return showSection('inicio');
@@ -5795,6 +5829,7 @@ function showSection(id) {
     return;
   }
   state.section = id;
+  syncUrl();
   closeNav();
   renderNav();
   renderView();
@@ -5902,6 +5937,7 @@ async function selectGuild(guildId, { keepSection = false, silent = false } = {}
   document.body.dataset.view = 'servidor';
   if (!keepSection) state.section = 'inicio';
   state.dirty.clear();
+  syncUrl();
   renderGuildSwitcher();
 
   if (!silent) {
@@ -5911,6 +5947,9 @@ async function selectGuild(guildId, { keepSection = false, silent = false } = {}
 
   try {
     state.data = await api(`/guilds/${guildId}`);
+    // La sección que venía en la dirección puede no estar permitida aquí.
+    if (!sectionAllowed(currentSection()) || currentSection().id !== state.section) state.section = 'inicio';
+    syncUrl();
     applyTheme();
     renderBrand();
     renderNav();
@@ -5987,7 +6026,10 @@ async function boot() {
     return;
   }
 
-  history.replaceState({}, '', '/panel');
+  // Se quita ?message= y lo demás que traiga la vuelta del inicio de sesión,
+  // pero se conserva #servidor/sección para volver donde estabas.
+  const volverA = savedLocation();
+  history.replaceState({}, '', `/panel${location.hash}`);
   $('#boot-view').hidden = true;
   $('#login-view').hidden = true;
   applyTheme();
@@ -6003,9 +6045,14 @@ async function boot() {
     state.invitable = result.invitable || [];
     state.inviteUrl = result.inviteUrl || null;
     renderGuildSwitcher();
-    // Siempre se empieza eligiendo servidor. Antes saltaba al primero de la
-    // lista y no había forma de ver los demás ni de añadir el bot a uno nuevo.
-    showServerPicker();
+    // Al recargar se vuelve al servidor y la pantalla de antes. Si no hay
+    // ninguno guardado (o ya no tienes acceso), se empieza eligiendo servidor.
+    if (volverA && state.guilds.some(guild => guild.id === volverA.guildId)) {
+      state.section = volverA.section;
+      await selectGuild(volverA.guildId, { keepSection: true });
+    } else {
+      showServerPicker();
+    }
   } catch (error) {
     toast(error.message, 'bad');
   }
@@ -6017,6 +6064,7 @@ function showServerPicker() {
   state.guildId = null;
   state.data = null;
   state.section = 'servidores';
+  syncUrl();
   document.body.dataset.view = 'servidores';
   $('#view-eyebrow').textContent = 'Tus servidores';
   $('#view-title').textContent = 'Elige un servidor';
