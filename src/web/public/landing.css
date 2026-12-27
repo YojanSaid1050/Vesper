@@ -556,7 +556,7 @@ body[data-mode="light"] .orbit { border-color: rgba(110, 92, 199, .25); }
   .steps li + li::before { display: none; }
   .family-card { grid-template-columns: minmax(0, 1fr); }
   .chat-msg, .chat-msg.one, .chat-msg.two { position: relative; inset: auto; width: 100%; animation: none; }
-  .chat { position: relative; display: grid; gap: .75rem; margin-top: -3rem; }
+  .chat { position: relative; display: grid; gap: .75rem; margin-top: 1.5rem; }
   .hero-art { min-height: 0; gap: 0; }
   .eclipse { width: min(19rem, 76vw); }
 }
@@ -575,3 +575,12 @@ body[data-mode="light"] .orbit { border-color: rgba(110, 92, 199, .25); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .button:hover, .card:hover { transform: none; }
 }
+
+/* Página no encontrada (404): el emblema, una frase y el camino de vuelta. */
+.lost {
+  min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center;
+  gap: 1rem; padding: 2rem 1.25rem; text-align: center;
+}
+.lost img { width: 7.5rem; height: 7.5rem; border-radius: 50%; box-shadow: 0 0 60px 6px rgba(164, 155, 214, .22); }
+.lost h1 { margin: .5rem 0 0; font-family: var(--font-display); font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 600; }
+.lost p { margin: 0 0 .5rem; color: var(--text-2); }

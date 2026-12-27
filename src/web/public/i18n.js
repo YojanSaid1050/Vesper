@@ -19,6 +19,7 @@
   // Los atributos (placeholder, title…) sí se traducen en las cajas de texto.
   const SKIP_ATTRIBUTES = 'script, style, [data-no-i18n]';
   const root = document.documentElement;
+  const DICTIONARY_SET = /^[a-z]+$/.test(root.dataset.i18nSet || '') ? root.dataset.i18nSet : '';
 
   function storedLang() {
     try {
@@ -68,6 +69,9 @@
   }
 
   function mountSwitches() {
+    // Páginas sin selector de tema (las legales): el de idioma va donde está
+    // el hueco marcado con data-lang-slot.
+    document.querySelectorAll('[data-lang-slot]').forEach(slot => slot.replaceWith(buildSwitch()));
     document.querySelectorAll('.theme-switch:not(.lang-switch)').forEach(themeSwitch => {
       if (themeSwitch.nextElementSibling?.classList.contains('lang-switch')) return;
       themeSwitch.after(buildSwitch());
@@ -174,7 +178,9 @@
     translator = window.VesperI18n.createTranslator(dictionary);
     translateTree(document.head);
     translateTree(document.body);
-    document.title = translator.translate(document.title);
+    // El título va por partes («Política de privacidad · Vesper»), así basta
+    // con que el diccionario tenga cada parte por separado.
+    document.title = document.title.split(' · ').map(part => translator.translate(part)).join(' · ');
     new MutationObserver(records => {
       for (const record of records) {
         if (record.type === 'characterData') translateText(record.target);
@@ -208,7 +214,9 @@
 
   Promise.all([
     loadEngine(),
-    fetch(`/panel/assets/i18n/${lang}.json?v=1`, { credentials: 'same-origin' }).then(response => {
+    // La portada y las páginas legales piden un diccionario pequeño
+    // (data-i18n-set="site"), con solo sus textos, en vez del del panel entero.
+    fetch(`/panel/assets/i18n/${DICTIONARY_SET ? `${DICTIONARY_SET}-` : ''}${lang}.json?v=2`, { credentials: 'same-origin' }).then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.json();
     }),
