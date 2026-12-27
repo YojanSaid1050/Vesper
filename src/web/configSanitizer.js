@@ -6,6 +6,7 @@ const { isKnownKind, kindInfo, literalPlaceholders } = require('../core/EmbedCat
 const { ROUTABLE } = require('../core/AlertRouter');
 const { featureAvailable } = require('../config/guildPolicy');
 const { isPrivateHostname } = require('../utils/imageUrlValidator');
+const { currentAssetUrl } = require('../utils/assets');
 const { selfAssignableRoleIssue } = require('../core/RoleSafetyService');
 
 class ValidationError extends Error {
@@ -119,7 +120,7 @@ function imageUrlValue(value, path) {
   try {
     const url = new URL(raw);
     if (url.protocol !== 'https:' || url.username || url.password || isPrivateHostname(url.hostname)) throw new Error('invalid');
-    return url.toString();
+    return currentAssetUrl(url.toString());
   } catch {
     throw new ValidationError(`${path} debe ser una URL HTTPS pública y válida.`);
   }
