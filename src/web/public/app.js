@@ -67,13 +67,35 @@ function formatNumber(value) {
   return Number.isFinite(number) ? number.toLocaleString(LOCALE) : '—';
 }
 
-function toast(message, kind = 'ok') {
-  const element = $('#toast');
-  element.textContent = message;
+const TOAST_ICONS = { ok: '✓', warn: '!', bad: '!', info: 'i' };
+
+// Aviso flotante. `action` añade un botón con enlace (p. ej. «Abrir en Discord»).
+function toast(message, kind = 'ok', { action } = {}) {
+  const stack = $('#toast-stack');
+  if (!stack || !message) return;
+  const element = document.createElement('div');
   element.className = `toast ${kind}`;
-  element.hidden = false;
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { element.hidden = true; }, 4800);
+  element.setAttribute('role', kind === 'bad' || kind === 'warn' ? 'alert' : 'status');
+  // Los errores y los avisos largos se quedan más tiempo para poder leerlos.
+  const time = Math.min(9000, Math.max(kind === 'bad' || kind === 'warn' ? 7000 : 4500, String(message).length * 60));
+  element.style.setProperty('--toast-time', `${action ? time + 3000 : time}ms`);
+  element.innerHTML = `
+    <span class="toast-icon" aria-hidden="true">${TOAST_ICONS[kind] || TOAST_ICONS.info}</span>
+    <div class="toast-body"><span></span>${action?.href ? `<a class="button quiet sm" href="${escapeHtml(action.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(action.label)}</a>` : ''}</div>
+    <button class="toast-close" type="button" aria-label="Cerrar aviso">×</button>
+    <span class="toast-timer"></span>`;
+  element.querySelector('.toast-body span').textContent = message;
+  let gone = false;
+  const dismiss = () => {
+    if (gone) return;
+    gone = true;
+    element.classList.add('leaving');
+    setTimeout(() => element.remove(), 230);
+  };
+  element.querySelector('.toast-close').addEventListener('click', dismiss);
+  element.querySelector('.toast-timer').addEventListener('animationend', dismiss);
+  stack.append(element);
+  while (stack.children.length > 3) stack.firstElementChild.remove();
 }
 
 // --------------------------------------------------------------------
@@ -3200,7 +3222,6 @@ function renderPublicar() {
                    <a class="button quiet" href="${escapeHtml(editing.url || '#')}" target="_blank" rel="noopener noreferrer">Abrir en Discord</a>`
                 : '<button id="clear-custom-embed" class="button ghost" type="button">Limpiar borrador</button>'}
             </div>
-            <div id="custom-send-result" class="send-result" aria-live="polite"></div>
           </form>
 
           <div class="editor-preview">
@@ -3536,9 +3557,7 @@ function bindPublicar(root) {
           body: JSON.stringify({ ...draft, channelId: editing.channelId })
         });
         state.customEdit = { ...editing, draft: { ...draft, channelId: editing.channelId } };
-        const status = root.querySelector('#custom-send-result');
-        if (status) status.innerHTML = `<div class="callout success"><strong>Cambios guardados.</strong><span>El mensaje ya se ve así en Discord.</span><a class="button quiet sm" href="${escapeHtml(editing.url || '#')}" target="_blank" rel="noopener noreferrer">Abrir en Discord</a></div>`;
-        toast('Publicación actualizada.', 'ok');
+        toast('Cambios guardados. El mensaje ya se ve así en Discord.', 'ok', editing.url ? { action: { label: 'Abrir en Discord', href: editing.url } } : {});
         loadCustomSent(root);
       } catch (error) {
         toast(error.message, 'bad');
@@ -3564,9 +3583,7 @@ function bindPublicar(root) {
       });
       saveCustomDraft();
       loadCustomSent(root);
-      const status = root.querySelector('#custom-send-result');
-      if (status) status.innerHTML = `<div class="callout success"><strong>Publicación enviada.</strong><span>Mensaje ${escapeHtml(result.messageId)} en #${escapeHtml(channel.name)}.</span><a class="button quiet sm" href="${escapeHtml(result.url)}" target="_blank" rel="noopener noreferrer">Abrir en Discord</a></div>`;
-      toast(`Publicado en #${channel.name}.`, 'ok');
+      toast(`Publicado en #${channel.name}.`, 'ok', result.url ? { action: { label: 'Abrir en Discord', href: result.url } } : {});
     } catch (error) {
       toast(error.message, 'bad');
     } finally {

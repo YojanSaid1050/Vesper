@@ -733,17 +733,52 @@ body[data-mode="light"] .discord-role-menu { border-color: #c4c9ce; background: 
 /* Toast                                                               */
 /* ------------------------------------------------------------------ */
 
-.toast {
+/* Avisos flotantes: abajo a la derecha, se cierran solos (la barra de abajo
+   marca el tiempo y se detiene al pasar el ratón) o con la equis. */
+.toast-stack {
   position: fixed; z-index: 40; right: 1.25rem; bottom: 1.25rem;
-  max-width: min(24rem, calc(100vw - 2.5rem));
-  padding: .75rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--r-md);
-  background: var(--surface-3); color: var(--text); font-size: .86rem;
-  box-shadow: var(--shadow);
-  animation: toast-in .18s ease;
+  display: grid; gap: .6rem; width: min(24rem, calc(100vw - 2.5rem));
+  pointer-events: none;
 }
-.toast.ok { border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
-.toast.bad { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
-@keyframes toast-in { from { opacity: 0; transform: translateY(.5rem); } }
+.toast {
+  --tone: var(--accent);
+  position: relative; overflow: hidden; pointer-events: auto;
+  display: grid; grid-template-columns: 2.1rem minmax(0, 1fr) 1.75rem; align-items: center; gap: .75rem;
+  padding: .85rem .75rem 1rem .85rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent); border-radius: var(--r-lg);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 11%, transparent), transparent 60%), var(--surface-3);
+  color: var(--text); font-size: .88rem; line-height: 1.4;
+  box-shadow: var(--shadow);
+  animation: toast-in .28s cubic-bezier(.2, .9, .3, 1.2);
+}
+.toast.ok { --tone: var(--ok); }
+.toast.warn { --tone: var(--warn); }
+.toast.bad { --tone: var(--danger); }
+.toast.info { --tone: var(--info); }
+.toast-icon {
+  display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 17%, transparent); color: var(--tone);
+  font-weight: 700; font-size: .95rem;
+}
+.toast-body { display: grid; gap: .45rem; overflow-wrap: anywhere; }
+.toast-body .button { justify-self: start; }
+.toast-close {
+  display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--text-3);
+  font-size: 1.1rem; line-height: 1; cursor: pointer;
+}
+.toast-close:hover, .toast-close:focus-visible { background: var(--surface-2); color: var(--text); }
+.toast-timer {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--tone); opacity: .7; transform-origin: left;
+  animation: toast-timer var(--toast-time, 5s) linear forwards;
+}
+.toast:hover .toast-timer, .toast:focus-within .toast-timer { animation-play-state: paused; }
+.toast.leaving { animation: toast-out .22s ease forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(.9rem) scale(.96); } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(1.5rem); } }
+@keyframes toast-timer { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .toast, .toast.leaving { animation: none; } }
 
 /* Esqueletos de carga */
 .skeleton { border-radius: var(--r-md); background: var(--surface-2); animation: pulse 1.3s ease-in-out infinite; }
@@ -815,7 +850,7 @@ body[data-mode="light"] .discord-role-menu { border-color: #c4c9ce; background: 
   .card-actions, .form-actions { width: 100%; }
   .card-actions .button, .form-actions .button { flex: 1 1 auto; justify-content: center; }
   .def-row { grid-template-columns: 1fr; gap: .1rem; }
-  .toast { right: .75rem; left: .75rem; bottom: .75rem; max-width: none; }
+  .toast-stack { right: .75rem; left: .75rem; bottom: .75rem; width: auto; }
 }
 
 /* ------------------------------------------------------------------ */
