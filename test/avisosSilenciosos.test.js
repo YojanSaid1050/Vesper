@@ -47,21 +47,59 @@ test('una confirmación se cierra y se retira', async () => {
   assert.deepEqual(calls.map(([name]) => name), ['deferUpdate', 'deleteReply']);
 });
 
-function verifyClick({ hasRole = false, addFails = false, roleExists = true } = {}) {
-  const { verificationRole } = require('../src/config/mainGuild');
+function verifyClick({ hasRole = false, addFails = false, roleExists = true, newcomer = false } = {}) {
+  const { verificationRole, newcomerRole } = require('../src/config/mainGuild');
   const added = [];
+  const removed = [];
+  const owned = new Map(hasRole ? [[verificationRole, true]] : []);
+  if (newcomer) owned.set(newcomerRole, true);
   const roles = new Map(roleExists ? [[verificationRole, { id: verificationRole }]] : []);
   return fake('component', {
     guild: { roles: { cache: roles } },
     member: {
       roles: {
-        cache: new Map(hasRole ? [[verificationRole, true]] : []),
-        add: async role => { if (addFails) throw new Error('Missing Permissions'); added.push(role.id); }
+        cache: owned,
+        add: async role => { if (addFails) throw new Error('Missing Permissions'); added.push(role.id); },
+        remove: async roleId => { removed.push(roleId); }
       }
     },
-    added
+    added,
+    removed
   });
 }
+
+test('al verificarse se quita Lost Ember, el rol de recién llegado', async () => {
+  const { newcomerRole } = require('../src/config/mainGuild');
+  const { interaction } = verifyClick({ newcomer: true });
+  await verifyButton(interaction);
+  assert.deepEqual(interaction.removed, [newcomerRole]);
+});
+
+test('si no se pudo verificar, Lost Ember se queda', async () => {
+  const { interaction } = verifyClick({ newcomer: true, addFails: true });
+  await verifyButton(interaction);
+  assert.deepEqual(interaction.removed, []);
+});
+
+test('quien entra recibe Lost Ember; un bot no', async () => {
+  const { mainMemberAdd } = require('../src/core/EventPolicy');
+  const { newcomerRole } = require('../src/config/mainGuild');
+  const make = bot => {
+    const added = [];
+    const member = {
+      user: { bot, displayAvatarURL: () => '' },
+      guild: { roles: { cache: new Map([[newcomerRole, { id: newcomerRole }]]) }, channels: { cache: new Map() } },
+      roles: { cache: new Map(), add: async role => { added.push(role.id); } }
+    };
+    return { member, added };
+  };
+  const person = make(false);
+  await mainMemberAdd(person.member, { general: {} });
+  assert.deepEqual(person.added, [newcomerRole]);
+  const bot = make(true);
+  await mainMemberAdd(bot.member, { general: {} });
+  assert.deepEqual(bot.added, []);
+});
 
 test('al verificarse sale un aviso temporal que solo ve quien pulsa', async () => {
   const { interaction, calls } = verifyClick();

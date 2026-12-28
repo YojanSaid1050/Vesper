@@ -1,5 +1,5 @@
 const { MessageFlags } = require('discord.js');
-const { verificationRole } = require('../config/mainGuild');
+const { verificationRole, newcomerRole } = require('../config/mainGuild');
 
 // El botón de verificación solo existe en Embers Void, así que responde en la
 // voz de ese servidor: en inglés. Es la única confirmación de «hecho» que deja
@@ -33,6 +33,12 @@ async function verifyButton(interaction) {
         flags: MessageFlags.Ephemeral
       });
     }
+  }
+
+  // Al verificarse deja de ser recién llegado: se quita Lost Ember. Si
+  // Discord no deja quitarlo, la verificación ya está hecha y no se avisa.
+  if (newcomerRole && interaction.member.roles.cache.has(newcomerRole)) {
+    await interaction.member.roles.remove(newcomerRole).catch(() => null);
   }
 
   await interaction.reply({ content: TEXTS[already ? 'already' : 'joined'], flags: MessageFlags.Ephemeral });
