@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Guild = require('./models/Guild');
 const { isApprovedGuild } = require('../config/guildPolicy');
 const { CURRENT_SCHEMA_VERSION, createDefaultGuildConfig, defaultCommunityConfig, defaultProfileConfig, defaultEmbedsConfig } = require('../config/defaultGuild');
+const { rehostBundledAssets } = require('../utils/assets');
 
 let isConnected = false;
 let connectionPromise = null;
@@ -139,7 +140,7 @@ async function getGuildConfig(guildId, { fresh = false } = {}) {
       await guild.save();
     }
 
-    return cacheSet(guildId, guild.toObject());
+    return cacheSet(guildId, rehostBundledAssets(guild.toObject()));
   } catch (error) {
     console.error(`Error obteniendo configuración para guild ${guildId}:`, error.message);
     return createDefaultGuildConfig(guildId);
