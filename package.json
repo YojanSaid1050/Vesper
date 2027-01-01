@@ -43,20 +43,20 @@
   "dependencies": {
     "@discordjs/voice": "^0.19.2",
     "axios": "^1.16.1",
-    "discord.js": "14.27.0",
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1",
+    "discord.js": "14.29.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "ffmpeg-static": "^5.3.0",
-    "googleapis": "^173.0.0",
-    "libsodium-wrappers": "^0.8.4",
-    "mongodb": "^7.2.0",
+    "googleapis": "^191.0.0",
+    "libsodium-wrappers": "^0.9.0",
+    "mongodb": "^8.0.0",
     "mongoose": "^9.6.3",
-    "playwright": "^1.62.1",
+    "playwright": "^1.66.1",
     "ws": "^8.21.0"
   },
   "devDependencies": {
-    "cross-env": "^7.0.3",
-    "eslint": "^9.39.5",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.17.0",
     "nodemon": "^3.0.1"
   },
   "engines": {
