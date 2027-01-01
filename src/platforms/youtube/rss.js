@@ -20,7 +20,7 @@
 
 const FEED_BASE = 'https://www.youtube.com/feeds/videos.xml';
 const REQUEST_TIMEOUT_MS = Math.max(5_000, Number(process.env.YOUTUBE_RSS_TIMEOUT_MS || 12_000));
-const USER_AGENT = 'Vesper-Bot/2.9 (+https://github.com/YojanSaid1050/Vesper)';
+const USER_AGENT = 'Vesper-Bot/2.9 (+https://vesper-aetheris.duckdns.org)';
 
 const PLAYLIST_PREFIX = Object.freeze({
   videos: 'UULF',

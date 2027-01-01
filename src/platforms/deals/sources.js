@@ -19,7 +19,7 @@ const GAMERPOWER_FILTER_URL = 'https://www.gamerpower.com/api/filter';
 const STEAM_URL = 'https://store.steampowered.com/api/featuredcategories';
 
 const REQUEST_TIMEOUT_MS = Math.max(5_000, Number(process.env.DEALS_REQUEST_TIMEOUT_MS || 15_000));
-const USER_AGENT = 'Vesper-Bot/2.9 (+https://github.com/YojanSaid1050/Vesper)';
+const USER_AGENT = 'Vesper-Bot/2.9 (+https://vesper-aetheris.duckdns.org)';
 
 async function fetchJson(url) {
   const response = await fetch(url, {
